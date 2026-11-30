@@ -107,11 +107,13 @@ body.light iframe.treeframe{filter:none;background:#fff}
 #loading .lt{font-size:13px;color:var(--gold2);letter-spacing:6px;font-family:"Noto Serif SC",serif}
 @media(max-width:720px){.h1{font-size:24px;letter-spacing:5px}.seal{width:34px;height:34px;line-height:30px;font-size:15px;margin-left:10px}.item .dt{min-width:96px;font-size:14.5px}.card{padding:18px 16px 16px}.slot .sv{font-size:13.5px}.beat{padding:16px 14px 12px}}
 
-/* 招式标签页 */
+/* 剧情树（五层+顺序流+审查模式） */
 .tagsdemo{padding:6px 0 30px}
-.tswitch{display:flex;gap:8px;margin-bottom:16px}
-.tswitch span{font-size:12px;letter-spacing:2px;padding:4px 14px;border:1px solid rgba(176,141,87,.3);border-radius:3px;color:var(--dim);cursor:pointer}
-.tswitch span.on{color:var(--gold2);border-color:var(--gold2)}
+.treviewbar{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+#trevbtn{font-size:12px;letter-spacing:2px;padding:5px 16px;border:1px solid rgba(176,141,87,.4);border-radius:3px;color:var(--dim);cursor:pointer;background:transparent}
+#trevbtn.on{background:#c9705a;color:#141417;border-color:#c9705a}
+#tmarkcnt{font-size:11.5px;color:#c9705a;letter-spacing:1px}
+.texpbtn,.tclearbtn{font-size:11.5px;padding:4px 12px;border:1px dashed rgba(176,141,87,.4);border-radius:3px;color:var(--dim);background:transparent;cursor:pointer}
 .tlayer{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed rgba(176,141,87,.15)}
 .tll{flex:none;font-size:12px;color:var(--gold);letter-spacing:2px;min-width:56px;padding-top:5px}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
@@ -120,11 +122,15 @@ body.light iframe.treeframe{filter:none;background:#fff}
 .tchip.on{background:var(--gold);color:#141417;border-color:var(--gold)}
 .tchip .tn{font-size:10px;opacity:.6;margin-left:3px}
 .tchip.tmore{border-style:dashed}
+.tvirtchip{border-style:dashed;color:#7a9e7e}
+.tvirtchip.on{background:#7a9e7e;color:#141417;border-color:#7a9e7e}
 .treset{margin:12px 0 0;font-size:11.5px;color:var(--gold2);cursor:pointer;letter-spacing:1px}
 .tcount{margin:14px 0 10px;font-size:13px;color:var(--dim)}
 .tcount b{color:var(--gold2);font-size:16px}
 .titem{position:relative;background:rgba(176,141,87,.04);border:1px solid rgba(176,141,87,.15);border-radius:4px;padding:13px 16px 11px;margin:9px 0;cursor:pointer}
 .titem:hover{border-color:var(--gold)}
+.titem.tvirt{background:rgba(122,158,126,.06);border-style:dashed}
+.titem.tmarked-card{border-color:rgba(201,112,90,.5)}
 .tbody{font-size:14px;line-height:1.8;color:var(--paper);padding-right:90px}
 .tpath{font-size:11px;color:var(--dim);margin-top:6px}
 .tpath b{color:var(--gold2)}
@@ -132,18 +138,24 @@ body.light iframe.treeframe{filter:none;background:#fff}
 .tsametag:hover{background:var(--gold);color:#141417}
 .torig{display:none;margin-top:9px;padding:9px 12px;background:rgba(0,0,0,.25);border-left:2px solid var(--gold);font-size:12.5px;line-height:1.8;color:var(--dim);white-space:pre-wrap}
 body.light .torig{background:rgba(0,0,0,.04)}
-.tgwarn{display:inline-block;font-size:10.5px;border:1px solid #c9705a;color:#c9705a;border-radius:3px;padding:1px 7px;margin-top:6px}
+.tvt{display:inline-block;font-size:10.5px;color:#7a9e7e;border:1px solid #7a9e7e;border-radius:3px;padding:1px 7px;margin-bottom:4px;letter-spacing:1px}
+.tmarked{display:inline-block;font-size:10.5px;border:1px solid #c9705a;color:#c9705a;border-radius:3px;padding:1px 7px;margin-left:6px}
+.tmarkbtn{position:absolute;right:12px;bottom:10px;font-size:11px;color:#c9705a;border:1px solid #c9705a;border-radius:3px;padding:2px 10px;background:transparent;cursor:pointer}
+.reviewmode .titem{border-color:rgba(201,112,90,.35)}
+.tmarkform{margin-top:10px;padding:10px 12px;background:rgba(201,112,90,.06);border:1px solid rgba(201,112,90,.25);border-radius:4px}
+.tmft{font-size:12px;color:#c9705a;letter-spacing:2px;margin-bottom:8px}
+.tmfr{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px;color:var(--dim)}
+.tmfr select,.tmfr input{flex:1;background:rgba(0,0,0,.3);border:1px solid rgba(176,141,87,.3);border-radius:3px;color:var(--paper);padding:4px 8px;font-size:12px}
+body.light .tmfr select,body.light .tmfr input{background:#fff;border-color:#c9b17a}
+.tmfsub{margin-top:8px;font-size:11.5px;color:#141417;background:#c9705a;border:none;border-radius:3px;padding:5px 16px;cursor:pointer;letter-spacing:2px}
+#texp{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:99;align-items:center;justify-content:center}
+.texpbox{background:#1b1b1e;border:1px solid var(--gold);border-radius:6px;padding:18px;max-width:560px;width:92%}
+body.light .texpbox{background:#fff}
+.texpt{font-size:13px;color:var(--gold2);line-height:1.6;margin-bottom:10px}
+#texpta{width:100%;height:180px;background:rgba(0,0,0,.3);border:1px solid rgba(176,141,87,.3);border-radius:4px;color:var(--paper);font-size:11px;padding:8px;box-sizing:border-box}
+body.light #texpta{background:#f5f5f0}
+#tcopy,#tcloseexp{margin-top:10px;margin-right:8px;font-size:12px;padding:5px 16px;border:1px solid var(--gold2);border-radius:3px;color:var(--gold2);background:transparent;cursor:pointer}
 .tempty{padding:40px 0;text-align:center;color:var(--dim);font-size:13px}
-.trvstats{display:flex;gap:26px;flex-wrap:wrap;margin:16px 0 18px}
-.trvstats .ts{min-width:100px}
-.trvstats .tv{font-size:24px;color:var(--gold2)}
-.trvstats .tk{font-size:11px;color:var(--dim);margin-top:3px;letter-spacing:1px}
-.tmiss{display:flex;gap:10px;padding:8px 11px;border:1px solid rgba(176,141,87,.15);border-radius:4px;margin:7px 0;align-items:baseline}
-.tmiss.tbad{border-color:rgba(201,112,90,.4)}
-.tln{flex:none;font-size:11px;color:var(--gold2);min-width:40px}
-.ttx{font-size:13px;color:var(--paper);line-height:1.7}
-.tfull{padding:14px 0;color:var(--gold2);font-size:14px;letter-spacing:2px}
-.tchap{font-size:11.5px;color:var(--dim);line-height:1.9;margin-top:10px}
 </style></head><body>
 
 <div id="gate">
@@ -431,27 +443,46 @@ function sceneDetail(bi, si){
   V.innerHTML = html;
 }
 
-// ---------- 招式标签（漏斗四层+审查视图） ----------
-let TF = {book:null, stage:null, role:null, big:null, mid:null}, midOpen = false, tagView = 'filter';
-const tagEntries = () => DATA.tags ? DATA.tags.entries : [];
-function tmatch(e, f){
-  f = f || TF;
-  if(f.book && e.书 !== f.book) return false;
-  if(f.stage && e.阶段 !== f.stage) return false;
-  if(f.role && e.角色 !== f.role) return false;
-  if(f.big && e.大类 !== f.big) return false;
-  if(f.mid && e.中类 !== f.mid) return false;
+// ---------- 剧情树（五层漏斗+顺序流+审查模式） ----------
+let TF = {book:null, stage:null, role:null, big:null, mid:null}, midOpen = false;
+let reviewOn = false;
+const allEntries = () => DATA.tags.entries;
+const virtEntries = () => DATA.tags.bookletEntries || [];
+function tLoc(loc){ const m = String(loc).match(/(\d+)/); return m ? +m[1] : 99999; }
+function tmatch(e){
+  if(e.虚拟){
+    if(TF.book && e.书 !== TF.book) return false;
+    if(TF.stage && e.阶段 !== TF.stage) return false;
+    if(TF.role || TF.big) return false;
+    if(TF.mid && TF.mid !== '小册子') return false;
+    return true;
+  }
+  if(TF.book && e.书 !== TF.book) return false;
+  if(TF.stage && e.阶段 !== TF.stage) return false;
+  if(TF.role && e.角色 !== TF.role) return false;
+  if(TF.big && e.大类 !== TF.big) return false;
+  if(TF.mid && e.中类 !== TF.mid) return false;
   return true;
 }
-const tCur = () => tagEntries().filter(e => tmatch(e)).sort((a,b) => tLoc(a.出处) - tLoc(b.出处));
-function tLoc(loc){ const m = String(loc).match(/(\d+)/); return m ? +m[1] : 99999; }
+const tCur = () => allEntries().concat(virtEntries()).filter(tmatch).sort((a,b) => tLoc(a.出处) - tLoc(b.出处));
 const STG_ORDER = ['导语钩子期','错待压制期','离场执行期','追悔追妻期','反打拒绝期','收束审判期'];
 function tChipRow(key, label, el, collapsible){
   const rest = {};
-  tagEntries().forEach(e => { if(tmatch(e, Object.assign({}, TF, {[key]:null}))) rest[e[label]] = (rest[e[label]]||0)+1; });
-  let opts = Object.keys(rest).filter(x => x && x !== '通用');
+  allEntries().forEach(e => { if(tmatch(e) || true){ } });
+  // 计数：在其余筛选条件不变、仅本层置空时各值条数（虚拟条目不计入chip，仅招式层加小册子）
+  const probe = k => { const o = {}; allEntries().forEach(e => { const f = Object.assign({}, TF, {[key]:null}); if(matchWith(e,f)) o[e[label]] = (o[e[label]]||0)+1; }); return o; };
+  function matchWith(e, f){
+    if(f.book && e.书 !== f.book) return false;
+    if(f.stage && e.阶段 !== f.stage) return false;
+    if(f.role && e.角色 !== f.role) return false;
+    if(f.big && e.大类 !== f.big) return false;
+    if(f.mid && e.中类 !== f.mid) return false;
+    return true;
+  }
+  const rest2 = probe(key);
+  let opts = Object.keys(rest2).filter(x => x && x !== '');
   if(label === '阶段') opts.sort((a,b) => (STG_ORDER.indexOf(a)+1||99) - (STG_ORDER.indexOf(b)+1||99));
-  else opts.sort((a,b) => rest[b]-rest[a]);
+  else opts.sort((a,b) => rest2[b]-rest2[a]);
   el.innerHTML = '';
   const all = document.createElement('div');
   all.className = 'tchip' + (TF[key] ? '' : ' on'); all.textContent = '全部';
@@ -462,10 +493,17 @@ function tChipRow(key, label, el, collapsible){
   show.forEach(o => {
     const c = document.createElement('div');
     c.className = 'tchip' + (TF[key] === o ? ' on' : '');
-    c.innerHTML = o + '<span class="tn">' + rest[o] + '</span>';
+    c.innerHTML = o + '<span class="tn">' + rest2[o] + '</span>';
     c.onclick = () => { TF[key] = (TF[key] === o) ? null : o; tRefresh(); };
     el.appendChild(c);
   });
+  if(key === 'mid'){
+    const c = document.createElement('div');
+    c.className = 'tchip tvirtchip' + (TF.mid === '小册子' ? ' on' : '');
+    c.innerHTML = '小册子<span class="tn">' + virtEntries().length + '</span>';
+    c.onclick = () => { TF.mid = (TF.mid === '小册子') ? null : '小册子'; tRefresh(); };
+    el.appendChild(c);
+  }
   if(more !== null){
     const c = document.createElement('div');
     c.className = 'tchip tmore'; c.textContent = '··· 还有' + more + '个招式';
@@ -486,76 +524,127 @@ function tRefresh(){
   tChipRow('big', '大类', document.getElementById('tbig'));
   tChipRow('mid', '中类', document.getElementById('tmid'), true);
   const hits = tCur();
-  const sel = [TF.stage && '阶段「'+TF.stage+'」', TF.role && '角色「'+TF.role+'」', TF.big && '大类「'+TF.big+'」', TF.mid && '招式「'+TF.mid+'」'].filter(Boolean).join(' · ');
+  const sel = [TF.book && '书「'+TF.book+'」', TF.stage && '阶段「'+TF.stage+'」', TF.role && '角色「'+TF.role+'」', TF.big && '大类「'+TF.big+'」', TF.mid && '招式「'+TF.mid+'」'].filter(Boolean).join(' · ');
   const cnt = document.getElementById('tcount');
-  if(cnt) cnt.innerHTML = '剩余 <b>' + hits.length + '</b> / ' + tagEntries().length + ' 条 · 按行号排序' + (sel ? ' · ' + sel : '');
+  if(cnt) cnt.innerHTML = '剩余 <b>' + hits.length + '</b> / ' + (allEntries().length + virtEntries().length) + ' 条 · 按行号排序' + (sel ? ' · ' + sel : '');
+  tMarkCnt();
   const L = document.getElementById('tlist'); L.innerHTML = '';
   if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; return; }
-  hits.forEach(e => {
-    const d = document.createElement('div'); d.className = 'titem';
+  hits.forEach(e => L.appendChild(tCard(e)));
+}
+function tCard(e){
+  const d = document.createElement('div');
+  const marked = getMarks().some(m => m.书 === e.书 && m.行 === tLoc(e.出处));
+  d.className = 'titem' + (e.虚拟 ? ' tvirt' : '') + (marked ? ' tmarked-card' : '');
+  if(e.虚拟){
+    d.innerHTML = '<span class="tvt">' + e.小类 + '</span>'
+      + (marked ? '<span class="tmarked">已标错</span>' : '')
+      + '<div class="tbody">' + e.内容 + '</div>'
+      + '<div class="tpath"><b>' + e.书 + ' · 行' + e.出处 + '</b> · 转场句/引导语（主库外·小册子收录）</div>'
+      + '<div class="torig">' + e.原文 + '</div>';
+  } else {
     d.innerHTML = '<button class="tsametag">⇄ 同标签</button>'
+      + (marked ? '<span class="tmarked">已标错</span>' : '')
       + '<div class="tbody">' + e.内容 + '</div>'
       + '<div class="tpath"><b>' + e.书 + ' · ' + e.阶段 + '</b> · ' + e.角色 + ' · ' + e.大类 + ' → ' + e.中类 + ' → ' + e.小类 + ' · 行' + e.出处 + '</div>'
-      + (e.dup ? '<div class="tags"><span class="tgwarn">⚠疑似重复</span></div>' : '')
-      + '<div class="torig">' + (e.原文 || '（无原文存档）') + '</div>';
-    d.addEventListener('click', ev => {
-      if(ev.target.classList.contains('tsametag')){
-        TF = {book:e.书, stage:e.阶段, role:e.角色, big:e.大类, mid:e.中类}; midOpen = false;
-        tRefresh(); return;
-      }
-      const o = d.querySelector('.torig'); o.style.display = o.style.display === 'block' ? 'none' : 'block';
-    });
-    L.appendChild(d);
+      + (e.原文 ? '<div class="torig">' + e.原文 + '</div>' : '');
+  }
+  if(reviewOn){
+    const b = document.createElement('button');
+    b.className = 'tmarkbtn'; b.textContent = '✗ 标错';
+    b.onclick = ev => { ev.stopPropagation(); tMarkForm(d, e); };
+    d.appendChild(b);
+  }
+  d.addEventListener('click', ev => {
+    if(ev.target.classList.contains('tsametag')){
+      TF = {book:e.书, stage:e.阶段, role:e.角色, big:e.大类, mid:e.中类}; midOpen = false;
+      tRefresh(); return;
+    }
+    if(ev.target.closest('.tmarkform') || ev.target.classList.contains('tmarkbtn')) return;
+    const o = d.querySelector('.torig');
+    if(o) o.style.display = o.style.display === 'block' ? 'none' : 'block';
   });
+  return d;
+}
+// ---------- 审查模式：标错/重审单 ----------
+function getMarks(){ try{ return JSON.parse(localStorage.getItem('tree_marks') || '[]'); }catch(e){ return []; } }
+function setMarks(ms){ localStorage.setItem('tree_marks', JSON.stringify(ms)); }
+function tMarkCnt(){
+  const el = document.getElementById('tmarkcnt');
+  if(el) el.textContent = getMarks().length ? '已标 ' + getMarks().length + ' 条' : '';
+}
+function toggleReview(){
+  reviewOn = !reviewOn;
+  document.body.classList.toggle('reviewmode', reviewOn);
+  const b = document.getElementById('trevbtn');
+  if(b){ b.classList.toggle('on', reviewOn); b.textContent = reviewOn ? '审查模式 ON' : '审查模式'; }
+  tRefresh();
+}
+function tMarkForm(card, e){
+  const old = card.querySelector('.tmarkform');
+  if(old){ old.remove(); return; }
+  const f = document.createElement('div');
+  f.className = 'tmarkform';
+  const sel = (k, opts, cur) => '<select data-k="' + k + '">' + opts.map(o => '<option ' + (o === cur ? 'selected' : '') + '>' + o + '</option>').join('') + '</select>';
+  f.innerHTML = '<div class="tmft">标错 · 建议改为：</div>'
+    + '<div class="tmfr">阶段 ' + sel('阶段', STG_ORDER.concat('（不变）'), e.阶段) + '</div>'
+    + '<div class="tmfr">象限 ' + sel('象限', ['高位','低位','载体','支持者','（空）','（不变）'], (e.角色 || '（空）')) + '</div>'
+    + '<div class="tmfr">大类 ' + sel('大类', ['行动','语言','动作','神态','心理','回忆','预期循环','群像反应','设定交代','景物','（不变）'], e.大类) + '</div>'
+    + '<div class="tmfr">招式 <input data-k="招式" value="' + (e.中类 || '') + '"></div>'
+    + '<div class="tmfr">备注 <input data-k="备注" placeholder="如：该删 / 重复 / 其他说明"></div>'
+    + '<button class="tmfsub">提交标记</button>';
+  f.querySelector('.tmfsub').onclick = ev => {
+    ev.stopPropagation();
+    const g = k => f.querySelector('[data-k="' + k + '"]').value;
+    const m = {书: e.书, 行: tLoc(e.出处), 原: (e.大类 || '') + '/' + (e.中类 || '') + '/' + (e.小类 || ''),
+      阶段: g('阶段'), 象限: g('象限'), 大类: g('大类'), 招式: g('招式'), 备注: g('备注'), 原句: String(e.内容).slice(0, 30)};
+    const ms = getMarks(); ms.push(m); setMarks(ms);
+    f.remove(); tRefresh();
+  };
+  card.appendChild(f);
+}
+function tExport(){
+  const ms = getMarks();
+  if(!ms.length){ alert('还没有标记'); return; }
+  let w = document.getElementById('texp');
+  if(!w){
+    w = document.createElement('div'); w.id = 'texp';
+    w.innerHTML = '<div class="texpbox"><div class="texpt">重审单（' + ms.length + '条）——复制全部发给小影，改完回推后点「清空标记」</div>'
+      + '<textarea id="texpta" readonly></textarea>'
+      + '<button id="tcopy">复制重审单</button><button id="tcloseexp">关闭</button></div>';
+    document.body.appendChild(w);
+    w.querySelector('#tcopy').onclick = () => {
+      navigator.clipboard.writeText(document.getElementById('texpta').value)
+        .then(() => { w.querySelector('#tcopy').textContent = '已复制✓'; });
+    };
+    w.querySelector('#tcloseexp').onclick = () => { w.remove(); };
+  }
+  document.getElementById('texpta').value = JSON.stringify(ms);
+  w.style.display = 'flex';
+}
+function tClear(){
+  if(!getMarks().length) return;
+  if(confirm('清空全部 ' + getMarks().length + ' 条标记？（重审完成后用）')){ setMarks([]); tRefresh(); }
 }
 function tReset(){ TF = {book:null, stage:null, role:null, big:null, mid:null}; midOpen = false; tRefresh(); }
 function renderTags(){
-  const R = DATA.tags.review;
-  let html = `<div class="tswitch"><span id="tvf" class="on" onclick="tagSwitch('filter')">筛选</span>`
-    + `<span id="tvr" onclick="tagSwitch('review')">审查</span></div>`
-    + '<div id="tfilter">'
+  let html = '<div class="treviewbar">'
+    + '<button id="trevbtn" onclick="toggleReview()">审查模式</button>'
+    + '<span id="tmarkcnt"></span>'
+    + '<button class="texpbtn" onclick="tExport()">导出重审单</button>'
+    + '<button class="tclearbtn" onclick="tClear()">清空标记</button></div>'
     + '<div class="tlayer"><div class="tll">书</div><div class="tchips" id="tbook"></div></div>'
     + '<div class="tlayer"><div class="tll">阶段</div><div class="tchips" id="tstage"></div></div>'
-    + '<div class="tlayer"><div class="tll">角色</div><div class="tchips" id="trole"></div></div>'
+    + '<div class="tlayer"><div class="tll">象限</div><div class="tchips" id="trole"></div></div>'
     + '<div class="tlayer"><div class="tll">大类</div><div class="tchips" id="tbig"></div></div>'
     + '<div class="tlayer"><div class="tll">招式</div><div class="tchips" id="tmid"></div></div>'
     + '<div class="treset" onclick="tReset()">↺ 重置全部</div>'
-    + '<div class="tcount" id="tcount"></div><div id="tlist"></div></div>'
-    + '<div id="treview" style="display:none"></div>';
+    + '<div class="tcount" id="tcount"></div><div id="tlist"></div>';
   const sec = document.querySelector('#app .sec-body') || document.getElementById('app');
   sec.innerHTML = '<div class="tagsdemo">' + html + '</div>';
-  tRefresh(); tBuildReview();
+  tRefresh();
 }
-function tagSwitch(v){
-  tagView = v;
-  document.getElementById('tfilter').style.display = v === 'filter' ? 'block' : 'none';
-  document.getElementById('treview').style.display = v === 'review' ? 'block' : 'none';
-  document.getElementById('tvf').classList.toggle('on', v === 'filter');
-  document.getElementById('tvr').classList.toggle('on', v === 'review');
-}
-function tBuildReview(){
-  const RV = DATA.tags.review || {};
-  const el = document.getElementById('treview'); if(!el || !RV) return;
-  const books = Object.keys(RV);
-  let ne = 0, cov = 0, chap = 0, ntr = 0, nld = 0;
-  books.forEach(b => { ne += RV[b].nonempty; cov += RV[b].covered; chap += RV[b].chapterMarks.length;
-    const bl = DATA.tags.booklets[b] || {}; ntr += (bl['转场句']||[]).length; nld += (bl['引导语']||[]).length; });
-  const pct = (cov / ne * 100).toFixed(1);
-  let html = '<div class="trvstats">'
-    + '<div class="ts"><div class="tv">' + pct + '%</div><div class="tk">七本总覆盖率</div></div>'
-    + '<div class="ts"><div class="tv">' + cov + '/' + ne + '</div><div class="tk">非空行覆盖</div></div>'
-    + '<div class="ts"><div class="tv">' + tagEntries().length + '</div><div class="tk">条目总数</div></div>'
-    + '<div class="ts"><div class="tv">' + books.length + '</div><div class="tk">书</div></div>'
-    + '<div class="ts"><div class="tv">' + ntr + '+' + nld + '</div><div class="tk">转场句+引导语小册子</div></div></div>';
-  html += '<div class="tfull">✓ 七本全覆盖 · 转场句/引导语入小册子 · 无意义行已剔除分母</div>';
-  books.forEach(b => {
-    const R = RV[b], bl = DATA.tags.booklets[b] || {};
-    html += '<div class="trvsec">' + b + ' · ' + (R.covered/R.nonempty*100).toFixed(1) + '%（' + R.covered + '/' + R.nonempty + '）</div>';
-    (bl['转场句']||[]).forEach(x => { html += '<div class="tmiss"><div class="tln">行' + x.行 + '</div><div class="ttx">' + x.句 + '</div></div>'; });
-    (bl['引导语']||[]).forEach(x => { html += '<div class="tmiss"><div class="tln">行' + x.行 + '</div><div class="ttx" style="white-space:pre-wrap">' + x.下文 + '</div></div>'; });
-  });
-  el.innerHTML = html;
-}
+
 function renderLibList(){
   $('#sec-title').innerHTML = '原文<em>库</em>';
   const total = DATA.lib.reduce((a,g) => a + g.books.length, 0);
