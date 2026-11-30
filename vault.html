@@ -106,6 +106,44 @@ body.light iframe.treeframe{filter:none;background:#fff}
 #loading{position:fixed;inset:0;background:var(--ink);display:none;flex-direction:column;justify-content:center;align-items:center;z-index:8}
 #loading .lt{font-size:13px;color:var(--gold2);letter-spacing:6px;font-family:"Noto Serif SC",serif}
 @media(max-width:720px){.h1{font-size:24px;letter-spacing:5px}.seal{width:34px;height:34px;line-height:30px;font-size:15px;margin-left:10px}.item .dt{min-width:96px;font-size:14.5px}.card{padding:18px 16px 16px}.slot .sv{font-size:13.5px}.beat{padding:16px 14px 12px}}
+
+/* 招式标签页 */
+.tagsdemo{padding:6px 0 30px}
+.tswitch{display:flex;gap:8px;margin-bottom:16px}
+.tswitch span{font-size:12px;letter-spacing:2px;padding:4px 14px;border:1px solid rgba(176,141,87,.3);border-radius:3px;color:var(--dim);cursor:pointer}
+.tswitch span.on{color:var(--gold2);border-color:var(--gold2)}
+.tlayer{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed rgba(176,141,87,.15)}
+.tll{flex:none;font-size:12px;color:var(--gold);letter-spacing:2px;min-width:56px;padding-top:5px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.tchip{font-size:12px;letter-spacing:1px;padding:3px 11px;border:1px solid rgba(176,141,87,.2);border-radius:13px;cursor:pointer;color:var(--dim);user-select:none}
+.tchip:hover{border-color:var(--gold2);color:var(--gold2)}
+.tchip.on{background:var(--gold);color:#141417;border-color:var(--gold)}
+.tchip .tn{font-size:10px;opacity:.6;margin-left:3px}
+.tchip.tmore{border-style:dashed}
+.treset{margin:12px 0 0;font-size:11.5px;color:var(--gold2);cursor:pointer;letter-spacing:1px}
+.tcount{margin:14px 0 10px;font-size:13px;color:var(--dim)}
+.tcount b{color:var(--gold2);font-size:16px}
+.titem{position:relative;background:rgba(176,141,87,.04);border:1px solid rgba(176,141,87,.15);border-radius:4px;padding:13px 16px 11px;margin:9px 0;cursor:pointer}
+.titem:hover{border-color:var(--gold)}
+.tbody{font-size:14px;line-height:1.8;color:var(--paper);padding-right:90px}
+.tpath{font-size:11px;color:var(--dim);margin-top:6px}
+.tpath b{color:var(--gold2)}
+.tsametag{position:absolute;right:12px;top:10px;font-size:11px;color:var(--gold2);border:1px solid var(--gold2);border-radius:3px;padding:2px 9px;background:transparent;cursor:pointer;letter-spacing:1px}
+.tsametag:hover{background:var(--gold);color:#141417}
+.torig{display:none;margin-top:9px;padding:9px 12px;background:rgba(0,0,0,.25);border-left:2px solid var(--gold);font-size:12.5px;line-height:1.8;color:var(--dim);white-space:pre-wrap}
+body.light .torig{background:rgba(0,0,0,.04)}
+.tgwarn{display:inline-block;font-size:10.5px;border:1px solid #c9705a;color:#c9705a;border-radius:3px;padding:1px 7px;margin-top:6px}
+.tempty{padding:40px 0;text-align:center;color:var(--dim);font-size:13px}
+.trvstats{display:flex;gap:26px;flex-wrap:wrap;margin:16px 0 18px}
+.trvstats .ts{min-width:100px}
+.trvstats .tv{font-size:24px;color:var(--gold2)}
+.trvstats .tk{font-size:11px;color:var(--dim);margin-top:3px;letter-spacing:1px}
+.tmiss{display:flex;gap:10px;padding:8px 11px;border:1px solid rgba(176,141,87,.15);border-radius:4px;margin:7px 0;align-items:baseline}
+.tmiss.tbad{border-color:rgba(201,112,90,.4)}
+.tln{flex:none;font-size:11px;color:var(--gold2);min-width:40px}
+.ttx{font-size:13px;color:var(--paper);line-height:1.7}
+.tfull{padding:14px 0;color:var(--gold2);font-size:14px;letter-spacing:2px}
+.tchap{font-size:11.5px;color:var(--dim);line-height:1.9;margin-top:10px}
 </style></head><body>
 
 <div id="gate">
@@ -207,9 +245,9 @@ $('#themebtn').addEventListener('click', () => {
 async function start(){
   $('#gate').style.display = 'none'; $('#loading').style.display = 'flex';
   try{
-    const [scan, cards, lib, tree] = await Promise.all([
-      decJSON('data/scan.enc'), decJSON('data/cards.enc'), decJSON('data/lib.enc'), decText('data/tree.enc')]);
-    DATA = {scan, cards, lib, tree};
+    const [scan, cards, lib, tree, tags] = await Promise.all([
+      decJSON('data/scan.enc'), decJSON('data/cards.enc'), decJSON('data/lib.enc'), decText('data/tree.enc'), decJSON('data/tags.enc').catch(() => null)]);
+    DATA = {scan, cards, lib, tree, tags};
     TREEURL = URL.createObjectURL(new Blob([tree], {type:'text/html'}));
     $('#loading').style.display = 'none'; $('#app').style.display = 'block';
     buildHome();
@@ -247,6 +285,8 @@ function route(){
     } else showSection('原文库', renderLibList);
     return;
   }
+  if(head === 'tags'){ showSection('招式标签', renderTags); return; }
+  }
   showHome();
 }
 
@@ -282,6 +322,7 @@ function buildHome(){
     ['02','每日扫榜','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新，按日期归档', DATA.scan.length + '日存档','进入','scan'],
     ['03','拆文库','V32拍卡在线研读 · 拍级四槽（事件/天平/预期/账本）× 场级升维', nscenes + '场','研读','cards'],
     ['04','原文库','爱意系列 · 对标书 · 扫榜下载库，全文在线可读', total + '本','读','lib'],
+    ['05','招式标签','漏斗四层：阶段→角色→大类→招式 · ⇄同标签一键筛 · 审查视图全覆盖', (DATA.tags ? DATA.tags.entries.length : 0) + '条','筛','tags'],
   ];
   $('#cards').innerHTML = C.map(c =>
     '<div class="card serif" data-go="#/' + c[5] + '"><div class="no">' + c[0] + '</div>'
@@ -391,6 +432,126 @@ function sceneDetail(bi, si){
     + (si < b.scenes.length-1 ? '<span onclick="go(\'#/cards/' + bi + '/' + (si+1) + '\')">〔 下一场 〕</span>' : '')
     + '</div>';
   V.innerHTML = html;
+}
+
+// ---------- 招式标签（漏斗四层+审查视图） ----------
+let TF = {stage:null, role:null, big:null, mid:null}, midOpen = false, tagView = 'filter';
+const tagEntries = () => DATA.tags ? DATA.tags.entries : [];
+function tmatch(e, f){
+  f = f || TF;
+  if(f.stage && e.阶段 !== f.stage) return false;
+  if(f.role && e.角色 !== f.role) return false;
+  if(f.big && e.大类 !== f.big) return false;
+  if(f.mid && e.中类 !== f.mid) return false;
+  return true;
+}
+const tCur = () => tagEntries().filter(e => tmatch(e)).sort((a,b) => tLoc(a.出处) - tLoc(b.出处));
+function tLoc(loc){ const m = String(loc).match(/(\d+)/); return m ? +m[1] : 99999; }
+const STG_ORDER = ['导语钩子期','错待压制期','离场执行期','追悔追妻期','反打拒绝期','收束审判期','通用'];
+function tChipRow(key, label, el, collapsible){
+  const rest = {};
+  tagEntries().forEach(e => { if(tmatch(e, Object.assign({}, TF, {[key]:null}))) rest[e[label]] = (rest[e[label]]||0)+1; });
+  let opts = Object.keys(rest).filter(x => x && x !== '通用');
+  if(label === '阶段') opts.sort((a,b) => (STG_ORDER.indexOf(a)+1||99) - (STG_ORDER.indexOf(b)+1||99));
+  else opts.sort((a,b) => rest[b]-rest[a]);
+  el.innerHTML = '';
+  const all = document.createElement('div');
+  all.className = 'tchip' + (TF[key] ? '' : ' on'); all.textContent = '全部';
+  all.onclick = () => { TF[key] = null; tRefresh(); };
+  el.appendChild(all);
+  let show = opts, more = null;
+  if(collapsible && !midOpen && opts.length > 8){ show = opts.slice(0, 8); more = opts.length - 8; }
+  show.forEach(o => {
+    const c = document.createElement('div');
+    c.className = 'tchip' + (TF[key] === o ? ' on' : '');
+    c.innerHTML = o + '<span class="tn">' + rest[o] + '</span>';
+    c.onclick = () => { TF[key] = (TF[key] === o) ? null : o; tRefresh(); };
+    el.appendChild(c);
+  });
+  if(more !== null){
+    const c = document.createElement('div');
+    c.className = 'tchip tmore'; c.textContent = '··· 还有' + more + '个招式';
+    c.onclick = () => { midOpen = true; tRefresh(); };
+    el.appendChild(c);
+  } else if(collapsible && midOpen && opts.length > 8){
+    const c = document.createElement('div');
+    c.className = 'tchip tmore'; c.textContent = '··· 收起';
+    c.onclick = () => { midOpen = false; tRefresh(); };
+    el.appendChild(c);
+  }
+}
+function tRefresh(){
+  if(!DATA.tags) return;
+  tChipRow('stage', '阶段', document.getElementById('tstage'));
+  tChipRow('role', '角色', document.getElementById('trole'));
+  tChipRow('big', '大类', document.getElementById('tbig'));
+  tChipRow('mid', '中类', document.getElementById('tmid'), true);
+  const hits = tCur();
+  const sel = [TF.stage && '阶段「'+TF.stage+'」', TF.role && '角色「'+TF.role+'」', TF.big && '大类「'+TF.big+'」', TF.mid && '招式「'+TF.mid+'」'].filter(Boolean).join(' · ');
+  const cnt = document.getElementById('tcount');
+  if(cnt) cnt.innerHTML = '剩余 <b>' + hits.length + '</b> / ' + tagEntries().length + ' 条 · 按行号排序' + (sel ? ' · ' + sel : '');
+  const L = document.getElementById('tlist'); L.innerHTML = '';
+  if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; return; }
+  hits.forEach(e => {
+    const d = document.createElement('div'); d.className = 'titem';
+    d.innerHTML = '<button class="tsametag">⇄ 同标签</button>'
+      + '<div class="tbody">' + e.内容 + '</div>'
+      + '<div class="tpath"><b>' + e.阶段 + '</b> · ' + e.角色 + ' · ' + e.大类 + ' → ' + e.中类 + ' → ' + e.小类 + ' · 行' + e.出处 + '</div>'
+      + (e.dup ? '<div class="tags"><span class="tgwarn">⚠疑似重复</span></div>' : '')
+      + '<div class="torig">' + (e.原文 || '（无原文存档）') + '</div>';
+    d.addEventListener('click', ev => {
+      if(ev.target.classList.contains('tsametag')){
+        TF = {stage:e.阶段, role:e.角色, big:e.大类, mid:e.中类}; midOpen = false;
+        tRefresh(); return;
+      }
+      const o = d.querySelector('.torig'); o.style.display = o.style.display === 'block' ? 'none' : 'block';
+    });
+    L.appendChild(d);
+  });
+}
+function tReset(){ TF = {stage:null, role:null, big:null, mid:null}; midOpen = false; tRefresh(); }
+function renderTags(){
+  const R = DATA.tags.review;
+  let html = '<div class="tswitch"><span id="tvf" class="on" onclick="tagSwitch('filter')">筛选</span>'
+    + '<span id="tvr" onclick="tagSwitch('review')">审查</span></div>'
+    + '<div id="tfilter">'
+    + '<div class="tlayer"><div class="tll">阶段</div><div class="tchips" id="tstage"></div></div>'
+    + '<div class="tlayer"><div class="tll">角色</div><div class="tchips" id="trole"></div></div>'
+    + '<div class="tlayer"><div class="tll">大类</div><div class="tchips" id="tbig"></div></div>'
+    + '<div class="tlayer"><div class="tll">招式</div><div class="tchips" id="tmid"></div></div>'
+    + '<div class="treset" onclick="tReset()">↺ 重置全部</div>'
+    + '<div class="tcount" id="tcount"></div><div id="tlist"></div></div>'
+    + '<div id="treview" style="display:none"></div>';
+  const sec = document.querySelector('#app .sec-body') || document.getElementById('app');
+  sec.innerHTML = '<div class="tagsdemo">' + html + '</div>';
+  tRefresh(); tBuildReview();
+}
+function tagSwitch(v){
+  tagView = v;
+  document.getElementById('tfilter').style.display = v === 'filter' ? 'block' : 'none';
+  document.getElementById('treview').style.display = v === 'review' ? 'block' : 'none';
+  document.getElementById('tvf').classList.toggle('on', v === 'filter');
+  document.getElementById('tvr').classList.toggle('on', v === 'review');
+}
+function tBuildReview(){
+  const R = DATA.tags.review;
+  const el = document.getElementById('treview'); if(!el || !R) return;
+  const pct = (R.covered / R.nonempty * 100).toFixed(1);
+  let html = '<div class="trvstats">'
+    + '<div class="ts"><div class="tv">' + pct + '%</div><div class="tk">覆盖率(剔除无意义行)</div></div>'
+    + '<div class="ts"><div class="tv">' + R.covered + '/' + R.nonempty + '</div><div class="tk">非空行覆盖</div></div>'
+    + '<div class="ts"><div class="tv">' + R.missedBody.length + '</div><div class="tk">漏拆正文行</div></div>'
+    + '<div class="ts"><div class="tv">' + tagEntries().length + '</div><div class="tk">条目总数</div></div>'
+    + '<div class="ts"><div class="tv">' + R.chapterMarks.length + '</div><div class="tk">无意义行(剔除)</div></div></div>';
+  if(R.booklets){
+    (R.booklets['转场句']||[]).forEach(b => { html += '<div class="tmiss"><div class="tln">行' + b.行 + '</div><div class="ttx">' + b.句 + '</div></div>'; });
+    (R.booklets['引导语']||[]).forEach(b => { html += '<div class="tmiss"><div class="tln">行' + b.行 + '</div><div class="ttx" style="white-space:pre-wrap">' + b.下文 + '</div></div>'; });
+  }
+  if(R.missedBody.length){
+    R.missedBody.forEach(m => { html += '<div class="tmiss tbad"><div class="tln">行' + m[0] + '</div><div class="ttx">' + m[1] + '</div></div>'; });
+  } else { html += '<div class="tfull">✓ 全覆盖达成</div>'; }
+  html += '<div class="tchap">无意义行：' + R.chapterMarks.map(c => '行' + c[0] + '「' + c[1] + '」').join(' · ') + '</div>';
+  el.innerHTML = html;
 }
 function renderLibList(){
   $('#sec-title').innerHTML = '原文<em>库</em>';
