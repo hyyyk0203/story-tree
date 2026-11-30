@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#141417;--card:#1d1d23;--card2:#22222a;--paper:#ece6d9;--dim:#a8a196;--gold:#b08d57;--gold2:#cfae7a;--line:#33332e}
+body{font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;background:var(--ink);color:var(--paper);min-height:100vh;-webkit-font-smoothing:antialiased}
+.serif{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif}
+.wrap{max-width:920px;margin:0 auto;padding:52px 28px 72px}
+a{color:inherit;text-decoration:none}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:56px}
+.crumb{font-size:13px;color:var(--dim);letter-spacing:2px}
+.crumb a:hover{color:var(--gold)}
+.toplogo{font-size:15px;color:var(--gold);letter-spacing:6px;font-weight:600}
+.toplogo a{color:var(--gold)}
+.h1{font-size:34px;font-weight:600;letter-spacing:8px;line-height:1.3;margin-bottom:10px}
+.h1 em{font-style:normal;color:var(--gold)}
+.seal{display:inline-block;margin-left:18px;width:44px;height:44px;line-height:40px;text-align:center;font-size:20px;color:var(--gold);border:2px solid var(--gold);border-radius:6px;vertical-align:middle;opacity:.8;transform:rotate(-4deg)}
+.sub{font-size:13px;color:var(--dim);letter-spacing:3px;margin-bottom:44px}
+.rule{height:1px;background:linear-gradient(90deg,var(--gold) 0,var(--line) 40%,transparent 100%);margin-bottom:36px}
+/* 卡片行 */
+.row{display:flex;gap:22px;flex-wrap:wrap}
+.card{flex:1 1 400px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:26px 30px 22px;display:block;position:relative;transition:border-color .25s,transform .25s;cursor:pointer}
+.card:hover{border-color:var(--gold);transform:translateY(-3px)}
+.card .no{font-size:27px;color:var(--gold);letter-spacing:3px;margin-bottom:12px;font-family:"Noto Serif SC",serif;opacity:.85}
+.card .t{font-size:19px;font-weight:600;letter-spacing:4px;margin-bottom:10px}
+.card .d{font-size:13px;color:#b6afa4;line-height:1.8;letter-spacing:.5px}
+.card .meta{margin-top:16px;font-size:11.5px;color:#8d867c;letter-spacing:1.5px}
+.card .arrow{position:absolute;right:26px;bottom:20px;color:var(--gold);font-size:15px;opacity:.55;transition:opacity .25s}
+.card:hover .arrow{opacity:1}
+.badge{display:inline-block;font-size:11px;color:var(--gold2);border:1px solid #4a3f2e;border-radius:3px;padding:2px 10px;margin-left:12px;letter-spacing:1.5px;vertical-align:3px}
+/* 归档行条 */
+.item{display:flex;align-items:baseline;gap:18px;padding:19px 8px;border-bottom:1px solid var(--line);transition:background .2s,padding-left .2s}
+.item:hover{background:var(--card);padding-left:16px}
+.item .dt{font-size:16px;font-weight:600;letter-spacing:2px;min-width:132px;color:var(--paper)}
+.item .dz{font-size:12.5px;color:#a8a196;flex:1;letter-spacing:1px}
+.item .go{color:var(--gold);font-size:14px}
+/* 阅读页 */
+.read{max-width:34em;margin:0 auto}
+.read h2.book{font-size:24px;letter-spacing:3px;line-height:1.5;margin:14px 0 8px;color:var(--paper)}
+.read .chap{font-size:15px;color:var(--gold2);letter-spacing:4px;margin:38px 0 18px;text-align:center;font-family:"Noto Serif SC",serif}
+.read p{font-size:16px;line-height:1.95;letter-spacing:.5px;color:#ddd6c6;margin:0 0 2px;text-indent:2em}
+.read p.p0{text-indent:0}
+/* 扫榜 */
+.scan-book{margin:30px 0}
+.scan-book .bt{font-size:16.5px;font-weight:600;letter-spacing:1px;color:var(--gold2);margin-bottom:10px;line-height:1.6}
+.scan-book p{font-size:14.5px;line-height:1.85;color:#d2cab9;margin:0 0 3px}
+.scan-sec{font-size:14px;color:var(--gold);letter-spacing:4px;margin:46px 0 6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.scan-note{font-size:12px;color:#a8a196;margin:6px 0 24px;letter-spacing:1px}
+/* 杂项 */
+.stat{display:flex;gap:38px;flex-wrap:wrap;margin:40px 0 8px}
+.stat .s{min-width:100px}
+.stat .v{font-size:26px;color:var(--gold2);font-family:"Noto Serif SC",serif;letter-spacing:1px}
+.stat .k{font-size:11px;color:#a8a196;letter-spacing:2px;margin-top:4px}
+.log{margin-top:60px}
+.log .lt{font-size:13px;color:var(--gold);letter-spacing:3px;margin-bottom:14px}
+.log .li{font-size:12.5px;color:#918a7e;line-height:2.1;letter-spacing:.5px}
+.log .li b{color:#b5ae9f;font-weight:600}
+@media(max-width:720px){.h1{font-size:26px;letter-spacing:5px}.wrap{padding:36px 18px 60px}.row{gap:14px}.card{padding:20px 18px 18px}.seal{width:36px;height:36px;line-height:32px;font-size:16px;margin-left:10px}}
+</style></head><body><div class="wrap" style="max-width:760px">
+<div class="topbar"><div class="crumb serif"><span></span></div><div class="toplogo"><a href="/">写作驾驶舱</a></div></div>
+<div class="h1 serif">原文<em>库</em></div>
+<div class="sub">20本 · 在线全文 · 扫榜下载随每日更新入藏</div>
+<div class="rule"></div>
+<div class="scan-sec serif">对标书库 · 爱意系列与精拆样本</div>
+<a class="item serif" href="book00.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《爱意离港》</div><div class="go">读</div></a>
+<a class="item serif" href="book01.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《爱意尽失》</div><div class="go">读</div></a>
+<a class="item serif" href="book02.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《爱意已空》</div><div class="go">读</div></a>
+<a class="item serif" href="book03.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《爱意诀别》</div><div class="go">读</div></a>
+<a class="item serif" href="book04.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《爱意西沉》</div><div class="go">读</div></a>
+<a class="item serif" href="book05.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《爱意已覆》</div><div class="go">读</div></a>
+<a class="item serif" href="book06.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《爱意成碑》</div><div class="go">读</div></a>
+<a class="item serif" href="book07.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《假千金怂了十八年，上门认亲的真千金却更假》</div><div class="go">读</div></a>
+<a class="item serif" href="book08.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《旧诺埋进枯梅雪》</div><div class="go">读</div></a>
+<a class="item serif" href="book09.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《团宠女儿自带名台词做背景音》</div><div class="go">读</div></a>
+<a class="item serif" href="book10.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《听见团宠小千金的文青语录后，文盲废物杀疯了》</div><div class="go">读</div></a>
+
+<div class="scan-sec serif">扫榜下载库 · 起量榜单完整书</div>
+<a class="item serif" href="book11.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《丁克妈妈穿越回去抹杀我后，她悔疯了》</div><div class="go">读</div></a>
+<a class="item serif" href="book12.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《九千一百公里外，才有一个不怕多出我的家》</div><div class="go">读</div></a>
+<a class="item serif" href="book13.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《我赠你一场后会无期的告别》</div><div class="go">读</div></a>
+<a class="item serif" href="book14.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《旧诺埋进枯梅雪，血莲也谢，我与故人死生不复见》</div><div class="go">读</div></a>
+<a class="item serif" href="book15.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《港圈大佬拿我顶罪，却不知我是黑手党千金》</div><div class="go">读</div></a>
+<a class="item serif" href="book16.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《白月光替身才不要爱》</div><div class="go">读</div></a>
+<a class="item serif" href="book17.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《真千金教唆爸妈让废物假千金独立后，全家都后悔了》</div><div class="go">读</div></a>
+<a class="item serif" href="book18.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《被NPD妈妈冷战一个月后，我死在她没回头的雨夜》</div><div class="go">读</div></a>
+<a class="item serif" href="book19.html"><div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《铜镜说你非良人》</div><div class="go">读</div></a>
+
+
+</div></body></html>
