@@ -29,7 +29,7 @@ a{color:inherit;text-decoration:none}
 .card .t{font-size:18px;font-weight:600;letter-spacing:4px;margin-bottom:9px}
 .card .d{font-size:13px;color:#b6afa4;line-height:1.8;letter-spacing:.5px}
 .card .meta{margin-top:14px;font-size:11.5px;color:#8d867c;letter-spacing:1.5px}
-.card .arrow{position:absolute;right:24px;bottom:18px;color:var(--gold);font-size:14px;opacity:.55;transition:opacity .25s}
+.card .arrow{position:absolute;right:24px;bottom:10px;color:var(--gold);font-size:14px;opacity:.55;transition:opacity .25s}
 .card:hover .arrow{opacity:1}
 .badge{display:inline-block;font-size:11px;color:var(--gold2);border:1px solid #4a3f2e;border-radius:3px;padding:2px 10px;margin-left:12px;letter-spacing:1.5px;vertical-align:3px}
 .stat{display:flex;gap:36px;flex-wrap:wrap;margin:38px 0 6px}
@@ -56,7 +56,7 @@ a{color:inherit;text-decoration:none}
 .endcap{margin:56px 0 24px;text-align:center}
 .endcap span{color:var(--gold);font-size:13px;letter-spacing:3px;cursor:pointer}
 #viewer{display:none}
-iframe.treeframe{width:100%;height:82vh;border:1px solid var(--line);border-radius:4px;background:#fff;
+iframe.treeframe{width:100%;width:calc(100vw);height:86vh;margin-left:calc(50vw - 50%);border:0;border-top:1px solid var(--line);border-radius:0;background:var(--ink);display:block;
   filter:invert(.91) hue-rotate(180deg) saturate(.75) brightness(.95)}
 /* 拆文库拍卡样式 */
 .beat{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:20px 24px 16px;margin:16px 0}
@@ -75,7 +75,16 @@ iframe.treeframe{width:100%;height:82vh;border:1px solid var(--line);border-radi
 .lvl .vv{flex:1;font-size:13.5px;line-height:1.9;color:#c8c1b2}
 .scenehead{margin:8px 0 4px}
 .scenehead .st{font-size:19px;font-weight:600;letter-spacing:2px;color:var(--paper)}
-.scenehead .sm{font-size:12px;color:#a8a196;letter-spacing:1.5px;margin-top:5px}
+.scenehead .sm{font-size:12px;color:#a8a196;letter-spacing:1.5px;margin-top:5px;line-height:1.7}
+/* 原文全景·镜头流 */
+.og-title{font-size:14px;color:var(--gold);letter-spacing:4px;margin:6px 0 14px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.og-row{padding:11px 14px 10px;border:1px solid #2a2a26;border-radius:4px;margin:9px 0;background:#18181d}
+.og-meta{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+.og-no{font-size:12px;color:var(--gold);letter-spacing:1px;border:1px solid #4a3f2e;border-radius:3px;padding:1px 7px}
+.og-type{font-size:11px;color:#8d867c;letter-spacing:2px}
+.og-text{font-size:15.5px;line-height:1.9;color:#e5ddcb;letter-spacing:.4px}
+.og-la{font-size:12.5px;line-height:1.75;color:#a39a86;margin-top:7px;padding-left:2px;border-left:2px solid #4a3f2e;padding-left:10px}
+.og-ta{font-size:12.5px;line-height:1.75;color:#94826a;margin-top:5px;padding-left:10px;border-left:2px solid #33301f}
 /* 密码门 */
 #gate{position:fixed;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:9}
 #gate .mark{font-size:46px;color:var(--gold);border:3px solid var(--gold);border-radius:10px;width:92px;height:92px;line-height:84px;text-align:center;transform:rotate(-5deg);margin-bottom:34px;opacity:.85;font-family:"Noto Serif SC",serif}
@@ -324,15 +333,32 @@ function sceneDetail(bi, si){
   const L = $('#listview'); L.style.display = 'none';
   const V = $('#viewer'); V.style.display = 'block';
   let html = '<div class="scenehead serif"><div class="st">场' + String(sc.no).padStart(2,'0') + ' 《' + sc.题 + '》</div>'
-    + '<div class="sm">' + sc.规格 + '</div></div><div class="rule" style="margin:18px 0"></div>';
-  sc.beats.forEach(bt => {
-    html += '<div class="beat"><div class="bh"><div class="bn serif">拍' + bt.no + '</div>'
-      + '<div class="bt2">' + bt.类型 + '</div><div class="by">行' + bt.行 + '</div></div>';
-    for(const k of ['事件','天平','预期','账本']){
-      if(bt[k]) html += '<div class="slot"><div class="sk serif">' + k + '</div><div class="sv">' + hl(bt[k]) + '</div></div>';
-    }
-    html += '</div>';
-  });
+    + '<div class="sm">' + (sc.场景 || '') + '</div></div><div class="rule" style="margin:18px 0"></div>';
+  // 原文全景·镜头流
+  if(sc.镜头 && sc.镜头.length){
+    html += '<div class="og-title serif">原文全景 · 镜头流</div>';
+    sc.镜头.forEach(m => {
+      const no = m[0], type = m[1] || '', text = m[3] || '', la = m[4] || '', ta = m[5] || '';
+      html += '<div class="og-row"><div class="og-meta"><span class="og-no serif">镜' + no + '</span>'
+        + (type ? '<span class="og-type">' + type + '</span>' : '') + '</div>'
+        + '<div class="og-text serif">' + text + '</div>'
+        + (la ? '<div class="og-la">▸ ' + la + '</div>' : '')
+        + (ta ? '<div class="og-ta">◆ ' + ta + '</div>' : '')
+        + '</div>';
+    });
+  }
+  // 拍卡
+  if(sc.beats && sc.beats.length){
+    html += '<div class="og-title serif" style="margin-top:34px">拍级 · 招式说明书</div>';
+    sc.beats.forEach(bt => {
+      html += '<div class="beat"><div class="bh"><div class="bn serif">拍' + bt.n + '</div>'
+        + '<div class="bt2">' + (bt.类型 || '') + '</div><div class="by">行' + (bt.行 || '') + '</div></div>';
+      for(const k of ['事件','天平','预期','账本']){
+        if(bt[k]) html += '<div class="slot"><div class="sk serif">' + k + '</div><div class="sv">' + hl(bt[k]) + '</div></div>';
+      }
+      html += '</div>';
+    });
+  }
   if(sc.升维 && sc.升维.length){
     html += '<div class="lvl"><div class="lt2">场级升维 · 组合战报</div>';
     sc.升维.forEach(kv => { html += '<div class="kv"><div class="kk">' + kv[0] + '</div><div class="vv">' + hl(kv[1]) + '</div></div>'; });
