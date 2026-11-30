@@ -204,7 +204,7 @@ async function deriveKey(pw){
   return crypto.subtle.deriveKey({name:'PBKDF2', salt:SALT, iterations:ITER, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['decrypt']);
 }
 async function decBuf(url){
-  const b = await (await fetch(url)).arrayBuffer();
+  const b = await (await fetch(url, {cache:'no-store'})).arrayBuffer();
   return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
 }
 const decText = async u => new TextDecoder().decode(await decBuf(u));
