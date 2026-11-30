@@ -286,7 +286,6 @@ function route(){
     return;
   }
   if(head === 'tags'){ showSection('招式标签', renderTags); return; }
-  }
   showHome();
 }
 
@@ -512,8 +511,8 @@ function tRefresh(){
 function tReset(){ TF = {stage:null, role:null, big:null, mid:null}; midOpen = false; tRefresh(); }
 function renderTags(){
   const R = DATA.tags.review;
-  let html = '<div class="tswitch"><span id="tvf" class="on" onclick="tagSwitch('filter')">筛选</span>'
-    + '<span id="tvr" onclick="tagSwitch('review')">审查</span></div>'
+  let html = `<div class="tswitch"><span id="tvf" class="on" onclick="tagSwitch('filter')">筛选</span>`
+    + `<span id="tvr" onclick="tagSwitch('review')">审查</span></div>`
     + '<div id="tfilter">'
     + '<div class="tlayer"><div class="tll">阶段</div><div class="tchips" id="tstage"></div></div>'
     + '<div class="tlayer"><div class="tll">角色</div><div class="tchips" id="trole"></div></div>'
