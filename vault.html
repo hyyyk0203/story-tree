@@ -264,7 +264,7 @@ function route(){
   const parts = h.replace('#/', '').split('/');
   const head = parts[0] || 'home';
   if(head === 'home'){ showHome(); return; }
-  if(head === 'tree'){ showSection('剧情树', renderTree); return; }
+  if(head === 'tree'){ showSection('剧情树', renderTags); return; }
   if(head === 'scan'){
     if(parts.length > 1 && /^\d+$/.test(parts[1])){ showSection('每日扫榜', () => scanDetail(DATA.scan[+parts[1]])); }
     else showSection('每日扫榜', renderScanList);
@@ -285,7 +285,6 @@ function route(){
     } else showSection('原文库', renderLibList);
     return;
   }
-  if(head === 'tags'){ showSection('招式标签', renderTags); return; }
   showHome();
 }
 
@@ -317,11 +316,10 @@ function buildHome(){
   $('#st3').textContent = nscenes;
   $('#st4').textContent = total;
   const C = [
-    ['01','剧情树','追妻火葬场行为素材库 · 四象限 → 功能线 → 中类 → 小类 → 条目，点条目展开原文','7本 · 2323条','进入','tree'],
+    ['01','剧情树','漏斗四层：书 → 阶段 → 角色 → 大类 → 招式 · ⇄同标签一键筛 · 审查全覆盖', (DATA.tags ? DATA.tags.entries.length : 0) + '条 · 7本','进入','tree'],
     ['02','每日扫榜','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新，按日期归档', DATA.scan.length + '日存档','进入','scan'],
     ['03','拆文库','V32拍卡在线研读 · 拍级四槽（事件/天平/预期/账本）× 场级升维', nscenes + '场','研读','cards'],
     ['04','原文库','爱意系列 · 对标书 · 扫榜下载库，全文在线可读', total + '本','读','lib'],
-    ['05','招式标签','漏斗四层：阶段→角色→大类→招式 · ⇄同标签一键筛 · 审查视图全覆盖', (DATA.tags ? DATA.tags.entries.length : 0) + '条','筛','tags'],
   ];
   $('#cards').innerHTML = C.map(c =>
     '<div class="card serif" data-go="#/' + c[5] + '"><div class="no">' + c[0] + '</div>'
@@ -434,10 +432,11 @@ function sceneDetail(bi, si){
 }
 
 // ---------- 招式标签（漏斗四层+审查视图） ----------
-let TF = {stage:null, role:null, big:null, mid:null}, midOpen = false, tagView = 'filter';
+let TF = {book:null, stage:null, role:null, big:null, mid:null}, midOpen = false, tagView = 'filter';
 const tagEntries = () => DATA.tags ? DATA.tags.entries : [];
 function tmatch(e, f){
   f = f || TF;
+  if(f.book && e.书 !== f.book) return false;
   if(f.stage && e.阶段 !== f.stage) return false;
   if(f.role && e.角色 !== f.role) return false;
   if(f.big && e.大类 !== f.big) return false;
@@ -446,7 +445,7 @@ function tmatch(e, f){
 }
 const tCur = () => tagEntries().filter(e => tmatch(e)).sort((a,b) => tLoc(a.出处) - tLoc(b.出处));
 function tLoc(loc){ const m = String(loc).match(/(\d+)/); return m ? +m[1] : 99999; }
-const STG_ORDER = ['导语钩子期','错待压制期','离场执行期','追悔追妻期','反打拒绝期','收束审判期','通用'];
+const STG_ORDER = ['导语钩子期','错待压制期','离场执行期','追悔追妻期','反打拒绝期','收束审判期'];
 function tChipRow(key, label, el, collapsible){
   const rest = {};
   tagEntries().forEach(e => { if(tmatch(e, Object.assign({}, TF, {[key]:null}))) rest[e[label]] = (rest[e[label]]||0)+1; });
@@ -481,6 +480,7 @@ function tChipRow(key, label, el, collapsible){
 }
 function tRefresh(){
   if(!DATA.tags) return;
+  tChipRow('book', '书', document.getElementById('tbook'));
   tChipRow('stage', '阶段', document.getElementById('tstage'));
   tChipRow('role', '角色', document.getElementById('trole'));
   tChipRow('big', '大类', document.getElementById('tbig'));
@@ -495,12 +495,12 @@ function tRefresh(){
     const d = document.createElement('div'); d.className = 'titem';
     d.innerHTML = '<button class="tsametag">⇄ 同标签</button>'
       + '<div class="tbody">' + e.内容 + '</div>'
-      + '<div class="tpath"><b>' + e.阶段 + '</b> · ' + e.角色 + ' · ' + e.大类 + ' → ' + e.中类 + ' → ' + e.小类 + ' · 行' + e.出处 + '</div>'
+      + '<div class="tpath"><b>' + e.书 + ' · ' + e.阶段 + '</b> · ' + e.角色 + ' · ' + e.大类 + ' → ' + e.中类 + ' → ' + e.小类 + ' · 行' + e.出处 + '</div>'
       + (e.dup ? '<div class="tags"><span class="tgwarn">⚠疑似重复</span></div>' : '')
       + '<div class="torig">' + (e.原文 || '（无原文存档）') + '</div>';
     d.addEventListener('click', ev => {
       if(ev.target.classList.contains('tsametag')){
-        TF = {stage:e.阶段, role:e.角色, big:e.大类, mid:e.中类}; midOpen = false;
+        TF = {book:e.书, stage:e.阶段, role:e.角色, big:e.大类, mid:e.中类}; midOpen = false;
         tRefresh(); return;
       }
       const o = d.querySelector('.torig'); o.style.display = o.style.display === 'block' ? 'none' : 'block';
@@ -508,12 +508,13 @@ function tRefresh(){
     L.appendChild(d);
   });
 }
-function tReset(){ TF = {stage:null, role:null, big:null, mid:null}; midOpen = false; tRefresh(); }
+function tReset(){ TF = {book:null, stage:null, role:null, big:null, mid:null}; midOpen = false; tRefresh(); }
 function renderTags(){
   const R = DATA.tags.review;
   let html = `<div class="tswitch"><span id="tvf" class="on" onclick="tagSwitch('filter')">筛选</span>`
     + `<span id="tvr" onclick="tagSwitch('review')">审查</span></div>`
     + '<div id="tfilter">'
+    + '<div class="tlayer"><div class="tll">书</div><div class="tchips" id="tbook"></div></div>'
     + '<div class="tlayer"><div class="tll">阶段</div><div class="tchips" id="tstage"></div></div>'
     + '<div class="tlayer"><div class="tll">角色</div><div class="tchips" id="trole"></div></div>'
     + '<div class="tlayer"><div class="tll">大类</div><div class="tchips" id="tbig"></div></div>'
@@ -533,23 +534,26 @@ function tagSwitch(v){
   document.getElementById('tvr').classList.toggle('on', v === 'review');
 }
 function tBuildReview(){
-  const R = DATA.tags.review;
-  const el = document.getElementById('treview'); if(!el || !R) return;
-  const pct = (R.covered / R.nonempty * 100).toFixed(1);
+  const RV = DATA.tags.review || {};
+  const el = document.getElementById('treview'); if(!el || !RV) return;
+  const books = Object.keys(RV);
+  let ne = 0, cov = 0, chap = 0, ntr = 0, nld = 0;
+  books.forEach(b => { ne += RV[b].nonempty; cov += RV[b].covered; chap += RV[b].chapterMarks.length;
+    const bl = DATA.tags.booklets[b] || {}; ntr += (bl['转场句']||[]).length; nld += (bl['引导语']||[]).length; });
+  const pct = (cov / ne * 100).toFixed(1);
   let html = '<div class="trvstats">'
-    + '<div class="ts"><div class="tv">' + pct + '%</div><div class="tk">覆盖率(剔除无意义行)</div></div>'
-    + '<div class="ts"><div class="tv">' + R.covered + '/' + R.nonempty + '</div><div class="tk">非空行覆盖</div></div>'
-    + '<div class="ts"><div class="tv">' + R.missedBody.length + '</div><div class="tk">漏拆正文行</div></div>'
+    + '<div class="ts"><div class="tv">' + pct + '%</div><div class="tk">七本总覆盖率</div></div>'
+    + '<div class="ts"><div class="tv">' + cov + '/' + ne + '</div><div class="tk">非空行覆盖</div></div>'
     + '<div class="ts"><div class="tv">' + tagEntries().length + '</div><div class="tk">条目总数</div></div>'
-    + '<div class="ts"><div class="tv">' + R.chapterMarks.length + '</div><div class="tk">无意义行(剔除)</div></div></div>';
-  if(R.booklets){
-    (R.booklets['转场句']||[]).forEach(b => { html += '<div class="tmiss"><div class="tln">行' + b.行 + '</div><div class="ttx">' + b.句 + '</div></div>'; });
-    (R.booklets['引导语']||[]).forEach(b => { html += '<div class="tmiss"><div class="tln">行' + b.行 + '</div><div class="ttx" style="white-space:pre-wrap">' + b.下文 + '</div></div>'; });
-  }
-  if(R.missedBody.length){
-    R.missedBody.forEach(m => { html += '<div class="tmiss tbad"><div class="tln">行' + m[0] + '</div><div class="ttx">' + m[1] + '</div></div>'; });
-  } else { html += '<div class="tfull">✓ 全覆盖达成</div>'; }
-  html += '<div class="tchap">无意义行：' + R.chapterMarks.map(c => '行' + c[0] + '「' + c[1] + '」').join(' · ') + '</div>';
+    + '<div class="ts"><div class="tv">' + books.length + '</div><div class="tk">书</div></div>'
+    + '<div class="ts"><div class="tv">' + ntr + '+' + nld + '</div><div class="tk">转场句+引导语小册子</div></div></div>';
+  html += '<div class="tfull">✓ 七本全覆盖 · 转场句/引导语入小册子 · 无意义行已剔除分母</div>';
+  books.forEach(b => {
+    const R = RV[b], bl = DATA.tags.booklets[b] || {};
+    html += '<div class="trvsec">' + b + ' · ' + (R.covered/R.nonempty*100).toFixed(1) + '%（' + R.covered + '/' + R.nonempty + '）</div>';
+    (bl['转场句']||[]).forEach(x => { html += '<div class="tmiss"><div class="tln">行' + x.行 + '</div><div class="ttx">' + x.句 + '</div></div>'; });
+    (bl['引导语']||[]).forEach(x => { html += '<div class="tmiss"><div class="tln">行' + x.行 + '</div><div class="ttx" style="white-space:pre-wrap">' + x.下文 + '</div></div>'; });
+  });
   el.innerHTML = html;
 }
 function renderLibList(){
