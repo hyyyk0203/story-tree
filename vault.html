@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#141417;--card:#1d1d23;--paper:#ece6d9;--dim:#a8a196;--gold:#b08d57;--gold2:#cfae7a;--line:#33332e}
+body{font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;background:var(--ink);color:var(--paper);min-height:100vh;-webkit-font-smoothing:antialiased}
+.serif{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:920px;margin:0 auto;padding:40px 24px 80px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:36px}
+.crumb{font-size:13px;color:var(--dim);letter-spacing:2px;cursor:pointer}
+.crumb:hover{color:var(--gold)}
+.toplogo{font-size:15px;color:var(--gold);letter-spacing:6px;font-weight:600}
+.h1{font-size:30px;font-weight:600;letter-spacing:7px;line-height:1.3;margin-bottom:8px}
+.h1 em{font-style:normal;color:var(--gold)}
+.seal{display:inline-block;margin-left:16px;width:42px;height:42px;line-height:38px;text-align:center;font-size:19px;color:var(--gold);border:2px solid var(--gold);border-radius:6px;vertical-align:middle;opacity:.8;transform:rotate(-4deg)}
+.sub{font-size:13px;color:var(--dim);letter-spacing:3px;margin-bottom:36px}
+.rule{height:1px;background:linear-gradient(90deg,var(--gold) 0,var(--line) 40%,transparent 100%);margin-bottom:28px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:26px}
+.tab{padding:9px 20px;border:1px solid var(--line);border-radius:4px 4px 0 0;font-size:14px;letter-spacing:3px;color:var(--dim);cursor:pointer;font-family:"Noto Serif SC",serif}
+.tab.on{color:var(--gold2);border-color:var(--gold);border-bottom-color:var(--ink);background:var(--card)}
+.item{display:flex;align-items:baseline;gap:16px;padding:17px 8px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s,padding-left .2s}
+.item:hover{background:var(--card);padding-left:14px}
+.item .dt{font-size:16px;font-weight:600;letter-spacing:2px;min-width:126px}
+.item .dz{font-size:12.5px;color:#a8a196;flex:1;letter-spacing:1px}
+.item .go{color:var(--gold);font-size:14px}
+.badge{display:inline-block;font-size:11px;color:var(--gold2);border:1px solid #4a3f2e;border-radius:3px;padding:2px 10px;margin-left:12px;letter-spacing:1.5px;vertical-align:3px}
+.scan-sec{font-size:14px;color:var(--gold);letter-spacing:4px;margin:42px 0 6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.scan-note{font-size:12px;color:#a8a196;margin:6px 0 22px;letter-spacing:1px}
+.scan-book{margin:28px 0}
+.scan-book .bt{font-size:16.5px;font-weight:600;letter-spacing:1px;color:var(--gold2);margin-bottom:10px;line-height:1.6}
+.scan-book p{font-size:14.5px;line-height:1.85;color:#d2cab9;margin:0 0 3px}
+.read p{font-size:16px;line-height:1.95;letter-spacing:.5px;color:#ddd6c6;margin:0 0 2px;text-indent:2em}
+.read .chap{font-size:15px;color:var(--gold2);letter-spacing:4px;margin:34px 0 16px;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px 28px 20px;display:block;position:relative;cursor:pointer;transition:border-color .25s}
+.card:hover{border-color:var(--gold)}
+.card .no{font-size:24px;color:var(--gold);letter-spacing:3px;margin-bottom:10px;opacity:.85;font-family:"Noto Serif SC",serif}
+.card .t{font-size:18px;font-weight:600;letter-spacing:3px;margin-bottom:8px}
+.card .d{font-size:13px;color:#b6afa4;line-height:1.8}
+.card .meta{margin-top:14px;font-size:11.5px;color:#8d867c;letter-spacing:1.5px}
+.back{display:inline-block;margin:8px 0 6px;font-size:13px;color:var(--dim);letter-spacing:2px;cursor:pointer}
+.back:hover{color:var(--gold)}
+#viewer{display:none}
+iframe{width:100%;height:76vh;border:1px solid var(--line);border-radius:4px;background:#fff}
+embed{width:100%;height:80vh;border:1px solid var(--line);border-radius:4px}
+/* 密码门 */
+#gate{position:fixed;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:9}
+#gate .mark{font-size:46px;color:var(--gold);border:3px solid var(--gold);border-radius:10px;width:92px;height:92px;line-height:86px;text-align:center;transform:rotate(-5deg);margin-bottom:34px;opacity:.85;font-family:"Noto Serif SC",serif}
+#gate .gt{font-size:24px;letter-spacing:10px;color:var(--paper);margin-bottom:6px;font-family:"Noto Serif SC",serif}
+#gate .gs{font-size:12px;color:var(--dim);letter-spacing:4px;margin-bottom:30px}
+#gate input{width:260px;padding:13px 16px;font-size:16px;letter-spacing:4px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:4px;color:var(--paper);outline:none}
+#gate input:focus{border-color:var(--gold)}
+#gate button{margin-top:18px;padding:12px 44px;font-size:15px;letter-spacing:8px;background:var(--gold);color:#141417;border:0;border-radius:4px;cursor:pointer;font-family:"Noto Serif SC",serif}
+#gate .err{margin-top:14px;font-size:12px;color:#c9705a;letter-spacing:2px}
+#gate .hint{margin-top:40px;font-size:11px;color:#6f6a63;letter-spacing:2px}
+#loading{position:fixed;inset:0;background:var(--ink);display:none;flex-direction:column;justify-content:center;align-items:center;z-index:8}
+#loading .lt{font-size:13px;color:var(--gold2);letter-spacing:6px;font-family:"Noto Serif SC",serif}
+@media(max-width:720px){.h1{font-size:24px;letter-spacing:5px}.seal{width:34px;height:34px;line-height:30px;font-size:15px;margin-left:10px}.item .dt{min-width:96px;font-size:14.5px}}
+</style></head><body>
+
+<div id="gate">
+  <div class="mark serif">藏</div>
+  <div class="gt serif">写作驾驶舱</div>
+  <div class="gs">M A R R I E D　C O C K P I T</div>
+  <input id="pw" type="password" placeholder="口令" autocomplete="current-password">
+  <button id="unlock" class="serif">启 封</button>
+  <div id="gerr" class="err" style="display:none">口令不对，再试一次</div>
+  <div class="hint">此馆藏已加密封存 · 无口令者只见乱码</div>
+</div>
+<div id="loading"><div class="lt serif">解 封 藏 品 中 …</div></div>
+
+<div class="wrap" id="app" style="display:none">
+  <div class="topbar">
+    <div class="crumb serif" id="backbtn" style="visibility:hidden">← 返回</div>
+    <div style="display:flex;gap:22px;align-items:center">
+      <div class="toplogo serif">写作驾驶舱</div>
+      <div class="crumb serif" id="relock" title="清除口令重输">换口令</div>
+    </div>
+  </div>
+  <div class="h1 serif" id="pagetitle">写作<em>驾驶舱</em><span class="seal serif">藏</span></div>
+  <div class="sub" id="pagesub">剧情树 · 每日扫榜 · 拆文库 · 原文库 —— 每次写文，一拉便知</div>
+  <div class="rule"></div>
+  <div class="tabs" id="tabs">
+    <div class="tab serif on" data-t="tree">剧情树</div>
+    <div class="tab serif" data-t="scan">每日扫榜</div>
+    <div class="tab serif" data-t="cards">拆文库</div>
+    <div class="tab serif" data-t="lib">原文库</div>
+  </div>
+  <div id="listview"></div>
+  <div id="viewer"></div>
+  <div class="sub" style="margin-top:50px" id="footer">每晚 23:33 自动更新 · 历史归档不刷</div>
+</div>
+
+<script>
+const SALT = hex('73746f72792d747265652d73616c742d3230323631313330'), ITER = 100000;
+function hex(h){const a=new Uint8Array(h.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}
+let KEY = null, DATA = {}, VIEW = 'tree';
+const $ = s => document.querySelector(s);
+
+async function deriveKey(pw){
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt:SALT, iterations:ITER, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['decrypt']);
+}
+async function decBuf(url){
+  const b = await (await fetch(url)).arrayBuffer();
+  return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
+}
+const decText = async u => new TextDecoder().decode(await decBuf(u));
+const decJSON = async u => JSON.parse(await decText(u));
+
+async function tryUnlock(pw){
+  KEY = await deriveKey(pw);
+  await decBuf('data/probe.enc');  // 验证口令（失败抛异常）
+}
+
+function gateShow(err){
+  $('#gate').style.display = 'flex'; $('#app').style.display = 'none';
+  if(err){ $('#gerr').style.display = 'block'; }
+  $('#pw').value = ''; $('#pw').focus();
+}
+async function boot(){
+  const stored = localStorage.getItem('cockpit_pw');
+  if(stored){
+    try{ await tryUnlock(stored); await start(); return; }catch(e){ localStorage.removeItem('cockpit_pw'); }
+  }
+  gateShow(false);
+}
+$('#unlock').addEventListener('click', async () => {
+  const pw = $('#pw').value.trim(); if(!pw) return;
+  try{ await tryUnlock(pw); localStorage.setItem('cockpit_pw', pw); await start(); }
+  catch(e){ gateShow(true); }
+});
+$('#pw').addEventListener('keydown', e => { if(e.key === 'Enter') $('#unlock').click(); });
+$('#relock').addEventListener('click', () => { localStorage.removeItem('cockpit_pw'); location.reload(); });
+
+async function start(){
+  $('#gate').style.display = 'none'; $('#loading').style.display = 'flex';
+  try{
+    const [scan, cards, lib, tree] = await Promise.all([
+      decJSON('data/scan.enc'), decJSON('data/cards.enc'), decJSON('data/lib.enc'), decText('data/tree.enc')]);
+    DATA = {scan, cards, lib, tree};
+    $('#loading').style.display = 'none'; $('#app').style.display = 'block';
+    render('tree');
+  }catch(e){
+    $('#loading').style.display = 'none';
+    alert('解密失败：' + e.message); gateShow(true);
+  }
+}
+
+// ---------- 渲染 ----------
+function render(t){
+  VIEW = t;
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === t));
+  $('#backbtn').style.visibility = 'hidden';
+  $('#viewer').style.display = 'none'; $('#viewer').innerHTML = '';
+  $('#listview').style.display = 'block';
+  const L = $('#listview'); L.innerHTML = '';
+  $('#pagetitle').innerHTML = '写作<em>驾驶舱</em><span class="seal serif">藏</span>';
+  if(t === 'tree'){ renderTree(); return; }
+  if(t === 'scan'){
+    $('#pagesub').textContent = '每晚 23:33 自动更新 · 按日期归档 · 最新在最上';
+    for(const s of DATA.scan){
+      const d = document.createElement('div'); d.className = 'item serif';
+      d.innerHTML = '<div class="dt">' + s.date + (s.evening ? '<span class="badge">晚场</span>' : '') + '</div>'
+        + '<div class="dz">' + (s.evening ? '晚场·扫当天' : '早场·扫前一天') + '　·　' + s.nb + '本导语</div><div class="go">→</div>';
+      d.onclick = () => detail('scan', s);
+      L.appendChild(d);
+    }
+  }
+  if(t === 'cards'){
+    $('#pagesub').textContent = '完整拆文陈列 · V3.2 双层级（拍级招式 × 场级战报）· 在线翻阅';
+    for(const c of DATA.cards){
+      const d = document.createElement('div'); d.className = 'card serif';
+      d.innerHTML = '<div class="no">' + c.no + '</div><div class="t">' + c.title + '<span class="badge">' + c.badge + '</span></div>'
+        + '<div class="d">' + c.desc + '</div><div class="meta">' + c.meta + '</div>';
+      d.onclick = () => openPDF(c);
+      L.appendChild(d);
+    }
+  }
+  if(t === 'lib'){
+    const total = DATA.lib.reduce((a,g) => a + g.books.length, 0);
+    $('#pagesub').textContent = total + '本 · 在线全文 · 扫榜下载随每日更新入藏';
+    for(const g of DATA.lib){
+      const sec = document.createElement('div'); sec.className = 'scan-sec serif'; sec.textContent = g.group; L.appendChild(sec);
+      for(const b of g.books){
+        const d = document.createElement('div'); d.className = 'item serif';
+        d.innerHTML = '<div class="dz" style="flex:1;font-size:14.5px;color:var(--paper);letter-spacing:.5px">《' + b.title + '》</div>'
+          + '<div class="dz" style="flex:0">' + b.kchars + '千字</div><div class="go">读</div>';
+        d.onclick = () => detail('book', b);
+        L.appendChild(d);
+      }
+    }
+  }
+}
+function renderTree(){
+  $('#pagesub').textContent = '追妻火葬场行为素材库 · 7本 2323条 · 点条目展开原文';
+  const L = $('#listview'); L.innerHTML = '';
+  const f = document.createElement('iframe');
+  f.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+  L.appendChild(f);
+  f.srcdoc = DATA.tree;
+}
+function detail(kind, obj){
+  $('#listview').style.display = 'none';
+  const V = $('#viewer'); V.style.display = 'block'; V.innerHTML = '';
+  $('#backbtn').style.visibility = 'visible';
+  const back = document.createElement('div'); back.className = 'back serif'; back.textContent = '← 返回列表';
+  back.onclick = () => { V.innerHTML = ''; V.style.display = 'none'; $('#listview').style.display = 'block'; $('#backbtn').style.visibility = 'hidden'; };
+  V.appendChild(back);
+  if(kind === 'scan'){
+    const h = document.createElement('div'); h.className = 'read';
+    h.innerHTML = '<h2 class="bt serif" style="font-size:22px;margin:12px 0 6px">' + obj.title + '</h2>'
+      + '<div class="scan-note">' + obj.date + (obj.evening ? ' · 晚场' : '') + '</div>' + obj.body;
+    V.appendChild(h);
+  } else {
+    const h = document.createElement('div'); h.className = 'read';
+    h.innerHTML = '<h2 class="bt serif" style="font-size:22px;margin:12px 0 6px">《' + obj.title + '》</h2>'
+      + '<div class="scan-note">在线全文 · 约' + obj.kchars + '千字</div>' + obj.body
+      + '<div style="margin:56px 0 20px;text-align:center" class="serif"><span style="color:var(--gold);font-size:13px;letter-spacing:3px;cursor:pointer" onclick="document.getElementById(\'backbtn\').click()">〔 合卷 〕</span></div>';
+    V.appendChild(h);
+  }
+  window.scrollTo(0, 0);
+}
+async function openPDF(c){
+  $('#listview').style.display = 'none';
+  const V = $('#viewer'); V.style.display = 'block'; V.innerHTML = '';
+  $('#backbtn').style.visibility = 'visible';
+  const back = document.createElement('div'); back.className = 'back serif'; back.textContent = '← 返回列表';
+  back.onclick = () => { V.innerHTML = ''; V.style.display = 'none'; $('#listview').style.display = 'block'; $('#backbtn').style.visibility = 'hidden'; };
+  V.appendChild(back);
+  const tip = document.createElement('div'); tip.className = 'scan-note'; tip.textContent = '正在解封 ' + c.title + '（' + c.badge + '）……'; V.appendChild(tip);
+  try{
+    const buf = await decBuf(c.pdf);
+    const url = URL.createObjectURL(new Blob([buf], {type: 'application/pdf'}));
+    tip.textContent = c.title + ' · ' + c.badge + ' · 在线翻阅（如浏览器自动下载，文件仍是加密的，仅本机可见）';
+    const e = document.createElement('embed'); e.src = url; e.type = 'application/pdf';
+    V.appendChild(e);
+  }catch(err){ tip.textContent = '解封失败：' + err.message; }
+}
+document.querySelectorAll('.tab').forEach(x => x.addEventListener('click', () => render(x.dataset.t)));
+$('#backbtn').addEventListener('click', () => {});
+boot();
+</script></body></html>
