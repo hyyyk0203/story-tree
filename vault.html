@@ -473,7 +473,12 @@ function route(){
     return;
   }
   if(head === 'home'){ showHome(); return; }
-  if(head === 'tree'){ showSection('剧情树', renderTags); return; }
+  if(head === 'tree'){
+    if(parts.length > 1 && /^\d+$/.test(parts[1])){ CURB = +parts[1]; showSection('素材库', renderTags); }
+    else showSection('素材库', renderCatList);
+    return;
+  }
+  if(head === 'cat'){ showSection('素材库 · 追妻火葬场', renderBookList); return; }
   if(head === 'scan'){
     if(parts.length > 1 && /^\d+$/.test(parts[1])){ showSection('每日扫榜', () => scanDetail(DATA.scan[+parts[1]])); }
     else showSection('每日扫榜', renderScanList);
@@ -526,7 +531,7 @@ function buildHome(){
   $('#st3').textContent = ld ? nscenes : '…';
   $('#st4').textContent = ld ? total : '…';
   const C = [
-    ['01','剧情树','漏斗四层：书 → 阶段 → 角色 → 大类 → 招式 · ⇄同标签一键筛', ld ? (DATA.tags ? DATA.tags.entries.length : 0) + '条 · ' + ((DATA.tags && new Set(DATA.tags.entries.map(e => e.书)).size) || 0) + '本' : '缓存中…','进入','tree'],
+    ['01','素材库','分类入口：素材库 → 追妻火葬场 → 书 → 四层漏斗（发出者→槽→组→式）', ld ? (DATA.tags ? DATA.tags.entries.length : 0) + '条 · ' + ((DATA.tags && new Set(DATA.tags.entries.map(e => e.书)).size) || 0) + '本' : '缓存中…','进入','tree'],
     ['02','每日扫榜','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新，按日期归档', ld ? DATA.scan.length + '日存档' : '缓存中…','进入','scan'],
     ['03','拆文库','V32拍卡在线研读 · 拍级四槽（事件/天平/预期/账本）× 场级升维', ld ? nscenes + '场' : '缓存中…','研读','cards'],
     ['04','原文库','按入库时间归档 · 书名关键词搜索 · 全文在线可读', ld ? total + '本' : '缓存中…','读','lib'],
@@ -731,6 +736,7 @@ function tChipRow(key, label, el, collapsible){
   }
 }
 // 标错仓库（全局）
+let CURB = 0;   // 当前漏斗书索引
 const BErr = {
   get(){ try{ return JSON.parse(localStorage.getItem('cockpit_berrs') || '[]'); }catch(e){ return []; } },
   save(a){ localStorage.setItem('cockpit_berrs', JSON.stringify(a)); },
@@ -738,7 +744,7 @@ const BErr = {
   del(k){ this.save(this.get().filter(x => x.k !== k)); }
 };
 function tRefresh(){
-  const btAll = DATA.beats[0];
+  const btAll = DATA.beats[CURB] || DATA.beats[0];
   // 层1发出者 + 层2槽 chips
   const roleCnt = {}, slotCnt = {};
   btAll.chapters.forEach(c => c.beats.forEach(bt => bt.mats.forEach(m => {
@@ -838,7 +844,7 @@ function bpCard(cd){
     ev.stopPropagation();
     const i = BErr.get().findIndex(x => x.k === ek);
     if(i >= 0){ BErr.del(ek); d.classList.remove('errmark'); }
-    else { BErr.add(ek, {书: '爱意离港', 拍: bt.n, 章: cd.ch, 拍名: bt.name}); d.classList.add('errmark'); }
+    else { BErr.add(ek, {书: (DATA.beats[CURB] || {}).book || '爱意离港', 拍: bt.n, 章: cd.ch, 拍名: bt.name}); d.classList.add('errmark'); }
     const c = document.getElementById('becnt'); if(c) c.textContent = BErr.get().length;
   });
   d.addEventListener('click', () => {
@@ -858,7 +864,7 @@ function bpExpand(cd){
   if(bt.raw.length){
     h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
   }
-  const lk = (DATA.bl && DATA.bl['0/' + cd.gi]) || [];
+  const lk = (DATA.bl && DATA.bl[CURB + '/' + cd.gi]) || [];
   const flk = lk.filter(e => (!TF.role || e.角色 === TF.role) && (!TF.slot || e.大类 === TF.slot));
   if(flk.length){
     h += '<div class="bpc-sec">关联标签' + (TF.role ? ' · ' + TF.role + '的' : '') + (TF.slot ? ' · ' + TF.slot + '的' : '') + '</div>';
@@ -892,9 +898,37 @@ function tCard(e){
 }
 function tReset(){ TF = {role:null, slot:null, grp:null, f:null}; tRefresh(); }
 let bookOpen = false;
+function renderCatList(){
+  $('#sec-title').innerHTML = '素材<em>库</em>';
+  const nb = (DATA.beats || []).length;
+  const np = nb ? DATA.beats.reduce((s,b) => s + (b.chapters || []).reduce((a,c) => a + c.beats.length, 0), 0) : 0;
+  $('#sec-sub').textContent = '分类入口 · 追妻火葬场系 · 共' + nb + '本 ' + np + '拍';
+  const L = $('#listview'); L.innerHTML = '';
+  if(!nb){ L.innerHTML = '<div class="serif" style="padding:18px;color:var(--gold2)">数据还在后台缓存中——到货后自动出现。</div>'; return; }
+  const cats = [['追妻火葬场', '爱意系列全本 · 拍级四层漏斗（发出者→槽→组→式）· 1210拍素材卡', nb + '本 · ' + np + '拍']];
+  cats.forEach(c => {
+    const d = document.createElement('div'); d.className = 'item serif';
+    d.innerHTML = '<div class="dt">『' + c[0] + '』</div><div class="dz">' + c[1] + '</div><div class="go">→</div>';
+    d.onclick = () => go('#/cat/0');
+    L.appendChild(d);
+  });
+}
+function renderBookList(){
+  $('#sec-title').innerHTML = '素材<em>库</em> · 追妻火葬场';
+  $('#sec-sub').textContent = '点书进入四层漏斗';
+  const L = $('#listview'); L.innerHTML = '';
+  (DATA.beats || []).forEach((b, i) => {
+    const np = (b.chapters || []).reduce((a,c) => a + c.beats.length, 0);
+    const d = document.createElement('div'); d.className = 'item serif';
+    d.innerHTML = '<div class="dt">' + (b.book || '书' + (i+1)) + '</div><div class="dz">' + np + '拍 · 四层漏斗</div><div class="go">→</div>';
+    d.onclick = () => go('#/tree/' + i);
+    L.appendChild(d);
+  });
+}
 function renderTags(){
   $('#sec-title').innerHTML = '素材<em>库</em>';
-  const btN = (DATA.beats[0].chapters || []).reduce((s,c)=>s+c.beats.length,0); $('#sec-sub').textContent = '爱意离港全本 · ' + btN + '拍 · 四层漏斗：发出者→槽→组→式';
+  const cur = DATA.beats[CURB] || DATA.beats[0];
+  const btN = (cur.chapters || []).reduce((s,c)=>s+c.beats.length,0); $('#sec-sub').textContent = (cur.book || '爱意离港') + ' · ' + btN + '拍 · 四层漏斗：发出者→槽→组→式';
   const html = ''
     + '<div class="tlayer"><div class="tll">发出者</div><div class="tchips" id="trole"></div></div>'
     + '<div class="tlayer"><div class="tll">素材槽</div><div class="tchips" id="tslot"></div></div>'
