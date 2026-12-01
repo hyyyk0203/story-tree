@@ -70,6 +70,15 @@ a{color:inherit;text-decoration:none}
 .bpc-chain{font-size:12px;color:var(--soft);margin:4px 0 8px;letter-spacing:.5px}
 .bpc-node{color:var(--gold2);border:1px solid var(--goldborder);border-radius:4px;padding:1px 7px;margin:0 3px;cursor:pointer}
 .bpc-node.cur{background:var(--gold);color:#141417;font-weight:600}
+/* 标错三件套 */
+.bpc-err{float:right;font-size:11px;color:var(--soft);border:1px solid #4a4a52;border-radius:4px;padding:1px 9px;letter-spacing:1px;background:none;cursor:pointer}
+.bpc-err:hover{border-color:var(--gold);color:var(--gold2)}
+.bpc2.errmark{border-color:#d93050}
+.bpc2.errmark .bpc-err{border-color:#d93050;color:#d93050}
+.bt-tools{display:flex;gap:10px;align-items:center;margin:10px 0 4px;flex-wrap:wrap}
+.bt-tk{font-size:11px;color:var(--soft);letter-spacing:1px}
+.bt-tb{font-size:11px;color:var(--gold2);border:1px solid var(--goldborder);border-radius:4px;padding:3px 12px;letter-spacing:1px;background:none;cursor:pointer}
+.bt-tb:hover{background:var(--gold);color:#141417}
 .stat{display:flex;gap:36px;flex-wrap:wrap;margin:38px 0 6px}
 .stat .s{min-width:96px}
 .stat .v{font-size:25px;color:var(--gold2);font-family:"Noto Serif SC",serif}
@@ -611,7 +620,7 @@ function tChipRow(key, label, el, collapsible){
   const rest = {};
   allEntries().forEach(e => { if(tmatch(e) || true){ } });
   // 计数：在其余筛选条件不变、仅本层置空时各值条数（虚拟条目不计入chip，仅招式层加小册子）
-  const probe = k => { const o = {}; allEntries().forEach(e => { const f = Object.assign({}, TF, {[key]:null}); if(matchWith(e,f)) o[e[label]] = (o[e[label]]||0)+1; }); return o; };
+  const probe = k => { const o = {}; allEntries().forEach(e => { const v = e[label]; if(v === undefined || v === null || v === '') return; const f = Object.assign({}, TF, {[key]:null}); if(matchWith(e,f)) o[v] = (o[v]||0)+1; }); return o; };
   function matchWith(e, f){
     if(f.book && e.书 !== f.book) return false;
     if(f.stage && e.阶段 !== f.stage) return false;
@@ -679,6 +688,30 @@ function tRefresh(){
   tChipRow('role', '角色', document.getElementById('trole'));
   tChipRow('big', '大类', document.getElementById('tbig'));
   tChipRow('mid', '中类', document.getElementById('tmid'), true);
+// 标错三件套：localStorage仓库+工具行
+  const BErr = {
+    get(){ try{ return JSON.parse(localStorage.getItem('cockpit_berrs') || '[]'); }catch(e){ return []; } },
+    save(a){ localStorage.setItem('cockpit_berrs', JSON.stringify(a)); },
+    add(k, obj){ const a = this.get(); if(!a.find(x => x.k === k)){ a.push(Object.assign({k}, obj)); this.save(a); } },
+    del(k){ this.save(this.get().filter(x => x.k !== k)); }
+  };
+  window._BE = BErr;
+  const tw = document.createElement('div'); tw.className = 'bt-tools';
+  tw.innerHTML = '<span class="bt-tk">标错 <b id="becnt">' + BErr.get().length + '</b></span>'
+    + '<button class="bt-tb" id="beexp">导出标错</button>'
+    + '<button class="bt-tb" id="beclear">清空标记</button>';
+  const tbar = document.getElementById('tcount') ? document.getElementById('tcount').parentNode : null;
+  if(tbar && !document.getElementById('beexp')){ tbar.insertBefore(tw, tbar.nextSibling);
+    document.getElementById('beexp').onclick = () => {
+      const a = BErr.get();
+      const txt = a.length ? JSON.stringify(a.map(x => ({书: x.书, 拍: x.拍, 章: x.章, 拍名: x.拍名})), null, 1) : '（无标错）';
+      if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      alert('已复制标错单（' + a.length + '条），粘贴发给小影即可：\n\n' + txt.slice(0, 800));
+    };
+    document.getElementById('beclear').onclick = () => {
+      if(confirm('清空全部标错标记？')){ BErr.save([]); tRefresh(); }
+    };
+  }
 // 循环节点跳卡（事件委托）
   const L0 = document.getElementById('tlist');
   if(!L0._nodeBind){ L0._nodeBind = 1; L0.addEventListener('click', ev => {
@@ -739,8 +772,19 @@ function bpCard(cd){
   d.innerHTML = '<div class="bpc-top"><span class="bpc-src">' + b.name + ' · ' + chname + ' · 拍' + bt.n + '</span>'
     + (bt.cut && bt.cut.length ? '<span class="bpc-cut">' + bt.cut.join('/') + '</span>' : '') + '</div>'
     + '<div class="bpc-tit">' + bt.name + '</div>'
+    + '<button class="bpc-err">标错</button>'
     + (chips ? '<div class="bpc-chips">' + chips + '</div>' : '')
     + '<div class="bpc-x" style="display:none"></div>';
+  const ek = 'ligang|' + bt.n;
+  if(window._BE && window._BE.get().find(x => x.k === ek)) d.classList.add('errmark');
+  d.querySelector('.bpc-err').addEventListener('click', ev => {
+    ev.stopPropagation();
+    const arr = window._BE.get();
+    const i = arr.findIndex(x => x.k === ek);
+    if(i >= 0){ window._BE.del(ek); d.classList.remove('errmark'); }
+    else { window._BE.add(ek, {书: b.name, 拍: bt.n, 章: chname, 拍名: bt.name}); d.classList.add('errmark'); }
+    const c = document.getElementById('becnt'); if(c) c.textContent = window._BE.get().length;
+  });
   d.addEventListener('click', () => {
     const x = d.querySelector('.bpc-x');
     if(x.style.display === 'none'){
