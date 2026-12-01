@@ -70,6 +70,17 @@ a{color:inherit;text-decoration:none}
 .bpc-chain{font-size:12px;color:var(--soft);margin:4px 0 8px;letter-spacing:.5px}
 .bpc-node{color:var(--gold2);border:1px solid var(--goldborder);border-radius:4px;padding:1px 7px;margin:0 3px;cursor:pointer}
 .bpc-node.cur{background:var(--gold);color:#141417;font-weight:600}
+/* 素材卡（一素材一卡） */
+.matc{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px;padding:9px 13px;margin-bottom:7px;cursor:pointer;transition:border-color .2s;position:relative}
+.matc:hover{border-color:var(--gold)}
+.matc.open{border-color:var(--gold)}
+.mc-top{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.mc-role{font-size:10px;color:var(--gold2);border:1px solid var(--goldborder);border-radius:3px;padding:0 6px;letter-spacing:1px}
+.mc-slot{font-size:11px;font-weight:600;border:1px solid;border-radius:3px;padding:0 7px;letter-spacing:2px}
+.mc-loc{font-size:10px;color:var(--metac);letter-spacing:1px;margin-left:auto}
+.mc-body{font-size:13.5px;color:var(--cardtext);font-family:"Noto Serif SC",serif;line-height:1.8;margin-top:5px;letter-spacing:.5px}
+.mc-bt{font-size:13px;color:var(--gold2);font-weight:600;font-family:"Noto Serif SC",serif;letter-spacing:1px}
+.matc .bpc-err{position:absolute;right:10px;bottom:8px}
 /* 标错三件套 */
 .bpc-err{float:right;font-size:11px;color:var(--soft);border:1px solid #4a4a52;border-radius:4px;padding:1px 9px;letter-spacing:1px;background:none;cursor:pointer}
 .bpc-err:hover{border-color:var(--gold);color:var(--gold2)}
@@ -690,87 +701,81 @@ const BErr = {
 };
 function tRefresh(){
   const btAll = DATA.beats[0];
-  // 发出者chips：从拍by键统计
   const cnt = {};
   btAll.chapters.forEach(c => c.beats.forEach(bt => Object.keys(bt.by || {}).forEach(w => cnt[w] = (cnt[w] || 0) + 1)));
   const rc = document.getElementById('trole');
   if(rc){
-    let h = '<span class="tchip' + (!TF.role ? ' cur' : '') + '" onclick="TF.role=null;tRefresh()">全部 ' + btAll.total + '拍</span>';
+    let h = '<span class="tchip' + (!TF.role ? ' cur' : '') + '" onclick="TF.role=null;tRefresh()">全部</span>';
     Object.entries(cnt).sort((a, b) => b[1] - a[1]).forEach(([w, n]) =>
-      h += '<span class="tchip' + (TF.role === w ? ' cur' : '') + '" onclick="TF.role=\'' + w + '\';tRefresh()">' + w + ' ' + n + '</span>');
+      h += '<span class="tchip' + (TF.role === w ? ' cur' : '') + '" onclick="TF.role=\'' + w + '\';tRefresh()">' + w + '</span>');
     rc.innerHTML = h;
   }
   const cnt2 = document.getElementById('tcount');
   const L = document.getElementById('tlist'); L.innerHTML = '';
-  const cards = [];
-  let gi = 0;
-  btAll.chapters.forEach((c, ci) => c.beats.forEach(bt => {
-    if(!TF.role || (bt.by && bt.by[TF.role])) cards.push({gi, bt, ch: c.title});
+  let cards = 0, gi = 0;
+  btAll.chapters.forEach(c => c.beats.forEach(bt => {
+    const mats = bt.mats.filter(m => m.s !== '事件' && (!TF.role || m.w === TF.role));
+    mats.forEach(m => { L.appendChild(matCard({gi, bt, m, ch: c.title})); cards++; });
     gi++;
   }));
-  cards.forEach(cd => L.appendChild(bpCard(cd)));
-  if(cnt2){
-    const w = TF.role ? '「' + TF.role + '」视角' : '全视角';
-    cnt2.innerHTML = '<b>' + cards.length + '</b> 拍 · ' + w + (TF.role ? ' · 注释句与素材已切该方' : '');
-  }
+  if(cnt2) cnt2.innerHTML = '<b>' + cards + '</b> 张素材卡' + (TF.role ? ' · 「' + TF.role + '」' : ' · 全部') + ' · 点卡看所在拍全貌';
 }
-// 视角节拍卡：注释句/素材跟发出者走，展开=全貌
-const SLOTC = {'动作':'#d97757','台词':'#e0b25c','台词·转':'#d4bf8a','神态':'#9aa3b5','心理':'#7f8ea8','画面':'#6f9e6f','旁白':'#a8a196','回忆':'#8b7fb8','预期':'#c58fb0','群像':'#b5a16f','伏笔':'#5f9ea0','设定':'#8f9296','判词':'#d93050','事件':'#9aa3b5'};
-function bpCard(cd){
-  const bt = cd.bt, w = TF.role;
-  const title = w ? ((bt.by && bt.by[w]) || bt.name) : bt.name;
-  const mats = bt.mats.filter(m => !w || m.w === w);
-  const chips = mats.filter(m => m.s !== '事件').slice(0, 3).map(m =>
-    '<span class="bpc-c" style="color:' + (SLOTC[m.s] || '#b08d57') + ';border-color:' + (SLOTC[m.s] || '#b08d57') + '">' + m.s + ' ' + (m.k || m.t || '') + '</span>').join('');
-  const d = document.createElement('div'); d.className = 'bpc2 serif'; d.dataset.gi = cd.gi;
-  d.innerHTML = '<div class="bpc-top"><span class="bpc-src">' + cd.ch + ' · 拍' + bt.n + (w ? ' · <b style="color:var(--gold)">' + w + '</b>' : '') + '</span>'
-    + (bt.cut && bt.cut.length ? '<span class="bpc-cut">' + bt.cut.join('/') + '</span>' : '') + '</div>'
-    + '<div class="bpc-tit">' + title + '</div>'
-    + (chips ? '<div class="bpc-chips">' + chips + '</div>' : '')
+// 素材卡：一素材一卡（规整），点开=所在拍全貌
+const SLOTC = {'动作':'#d97757','台词':'#e0b25c','台词·转':'#d4bf8a','神态':'#9aa3b5','心理':'#7f8ea8','画面':'#6f9e6f','旁白':'#a8a196','回忆':'#8b7fb8','预期':'#c58fb0','群像':'#b5a16f','信息差':'#5f9ea0','设定':'#8f9296','判词':'#d93050'};
+function matCard(cd){
+  const bt = cd.bt, m = cd.m, w = m.w;
+  const col = SLOTC[m.s] || '#b08d57';
+  const d = document.createElement('div'); d.className = 'matc serif'; d.dataset.gi = cd.gi;
+  d.innerHTML = '<div class="mc-top"><span class="mc-role">' + w + '</span>'
+    + '<span class="mc-slot" style="color:' + col + ';border-color:' + col + '">' + m.s + '</span>'
+    + '<span class="mc-loc">' + cd.ch + ' · 拍' + bt.n + '</span></div>'
+    + '<div class="mc-body">' + (m.k || m.t || '') + '</div>'
     + '<button class="bpc-err">标错</button>'
     + '<div class="bpc-x" style="display:none"></div>';
-  const ek = 'mini|' + cd.gi;
+  const ek = 'mini|' + cd.gi + '|' + m.s;
   if(BErr.get().find(x => x.k === ek)) d.classList.add('errmark');
   d.querySelector('.bpc-err').addEventListener('click', ev => {
     ev.stopPropagation();
     const i = BErr.get().findIndex(x => x.k === ek);
     if(i >= 0){ BErr.del(ek); d.classList.remove('errmark'); }
-    else { BErr.add(ek, {书: '爱意离港', 拍: bt.n, 章: cd.ch, 拍名: title}); d.classList.add('errmark'); }
+    else { BErr.add(ek, {书: '爱意离港', 拍: bt.n, 章: cd.ch, 素材: m.s + ':' + (m.k || '').slice(0, 30)}); d.classList.add('errmark'); }
     const c = document.getElementById('becnt'); if(c) c.textContent = BErr.get().length;
   });
   d.addEventListener('click', () => {
     const x = d.querySelector('.bpc-x');
     if(x.style.display === 'none'){
-      if(!x.innerHTML) x.innerHTML = bpExpand(cd);
+      if(!x.innerHTML) x.innerHTML = matExpand(cd);
       x.style.display = 'block'; d.classList.add('open');
     } else { x.style.display = 'none'; d.classList.remove('open'); }
   });
   return d;
 }
-function bpExpand(cd){
-  const bt = cd.bt, w = TF.role;
+function matExpand(cd){
+  const bt = cd.bt, w = TF.role || cd.m.w;
   let h = '';
+  const title = bt.by && bt.by[w] ? bt.by[w] : bt.name;
+  h += '<div class="mc-bt">' + title + '</div>';
   const ev = bt.mats.filter(m => m.s === '事件');
-  if(ev.length && !w) h += '<div class="bpc-sum">▍' + ev.map(m => m.t).join('；') + '</div>';
-  const mats = bt.mats.filter(m => m.s !== '事件');
+  if(ev.length) h += '<div class="bpc-sum">▍' + ev.map(m => m.t).join('；') + '</div>';
+  // 该拍素材：筛视角时只显示该方
+  const mats = bt.mats.filter(m => m.s !== '事件' && (!TF.role || m.w === TF.role));
   if(mats.length){
-    h += '<div class="bpc-sec">素材槽' + (w ? ' · ★' + w + '的在前' : ' · 全部发出者') + '</div><div class="bmats">';
-    const mine = mats.filter(m => !w || m.w === w), rest = mats.filter(m => w && m.w !== w);
-    mine.concat(rest).forEach(m => {
-      const col = SLOTC[m.s] || '#b08d57';
-      const hi = (w && m.w === w) ? 'style="border-left-color:' + col + ';border-color:var(--gold)"' : 'style="border-left-color:' + col + '"';
-      h += '<div class="bmat" ' + hi + '><div class="bm-s" style="color:' + col + '">' + m.s + ' · ' + (m.w || '?') + '</div>'
-        + '<div class="bm-t">' + (m.k || '') + '</div></div>';
+    h += '<div class="bpc-sec">该拍素材' + (TF.role ? ' · ' + TF.role + '的' : '') + '</div>';
+    mats.forEach(m2 => {
+      const col = SLOTC[m2.s] || '#b08d57';
+      const hi = m2 === cd.m ? 'style="border-left-color:' + col + ';border-color:var(--gold)"' : 'style="border-left-color:' + col + '"';
+      h += '<div class="bmat" ' + hi + '><div class="bm-s" style="color:' + col + '">' + m2.s + ' · ' + m2.w + '</div><div class="bm-t">' + (m2.k || '') + '</div></div>';
     });
-    h += '</div>';
   }
   if(bt.raw.length){
     h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
   }
   const lk = (DATA.bl && DATA.bl['0/' + cd.gi]) || [];
-  if(lk.length){
-    h += '<div class="bpc-sec">关联标签 · 已审</div>';
-    lk.forEach(e => {
+  const flk = lk.filter(e => !TF.role || e.角色 === TF.role);
+  const show = flk.length ? flk : lk;
+  if(show.length){
+    h += '<div class="bpc-sec">关联标签' + (TF.role ? ' · ' + TF.role + '的' : '') + '</div>';
+    show.forEach(e => {
       h += '<div class="bpc-ent">『' + (e.角色 ? e.角色 + ' · ' : '') + e.大类 + ' · ' + e.中类 + (e.小类 ? ' · ' + e.小类 : '') + '』</div>';
     });
   }
