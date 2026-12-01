@@ -113,11 +113,9 @@ body.light iframe.treeframe{filter:none;background:#fff}
 #loading .lt{font-size:13px;color:var(--gold2);letter-spacing:6px;font-family:"Noto Serif SC",serif}
 @media(max-width:720px){.h1{font-size:24px;letter-spacing:5px}.seal{width:34px;height:34px;line-height:30px;font-size:15px;margin-left:10px}.item .dt{min-width:96px;font-size:14.5px}.card{padding:18px 16px 16px}.slot .sv{font-size:13.5px}.beat{padding:16px 14px 12px}}
 
-/* 剧情树（五层+顺序流+审查模式） */
+/* 剧情树（五层+顺序流） */
 .tagsdemo{padding:6px 0 30px}
 .treviewbar{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
-#trevbtn{font-size:12px;letter-spacing:2px;padding:5px 16px;border:1px solid rgba(176,141,87,.4);border-radius:3px;color:var(--dim);cursor:pointer;background:transparent}
-#trevbtn.on{background:#c9705a;color:#141417;border-color:#c9705a}
 #tmarkcnt{font-size:11.5px;color:#c9705a;letter-spacing:1px}
 .texpbtn,.tclearbtn{font-size:11.5px;padding:4px 12px;border:1px dashed rgba(176,141,87,.4);border-radius:3px;color:var(--dim);background:transparent;cursor:pointer}
 .tlayer{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed rgba(176,141,87,.15)}
@@ -162,7 +160,7 @@ body.light .texpbox{background:#fff}
 body.light #texpta{background:#f5f5f0}
 #tcopy,#tcloseexp{margin-top:10px;margin-right:8px;font-size:12px;padding:5px 16px;border:1px solid var(--gold2);border-radius:3px;color:var(--gold2);background:transparent;cursor:pointer}
 .tempty{padding:40px 0;text-align:center;color:var(--dim);font-size:13px}
-/* 审查模式v2：左右分栏 */
+/* 已废弃 */
 .revwrap{display:none;gap:14px;margin-top:6px}
 .reviewmode .revwrap{display:flex}
 .reviewmode #tlist{display:none}
@@ -204,7 +202,7 @@ body.light .rr-orig{background:rgba(0,0,0,.04)}
 .rrbtn:hover{filter:brightness(1.2)}
 .rr-reported{font-size:12px;color:var(--gold2);letter-spacing:1px}
 .rr-hint{font-size:11.5px;color:var(--dim);letter-spacing:1px}
-/* 审查二级选择+边界流 */
+/* 已废弃 */
 .tmodebtn{font-size:12.5px;padding:7px 16px;border-radius:4px;cursor:pointer;background:transparent;border:1px solid var(--gold2);color:var(--gold2);letter-spacing:1px}
 .tmodebtn:hover{background:rgba(176,141,87,.12)}
 .bflow{margin-top:10px}
@@ -367,6 +365,14 @@ async function start(){
     if(!location.hash) location.replace('#/home');
     window.addEventListener('hashchange', route);
     route();
+    // 手机返回键/右滑兜底（修tree卡死/退站）：popstate强制重路由
+    window.addEventListener('popstate', () => { route(); });
+    // 防iframe吞手势：top文档点击时blur iframe焦点
+    document.addEventListener('click', () => {
+      const ae = document.activeElement;
+      if(ae && ae.tagName === 'IFRAME') ae.blur();
+    }, true);
+
   }catch(e){ $('#loading').style.display = 'none'; alert('解密失败：' + e.message); gateShow(true); }
 }
 
@@ -429,7 +435,7 @@ function buildHome(){
   $('#st3').textContent = nscenes;
   $('#st4').textContent = total;
   const C = [
-    ['01','剧情树','漏斗四层：书 → 阶段 → 角色 → 大类 → 招式 · ⇄同标签一键筛 · 审查全覆盖', (DATA.tags ? DATA.tags.entries.length : 0) + '条 · 7本','进入','tree'],
+    ['01','剧情树','漏斗四层：书 → 阶段 → 角色 → 大类 → 招式 · ⇄同标签一键筛', (DATA.tags ? DATA.tags.entries.length : 0) + '条 · 7本','进入','tree'],
     ['02','每日扫榜','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新，按日期归档', DATA.scan.length + '日存档','进入','scan'],
     ['03','拆文库','V32拍卡在线研读 · 拍级四槽（事件/天平/预期/账本）× 场级升维', nscenes + '场','研读','cards'],
     ['04','原文库','按入库时间归档 · 书名关键词搜索 · 全文在线可读', total + '本','读','lib'],
@@ -444,7 +450,7 @@ function buildHome(){
 // ---------- 各板块 ----------
 function renderTree(){
   $('#sec-title').innerHTML = '剧情<em>树</em><span class="seal serif" style="width:34px;height:34px;line-height:30px;font-size:15px;margin-left:12px">库</span>';
-  $('#sec-sub').textContent = '7本 2323条 · 追妻火葬场行为素材库 · 点条目展开原文';
+  $('#sec-sub').textContent = '7本 ' + (DATA.tags ? (DATA.tags.entries.length + (DATA.tags.bookletEntries ? DATA.tags.bookletEntries.length : 0)) : 0) + '条 · 追妻火葬场行为素材库 · 点条目展开原文';
   const L = $('#listview'); L.innerHTML = '';
   const f = document.createElement('iframe'); f.className = 'treeframe'; f.src = TREEURL;
   L.appendChild(f);
@@ -544,9 +550,8 @@ function sceneDetail(bi, si){
   V.innerHTML = html;
 }
 
-// ---------- 剧情树（五层漏斗+顺序流+审查模式） ----------
+// ---------- 剧情树（五层漏斗+顺序流） ----------
 let TF = {book:null, stage:null, role:null, big:null, mid:null}, midOpen = false;
-let reviewOn = false;
 const allEntries = () => DATA.tags.entries;
 const virtEntries = () => DATA.tags.bookletEntries || [];
 function tLoc(loc){ const m = String(loc).match(/(\d+)/); return m ? +m[1] : 99999; }
@@ -646,25 +651,6 @@ function tRefresh(){
   tMarkCnt();
   const L = document.getElementById('tlist'); L.innerHTML = '';
   const R = document.getElementById('revright'); if(R) R.innerHTML = '';
-  applyReviewChrome();
-  const RW = document.querySelector('.revwrap');
-  if(reviewMode === 'border'){
-    if(RW) RW.style.display = 'none';
-    L.style.display = 'block';
-    renderBorderFlow(hits);
-    return;
-  }
-  if(RW) RW.style.display = '';  // 其他模式清内联（恢复CSS控制）
-  if(reviewMode === 'class'){
-    if(RW) RW.style.display = 'none';
-    L.style.display = 'block';
-    renderRevLeft();  // 单元流直接渲染在revleft（全宽单列）
-    return;
-  }
-  if(reviewOn && !reviewMode){  // 已点开但未选模式
-    L.innerHTML = '<div class="tempty2">↑ 选择审查模式：边界审（先）/ 分类审（后）</div>';
-    return;
-  }
   if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; return; }
   hits.forEach(e => L.appendChild(tCard(e)));
 }
@@ -695,369 +681,10 @@ function tCard(e){
   });
   return d;
 }
-// ---------- 审查模式 v2：左右分栏 + 报缺/报错/报重复 ----------
-let revSel = null;
-function getMarks(){ try{ return JSON.parse(localStorage.getItem('tree_marks') || '[]'); }catch(e){ return []; } }
-function setMarks(ms){ localStorage.setItem('tree_marks', JSON.stringify(ms)); }
-function tMarkCnt(){
-  const el = document.getElementById('tmarkcnt');
-  if(el){ const n = getMarks().length; el.textContent = n ? '已报 ' + n + ' 条' : ''; }
-}
-let reviewMode = null;  // null | 'border' | 'class'
-function toggleReview(){
-  if(reviewMode){  // 已在审→退出审查
-    exitReview();
-    return;
-  }
-  // 打开→弹二级选择（书册自动展开、锁定全部）
-  reviewOn = true;
-  document.body.classList.add('reviewmode');
-  bookOpen = true;
-  TF = {book:null, stage:null, role:null, big:null, mid:null};
-  const b = document.getElementById('trevbtn');
-  if(b){ b.classList.add('on'); b.textContent = '选模式…'; }
-  revSel = null;
-  tRefresh();
-}
-function exitReview(){
-  reviewOn = false; reviewMode = null;
-  document.body.classList.remove('reviewmode', 'bordermode');
-  bookOpen = false;
-  const b = document.getElementById('trevbtn');
-  if(b){ b.classList.remove('on'); b.textContent = '审查模式'; }
-  revSel = null;
-  tRefresh();
-}
-function pickReview(mode){
-  reviewMode = mode; reviewOn = true;
-  document.body.classList.add('reviewmode');
-  document.body.classList.toggle('bordermode', mode === 'border');
-  const b = document.getElementById('trevbtn');
-  if(b){ b.classList.add('on'); b.textContent = (mode === 'border' ? '边界审' : '分类审') + ' · 点此退出'; }
-  revSel = null; tRefresh();
-}
-function reportMark(e, type){
-  const ms = getMarks();
-  const n = tLoc(e.出处);
-  const i = ms.findIndex(m => m.书 === e.书 && m.行 === n);
-  if(i >= 0 && ms[i].type === type){ ms.splice(i, 1); }  // 再点同类型=撤销
-  else if(i >= 0){ ms[i].type = type; }
-  else { ms.push({书: e.书, 行: n, type: type, 原句: String(e.内容).slice(0, 24)}); }
-  setMarks(ms); tMarkCnt();
-  renderRevRight(e);
-  renderRevLeft();
-}
-function moveDef(e){
-  const d = (DATA.tags.moveDefs || {});
-  const k = (e.大类 || '') + '/' + (e.中类 || '');
-  return d[k] || '';
-}
-function renderRevLeft(){
-  const hits = tCur();
-  const L = document.getElementById('revleft'); if(!L) return;
-  L.innerHTML = '';
-  // 分类审：单元流模式——按书+区间聚合单元（同一单元的条目排在一起）
-  if(reviewMode === 'class'){
-    renderClassFlow(hits);
-    return;
-  }
-  hits.forEach(e => {
-    const mk = getMarks().find(m => m.书 === e.书 && m.行 === tLoc(e.出处));
-    const d = document.createElement('div');
-    d.className = 'revcell' + (e.虚拟 ? ' tvirt' : '') + (revSel === e ? ' sel' : '') + (mk ? ' mk-' + mk.type : '');
-    d.innerHTML = '<div class="rv-top"><span class="rv-line">行' + e.出处 + '</span>'
-      + '<span class="rv-move">' + (e.虚拟 ? '转场' : (e.大类 + '·' + e.中类)) + '</span>'
-      + (mk ? '<span class="rv-badge">' + mk.type + '</span>' : '') + '</div>'
-      + '<div class="rv-text">' + String(e.内容).slice(0, 34) + '</div>';
-    d.onclick = () => { revSel = e; renderRevLeft(); renderRevRight(e); };
-    L.appendChild(d);
-  });
-  if(!hits.length) L.innerHTML = '<div class="tempty">该组合下无条目</div>';
-}
-function renderClassFlow(hits){
-  // 单元流：每单元=原文（该单元全部行）+条目格。整栏单列（复用revleft容器）
-  const L = document.getElementById('revleft');
-  const book = TF.book || (hits[0] && hits[0].书);
-  if(!book){ L.innerHTML = '<div class="tempty2">先选书</div>'; return; }
-  const bk = DATA._bklines[book]; if(!bk){ L.innerHTML = '<div class="tempty2">原文未载入</div>'; return; }
-  // 按单元聚合：相邻条目（区间连续或相同）成一个单元
-  const spans = hits.map(e => {
-    let a = null, b = null;
-    const parts = String(e.出处).split(',');
-    const m1 = parts[0] && parts[0].match(/^(\d+)/); if(m1) a = +m1[1];
-    const m2 = parts[0] && parts[0].match(/-(\d+)\$/); if(m2) b = +m2[1];
-    if(a !== null && b === null) b = a;
-    return {a, b, e};
-  }).filter(x => x.a !== null).sort((x, y) => x.a - y.a);
-  const marks = getMarks();
-  let html = '';
-  let unit = [], unitEnd = -1;
-  const flush = () => {
-    if(!unit.length) return;
-    const lo = unit[0].a, hi = unitEnd;
-    html += '<div class="cfunit"><div class="cforig">';
-    for(let n = lo; n <= hi; n++){ const ln = bk[n]; if(ln) html += '<div class="cfl"><span class="cfno">' + n + '</span><span>' + String(ln).replace(/</g, '&lt;') + '</span></div>'; }
-    html += '</div><div class="cfcards">';
-    unit.forEach(sp => {
-      const mk = marks.find(m => m.书 === book && m.行 === tLoc(sp.e.出处));
-      html += '<div class="cfcard' + (mk ? ' mk-' + mk.type : '') + '" data-idx="' + hits.indexOf(sp.e) + '">'
-        + '<div class="cftop"><span class="cfpath">' + (sp.e.角色 || '') + '·' + (sp.e.大类 || '转场') + '·' + (sp.e.中类 || '') + '</span>'
-        + (mk ? '<span class="rv-badge">' + mk.type + '</span>' : '') + '</div>'
-        + '<div class="cfcontent">' + String(sp.e.内容).slice(0, 40) + '</div>'
-        + '<div class="cfbtns"><button class="cfb rq" data-rt="缺">报缺</button>'
-        + '<button class="cfb re" data-rt="错">报错</button>'
-        + '<button class="cfb rr" data-rt="重复">报重复</button></div>'
-        + '</div>';
-    });
-    html += '</div></div>';
-    unit = []; unitEnd = -1;
-  };
-  spans.forEach(sp => {
-    if(unit.length && sp.a <= unitEnd + 2){ unit.push(sp); unitEnd = Math.max(unitEnd, sp.b); }
-    else { flush(); unit = [sp]; unitEnd = sp.b; }
-  });
-  flush();
-  L.innerHTML = html;
-  L.querySelectorAll('.cfb').forEach(btn => {
-    btn.onclick = ev => {
-      ev.stopPropagation();
-      const card = btn.closest('.cfcard');
-      const e = hits[+card.getAttribute('data-idx')];
-      reportMark(e, btn.getAttribute('data-rt'));
-    };
-  });
-}
-let anchorMode = null;  // 'a' | 'b' | null
-function origLines(e, anchor){
-  // 取本书原文行（展开锚点区间±12行上下文）
-  const bk = DATA._bklines[e.书];
-  if(!bk) return '（原文未载入）';
-  const bmax = Math.max.apply(null, Object.keys(bk).map(Number));
-  const lo = Math.max(1, anchor.a - 12), hi = Math.min(bmax, anchor.b + 12);
-  let out = '';
-  for(let n = lo; n <= hi; n++){
-    const ln = bk[n-1]; if(!ln || !ln.trim()) continue;
-    const inside = n >= anchor.a && n <= anchor.b;
-    const isA = n === anchor.a, isB = n === anchor.b;
-    out += '<div class="ol' + (inside ? ' in' : '') + (isA ? ' a' : '') + (isB ? ' b' : '') + '" data-n="' + n + '">'
-      + '<span class="oln">' + n + '</span><span class="olmark">' + (isA ? '【始' : '') + (isB ? (isA ? '/终】' : '【终】') : '') + '</span>'
-      + '<span class="olt">' + String(ln).replace(/</g, '&lt;') + '</span></div>';
-  }
-  return out;
-}
-function bindRevEdit(e, anchor){
-  const R = document.getElementById('revright'); if(!R) return;
-  const bA = R.querySelector('#btnA'), bB = R.querySelector('#btnB'), bS = R.querySelector('#btnS'), bOK = R.querySelector('#btnOK');
-  const hint = R.querySelector('#rrhint');
-  bA.onclick = () => { anchorMode = anchorMode === 'a' ? null : 'a'; bA.classList.toggle('arm', anchorMode === 'a'); bB.classList.remove('arm'); hint.textContent = anchorMode === 'a' ? '点原文任意行 → 开始锚点跳到该行前' : '锚点模式关闭'; };
-  bB.onclick = () => { anchorMode = anchorMode === 'b' ? null : 'b'; bB.classList.toggle('arm', anchorMode === 'b'); bA.classList.remove('arm'); hint.textContent = anchorMode === 'b' ? '点原文任意行 → 结束锚点跳到该行' : '锚点模式关闭'; };
-  bOK.onclick = () => {
-    e._edit = {a: anchor.a, b: anchor.b, edit: false};
-    saveEdit(e, anchor.a, anchor.b, null);
-    anchorMode = null; renderRevRight(e); renderRevLeft();
-  };
-  bS.onclick = () => {
-    // 拆分：从结束处切出独立条——本条结束=当前b-1？不：本条[原a..b]在b-1结束，切出[b..b]独立
-    saveEdit(e, anchor.a, anchor.b - 1, 'split');
-    anchorMode = null; renderRevRight(e); renderRevLeft();
-  };
-  R.querySelectorAll('.ol').forEach(ln => {
-    ln.onclick = () => {
-      if(anchorMode === 'a'){ anchor.a = +ln.getAttribute('data-n'); if(anchor.b < anchor.a) anchor.b = anchor.a; }
-      else if(anchorMode === 'b'){ anchor.b = +ln.getAttribute('data-n'); if(anchor.b < anchor.a) anchor.a = anchor.b; }
-      else return;
-      anchor.edit = true;
-      renderRevRight(e);
-      // 重新绑（重渲染后）
-      bindRevEdit(e, anchor);
-    };
-  });
-}
-function saveEdit(e, a, b, split){
-  const ms = getMarks();
-  const n = tLoc(e.出处);
-  const i = ms.findIndex(m => m.书 === e.书 && m.行 === n);
-  const rec = i >= 0 ? ms[i] : {书: e.书, 行: n, 原句: String(e.内容).slice(0, 24)};
-  rec.改 = {a: a, b: b};
-  if(split) rec.拆 = true;
-  if(i < 0) ms.push(rec);
-  setMarks(ms); tMarkCnt();
-}
-function bindAutoNext(){
-  const R = document.getElementById('revright'); if(!R) return;
-  let armed = false;
-  R.addEventListener('scroll', () => {
-    const atBottom = R.scrollTop + R.clientHeight >= R.scrollHeight - 30;
-    if(atBottom) armed = true;
-    else if(armed && R.scrollTop < R.scrollHeight - R.clientHeight - 60){
-      // 到底后又往上滑→跳下一条
-      const hits = tCur();
-      const i = hits.indexOf(revSel);
-      if(i >= 0 && i < hits.length - 1){
-        revSel = hits[i + 1];
-        renderRevLeft(); renderRevRight(revSel);
-        R.scrollTop = 0; armed = false;
-        // 左栏滚到可见
-        const sel = document.querySelector('.revcell.sel');
-        if(sel) sel.scrollIntoView({block: 'nearest'});
-      }
-    }
-  });
-}
-function renderRevRight(e){
-  const R = document.getElementById('revright'); if(!R) return;
-  const mk = getMarks().find(m => m.书 === e.书 && m.行 === tLoc(e.出处));
-  const def = moveDef(e);
-  // 原文逐行渲染（划分编辑器）：锚点=本条区间行号
-  const locParts = String(e.出处).split(',').map(x => x.trim()).filter(Boolean);
-  let a = null, b = null;
-  const m1 = locParts[0] && locParts[0].match(/^(\d+)/); if(m1) a = +m1[1];
-  const m2 = locParts[0] && locParts[0].match(/-(\d+)$/); if(m2) b = +m2[1];
-  if(a !== null && b === null) b = a;
-  const anchor = (mk && typeof mk.a === 'number' && typeof mk.b === 'number') ? mk : (e._edit ? e._edit : {a: a, b: b, edit: false});
-  R.innerHTML = '<div class="rr-path"><b>' + e.书 + ' · ' + e.阶段 + '</b> · ' + (e.角色 || '无主体') + ' · 行' + e.出处 + '</div>'
-    + '<div class="rr-move">' + (e.大类 || '转场') + ' → ' + (e.中类 || '') + ' → ' + (e.小类 || e.类型 || '') + '</div>'
-    + (def ? '<div class="rr-def"><span class="rr-dk">招式标准</span>' + def + '</div>'
-           : '<div class="rr-def nodef"><span class="rr-dk">招式标准</span>该招式标准待补——按你的判断直接报错，小影回头补标准</div>')
-    + '<div class="rr-orig" id="rrlines">' + origLines(e, anchor) + '</div>'
-    + '<div class="rr-editbar">'
-    + '<button class="rranchor" id="btnA">⇥ 开始=' + anchor.a + '</button>'
-    + '<button class="rranchor" id="btnB">结束=' + anchor.b + ' ⇤</button>'
-    + '<button class="rrsplit" id="btnS">✂ 拆分</button>'
-    + '<button class="rrok" id="btnOK">✓ 保存划分</button>'
-    + '</div>'
-    + '<div class="rr-hint" id="rrhint">' + (anchor.edit ? '锚点模式：点原文行=移动最近锚点；拆分=从结束处切出独立条' : '划分有误？点「开始/结束」再点原文行调整，或「拆分」切出独立条') + '</div>'
-    + '<div class="rr-btns">'
-    + '<button class="rrbtn rq" data-rt="缺">⚠ 报缺<br><span>该分析的没分析到</span></button>'
-    + '<button class="rrbtn re" data-rt="错">✗ 报错<br><span>不属于这个分类</span></button>'
-    + '<button class="rrbtn rr" data-rt="重复">⧉ 报重复<br><span>同事件重复入库</span></button>'
-    + '</div>'
-    + (mk ? '<div class="rr-reported">已报：' + mk.type + '（再点同按钮撤销）</div>' : '<div class="rr-hint">点按钮即记录到重审单，不说正确答案，小影自己找</div>');
-  R.querySelectorAll('.rrbtn').forEach(btn => {
-    const t = btn.getAttribute('data-rt');
-    if(mk && mk.type === t) btn.classList.add('on');
-    btn.onclick = () => reportMark(e, t);
-  });
-  bindRevEdit(e, anchor);
-  if(!window._autoNextBound){ window._autoNextBound = true; bindAutoNext(); }
-}
-function renderBorderFlow(hits){
-  // 按书聚合：当前筛选的hits的区间集合
-  const L = document.getElementById('tlist');
-  const book = TF.book || (hits[0] && hits[0].书);
-  if(!book){ L.innerHTML = '<div class="tempty2">边界审需先选一本书（···选书）</div>'; return; }
-  const bk = DATA._bklines[book]; if(!bk){ L.innerHTML = '<div class="tempty2">原文未载入</div>'; return; }
-  const bmax = Math.max.apply(null, Object.keys(bk).map(Number));
-  // 合并书内所有条目区间（含用户已改锚点的重审单）
-  const marks = getMarks();
-  const spans = hits.map(e => {
-    const mk = marks.find(m => m.书 === e.书 && m.行 === tLoc(e.出处));
-    let a = null, b = null;
-    const parts = String(e.出处).split(',');
-    const m1 = parts[0] && parts[0].match(/^(\d+)/); if(m1) a = +m1[1];
-    const m2 = parts[0] && parts[0].match(/-(\d+)\$/); if(m2) b = +m2[1];
-    if(a !== null && b === null) b = a;
-    if(mk && mk.改) { a = mk.改.a; b = mk.改.b; }
-    return {a, b, e, mk};
-  }).filter(x => x.a !== null).sort((x, y) => x.a - y.a);
-  let html = '<div class="bflow">';
-  let cur = 1;
-  const bmaxv = bmax;
-  for(const sp of spans){
-    // 分界线（在条目开始处）
-    const gap = sp.a - cur;
-    if(sp.a > cur){  // 未覆盖区（无条目的行）纯文本展示
-      for(let n = cur; n < sp.a; n++){ html += borderLine(bk, n, false); }
-    }
-    const spq = JSON.stringify([sp.a, sp.b]);
-    html += '<div class="bdiv">'
-      + '<div class="bbar"><span class="btag">' + (sp.e.大类 || '转场') + '·' + (sp.e.中类 || sp.e.类型 || '') + '</span>'
-      + (sp.mk ? '<span class="rv-badge">' + (sp.mk.拆 ? '已拆' : '已改') + '</span>' : '') + '</div>'
-      + '<div class="bctl">界·行' + sp.a + ' '
-      + '<button class="bbtn" data-act="a-" data-sp="' + spq + '">↑</button>'
-      + '<button class="bbtn" data-act="a+" data-sp="' + spq + '">↓</button>'
-      + ' — 行' + sp.b + ' '
-      + '<button class="bbtn" data-act="b-" data-sp="' + spq + '">↑</button>'
-      + '<button class="bbtn" data-act="b+" data-sp="' + spq + '">↓</button>'
-      + '<button class="bbtn bs" data-act="split" data-sp="' + spq + '">✂拆</button>'
-      + '<button class="bbtn bx" data-act="merge" data-sp="' + spq + '">✕并</button>'
-      + '</div>';
-    for(let n = sp.a; n <= sp.b; n++){ html += borderLine(bk, n, true); }
-    html += '</div>';
-    cur = sp.b + 1;
-  }
-  for(let n = cur; n <= bmaxv; n++){ html += borderLine(bk, n, false); }
-  html += '</div>';
-  L.innerHTML = html;
-  bindBorderCtl(book, bk);
-}
-function borderLine(bk, n, inside){
-  const ln = bk[n]; if(!ln) return '';
-  return '<div class="bl' + (inside ? ' in' : '') + '" data-n="' + n + '"><span class="oln">' + n + '</span><span class="olt">' + String(ln).replace(/</g, '&lt;') + '</span></div>';
-}
-function bindBorderCtl(book, bk){
-  document.querySelectorAll('.bbtn').forEach(btn => {
-    btn.onclick = ev => {
-      ev.stopPropagation();
-      const act = btn.getAttribute('data-act');
-      const sp = JSON.parse(btn.getAttribute('data-sp'));
-      let a = sp[0], b = sp[1];
-      if(act === 'a-') a = Math.max(1, a - 1);
-      if(act === 'a+') a = Math.min(b, a + 1);
-      if(act === 'b-') b = Math.max(a, b - 1);
-      if(act === 'b+') b = b + 1;
-      if(act === 'split'){ saveBorderMark(book, a, b, '拆'); return; }
-      if(act === 'merge'){ saveBorderMark(book, a, b, '并'); return; }
-      saveBorderMark(book, a, b, null);  // 只改边界
-    };
-  });
-}
-function saveBorderMark(book, a, b, type){
-  const ms = getMarks();
-  const i = ms.findIndex(m => m.书 === book && m.行 === a);
-  const rec = i >= 0 ? ms[i] : {书: book, 行: a, 原句: (DATA._bklines[book] || {})[a] || ''};
-  rec.改 = {a: a, b: b};
-  if(type === '拆') rec.拆 = true;
-  if(type === '并') rec.并 = true;
-  if(i < 0) ms.push(rec);
-  setMarks(ms); tMarkCnt();
-  tRefresh();  // 重渲染边界流看效果
-}
-function revSelE(){ return revSel; }
-function tExport(){
-  const ms = getMarks();
-  if(!ms.length){ alert('还没有标记'); return; }
-  let w = document.getElementById('texp');
-  if(!w){
-    w = document.createElement('div'); w.id = 'texp';
-    w.innerHTML = '<div class="texpbox"><div class="texpt">重审单（' + ms.length + '条）——复制全部发给小影，改完回推后点「清空标记」</div>'
-      + '<textarea id="texpta" readonly></textarea>'
-      + '<button id="tcopy">复制重审单</button><button id="tcloseexp">关闭</button></div>';
-    document.body.appendChild(w);
-    w.querySelector('#tcopy').onclick = () => {
-      navigator.clipboard.writeText(document.getElementById('texpta').value)
-        .then(() => { w.querySelector('#tcopy').textContent = '已复制✓'; });
-    };
-    w.querySelector('#tcloseexp').onclick = () => { w.remove(); };
-  }
-  document.getElementById('texpta').value = JSON.stringify(ms);
-  w.style.display = 'flex';
-}
-function tClear(){
-  if(!getMarks().length) return;
-  if(confirm('清空全部 ' + getMarks().length + ' 条标记？（重审完成后用）')){ setMarks([]); tMarkCnt(); tRefresh(); }
-}
-function tReset(){ TF = {book:null, stage:null, role:null, big:null, mid:null}; midOpen = false; bookOpen = false; revSel = null; tRefresh(); }
+function tReset(){ TF = {book:null, stage:null, role:null, big:null, mid:null}; midOpen = false; bookOpen = false; tRefresh(); }
 let bookOpen = false;
 function renderTags(){
-  let html = '<div class="treviewbar">'
-    + '<button id="trevbtn">审查模式</button>'
-    + '<span id="rvpicks" style="display:none">'
-    + '<button class="tmodebtn" id="tmode-b">① 边界审</button>'
-    + '<button class="tmodebtn" id="tmode-c">② 分类审</button></span>'
-    + '<span id="tmarkcnt"></span>'
-    + '<button class="texpbtn" id="texpbtn2">导出重审单</button>'
-    + '<button class="tclearbtn" id="tclearbtn2">清空标记</button></div>'
+  let html = ''
     + '<div class="tlayer"><div class="tll">书</div><div class="tchips" id="tbook"></div></div>'
     + '<div class="tlayer rvfilters" id="f-stage"><div class="tll">阶段</div><div class="tchips" id="tstage"></div></div>'
     + '<div class="tlayer rvfilters" id="f-role"><div class="tll">象限</div><div class="tchips" id="trole"></div></div>'
@@ -1069,20 +696,7 @@ function renderTags(){
     + '<div id="tlist"></div>';
   const sec = document.querySelector('#app .sec-body') || document.getElementById('app');
   sec.innerHTML = '<div class="tagsdemo">' + html + '</div>';
-  const tb = document.getElementById('trevbtn'); if(tb) tb.onclick = () => toggleReview();
-  const mb = document.getElementById('tmode-b'); if(mb) mb.onclick = () => pickReview('border');
-  const mc = document.getElementById('tmode-c'); if(mc) mc.onclick = () => pickReview('class');
-  const xb = document.getElementById('texpbtn2'); if(xb) xb.onclick = () => tExport();
-  const cb = document.getElementById('tclearbtn2'); if(cb) cb.onclick = () => tClear();
   tRefresh();
-}
-function applyReviewChrome(){
-  const picks = document.getElementById('rvpicks');
-  if(picks) picks.style.display = (reviewOn && !reviewMode) ? 'inline-flex' : 'none';
-  ['f-stage','f-role','f-big','f-mid'].forEach(id => {
-    const el = document.getElementById(id);
-    if(el) el.style.display = reviewMode ? 'none' : '';
-  });
 }
 
 let LIBQ = '';
