@@ -167,6 +167,7 @@ body.light #texpta{background:#f5f5f0}
 .reviewmode .revwrap{display:flex}
 .reviewmode #tlist{display:none}
 .revleft{flex:1.1;max-height:78vh;overflow-y:auto;border-right:1px solid var(--line);padding-right:10px}
+.reviewmode .revleft{border-right:none;max-height:none;overflow:visible;padding-right:0}
 .revright{flex:1;max-height:78vh;overflow-y:auto;position:sticky;top:10px}
 .revcell{padding:8px 10px;border:1px solid rgba(176,141,87,.14);border-radius:4px;margin:7px 0;cursor:pointer;background:rgba(176,141,87,.03)}
 .revcell:hover{border-color:var(--gold)}
@@ -221,6 +222,24 @@ body.light .rr-orig{background:rgba(0,0,0,.04)}
 .bl .olt{flex:1;color:var(--readp)}
 .bl.in .olt{color:var(--paper)}
 .bl:not(.in){opacity:.55}
+/* 分类审单元流 */
+.cfunit{border:1px solid rgba(176,141,87,.22);border-radius:8px;margin:14px 0;overflow:hidden}
+.cforig{background:rgba(0,0,0,.2);padding:10px 12px}
+body.light .cforig{background:rgba(0,0,0,.04)}
+.cfl{display:flex;gap:8px;font-size:13px;line-height:1.7;padding:1px 2px}
+.cfl .cfno{flex:none;width:26px;text-align:right;font-size:10px;color:#6f6a5e;opacity:.75;padding-top:4px}
+.cfl span:last-child{color:var(--paper)}
+.cfcards{padding:10px;display:flex;flex-wrap:wrap;gap:10px}
+.cfcard{flex:1 1 240px;border:1px solid rgba(176,141,87,.3);border-radius:6px;padding:10px;background:rgba(176,141,87,.04)}
+.cfcard .cftop{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cfpath{font-size:11.5px;color:var(--gold2);letter-spacing:1px}
+.cfcontent{font-size:13px;color:var(--paper);line-height:1.6;margin:6px 0}
+.cfbtns{display:flex;gap:6px}
+.cfb{flex:1;font-size:11.5px;padding:6px 4px;border-radius:4px;cursor:pointer;background:transparent;letter-spacing:1px}
+.cfb.rq{border:1px solid #c9a95a;color:#c9a95a}
+.cfb.re{border:1px solid #c9705a;color:#c9705a}
+.cfb.rr{border:1px solid #8a7ab5;color:#8a7ab5}
+.cfb:active{filter:brightness(1.4)}
 /* 划分编辑器 */
 .rr-editbar{display:flex;gap:8px;margin:8px 0 2px;flex-wrap:wrap}
 .rranchor,.rrsplit,.rrok{font-size:11.5px;padding:5px 12px;border-radius:3px;cursor:pointer;background:transparent;letter-spacing:1px}
@@ -627,6 +646,7 @@ function tRefresh(){
   tMarkCnt();
   const L = document.getElementById('tlist'); L.innerHTML = '';
   const R = document.getElementById('revright'); if(R) R.innerHTML = '';
+  applyReviewChrome();
   const RW = document.querySelector('.revwrap');
   if(reviewMode === 'border'){
     if(RW) RW.style.display = 'none';
@@ -636,10 +656,9 @@ function tRefresh(){
   }
   if(RW) RW.style.display = '';  // 其他模式清内联（恢复CSS控制）
   if(reviewMode === 'class'){
-    if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; if(R) R.innerHTML = ''; return; }
-    if(!revSel || !hits.includes(revSel)) revSel = hits[0];
-    renderRevLeft();
-    renderRevRight(revSel);
+    if(RW) RW.style.display = 'none';
+    L.style.display = 'block';
+    renderRevLeft();  // 单元流直接渲染在revleft（全宽单列）
     return;
   }
   if(reviewOn && !reviewMode){  // 已点开但未选模式
@@ -686,15 +705,26 @@ function tMarkCnt(){
 }
 let reviewMode = null;  // null | 'border' | 'class'
 function toggleReview(){
-  if(reviewMode){  // 已在审→退出
-    reviewOn = false; reviewMode = null;
-    document.body.classList.remove('reviewmode', 'bordermode');
-  } else {
-    reviewOn = true;  // 弹二级选择
-    document.body.classList.add('reviewmode');
+  if(reviewMode){  // 已在审→退出审查
+    exitReview();
+    return;
   }
+  // 打开→弹二级选择（书册自动展开、锁定全部）
+  reviewOn = true;
+  document.body.classList.add('reviewmode');
+  bookOpen = true;
+  TF = {book:null, stage:null, role:null, big:null, mid:null};
   const b = document.getElementById('trevbtn');
-  if(b){ b.classList.toggle('on', reviewOn); b.textContent = reviewMode ? (reviewMode === 'border' ? '边界审中' : '分类审中') : '审查模式'; }
+  if(b){ b.classList.add('on'); b.textContent = '选模式…'; }
+  revSel = null;
+  tRefresh();
+}
+function exitReview(){
+  reviewOn = false; reviewMode = null;
+  document.body.classList.remove('reviewmode', 'bordermode');
+  bookOpen = false;
+  const b = document.getElementById('trevbtn');
+  if(b){ b.classList.remove('on'); b.textContent = '审查模式'; }
   revSel = null;
   tRefresh();
 }
@@ -703,7 +733,7 @@ function pickReview(mode){
   document.body.classList.add('reviewmode');
   document.body.classList.toggle('bordermode', mode === 'border');
   const b = document.getElementById('trevbtn');
-  if(b){ b.classList.add('on'); b.textContent = mode === 'border' ? '边界审中' : '分类审中'; }
+  if(b){ b.classList.add('on'); b.textContent = (mode === 'border' ? '边界审' : '分类审') + ' · 点此退出'; }
   revSel = null; tRefresh();
 }
 function reportMark(e, type){
@@ -726,6 +756,11 @@ function renderRevLeft(){
   const hits = tCur();
   const L = document.getElementById('revleft'); if(!L) return;
   L.innerHTML = '';
+  // 分类审：单元流模式——按书+区间聚合单元（同一单元的条目排在一起）
+  if(reviewMode === 'class'){
+    renderClassFlow(hits);
+    return;
+  }
   hits.forEach(e => {
     const mk = getMarks().find(m => m.书 === e.书 && m.行 === tLoc(e.出处));
     const d = document.createElement('div');
@@ -738,6 +773,59 @@ function renderRevLeft(){
     L.appendChild(d);
   });
   if(!hits.length) L.innerHTML = '<div class="tempty">该组合下无条目</div>';
+}
+function renderClassFlow(hits){
+  // 单元流：每单元=原文（该单元全部行）+条目格。整栏单列（复用revleft容器）
+  const L = document.getElementById('revleft');
+  const book = TF.book || (hits[0] && hits[0].书);
+  if(!book){ L.innerHTML = '<div class="tempty2">先选书</div>'; return; }
+  const bk = DATA._bklines[book]; if(!bk){ L.innerHTML = '<div class="tempty2">原文未载入</div>'; return; }
+  // 按单元聚合：相邻条目（区间连续或相同）成一个单元
+  const spans = hits.map(e => {
+    let a = null, b = null;
+    const parts = String(e.出处).split(',');
+    const m1 = parts[0] && parts[0].match(/^(\d+)/); if(m1) a = +m1[1];
+    const m2 = parts[0] && parts[0].match(/-(\d+)\$/); if(m2) b = +m2[1];
+    if(a !== null && b === null) b = a;
+    return {a, b, e};
+  }).filter(x => x.a !== null).sort((x, y) => x.a - y.a);
+  const marks = getMarks();
+  let html = '';
+  let unit = [], unitEnd = -1;
+  const flush = () => {
+    if(!unit.length) return;
+    const lo = unit[0].a, hi = unitEnd;
+    html += '<div class="cfunit"><div class="cforig">';
+    for(let n = lo; n <= hi; n++){ const ln = bk[n]; if(ln) html += '<div class="cfl"><span class="cfno">' + n + '</span><span>' + String(ln).replace(/</g, '&lt;') + '</span></div>'; }
+    html += '</div><div class="cfcards">';
+    unit.forEach(sp => {
+      const mk = marks.find(m => m.书 === book && m.行 === tLoc(sp.e.出处));
+      html += '<div class="cfcard' + (mk ? ' mk-' + mk.type : '') + '" data-idx="' + hits.indexOf(sp.e) + '">'
+        + '<div class="cftop"><span class="cfpath">' + (sp.e.角色 || '') + '·' + (sp.e.大类 || '转场') + '·' + (sp.e.中类 || '') + '</span>'
+        + (mk ? '<span class="rv-badge">' + mk.type + '</span>' : '') + '</div>'
+        + '<div class="cfcontent">' + String(sp.e.内容).slice(0, 40) + '</div>'
+        + '<div class="cfbtns"><button class="cfb rq" data-rt="缺">报缺</button>'
+        + '<button class="cfb re" data-rt="错">报错</button>'
+        + '<button class="cfb rr" data-rt="重复">报重复</button></div>'
+        + '</div>';
+    });
+    html += '</div></div>';
+    unit = []; unitEnd = -1;
+  };
+  spans.forEach(sp => {
+    if(unit.length && sp.a <= unitEnd + 2){ unit.push(sp); unitEnd = Math.max(unitEnd, sp.b); }
+    else { flush(); unit = [sp]; unitEnd = sp.b; }
+  });
+  flush();
+  L.innerHTML = html;
+  L.querySelectorAll('.cfb').forEach(btn => {
+    btn.onclick = ev => {
+      ev.stopPropagation();
+      const card = btn.closest('.cfcard');
+      const e = hits[+card.getAttribute('data-idx')];
+      reportMark(e, btn.getAttribute('data-rt'));
+    };
+  });
 }
 let anchorMode = null;  // 'a' | 'b' | null
 function origLines(e, anchor){
@@ -963,17 +1051,18 @@ function tReset(){ TF = {book:null, stage:null, role:null, big:null, mid:null}; 
 let bookOpen = false;
 function renderTags(){
   let html = '<div class="treviewbar">'
-    + '<button id="trevbtn" onclick="toggleReview()">审查模式</button>'
+    + '<button id="trevbtn">审查模式</button>'
+    + '<span id="rvpicks" style="display:none">'
     + '<button class="tmodebtn" id="tmode-b">① 边界审</button>'
-    + '<button class="tmodebtn" id="tmode-c">② 分类审</button>'
+    + '<button class="tmodebtn" id="tmode-c">② 分类审</button></span>'
     + '<span id="tmarkcnt"></span>'
-    + '<button class="texpbtn" onclick="tExport()">导出重审单</button>'
-    + '<button class="tclearbtn" onclick="tClear()">清空标记</button></div>'
+    + '<button class="texpbtn" id="texpbtn2">导出重审单</button>'
+    + '<button class="tclearbtn" id="tclearbtn2">清空标记</button></div>'
     + '<div class="tlayer"><div class="tll">书</div><div class="tchips" id="tbook"></div></div>'
-    + '<div class="tlayer"><div class="tll">阶段</div><div class="tchips" id="tstage"></div></div>'
-    + '<div class="tlayer"><div class="tll">象限</div><div class="tchips" id="trole"></div></div>'
-    + '<div class="tlayer"><div class="tll">大类</div><div class="tchips" id="tbig"></div></div>'
-    + '<div class="tlayer"><div class="tll">招式</div><div class="tchips" id="tmid"></div></div>'
+    + '<div class="tlayer rvfilters" id="f-stage"><div class="tll">阶段</div><div class="tchips" id="tstage"></div></div>'
+    + '<div class="tlayer rvfilters" id="f-role"><div class="tll">象限</div><div class="tchips" id="trole"></div></div>'
+    + '<div class="tlayer rvfilters" id="f-big"><div class="tll">大类</div><div class="tchips" id="tbig"></div></div>'
+    + '<div class="tlayer rvfilters" id="f-mid"><div class="tll">招式</div><div class="tchips" id="tmid"></div></div>'
     + '<div class="treset" onclick="tReset()">↺ 重置全部</div>'
     + '<div class="tcount" id="tcount"></div>'
     + '<div class="revwrap"><div class="revleft" id="revleft"></div><div class="revright" id="revright"></div></div>'
@@ -983,7 +1072,17 @@ function renderTags(){
   const tb = document.getElementById('trevbtn'); if(tb) tb.onclick = () => toggleReview();
   const mb = document.getElementById('tmode-b'); if(mb) mb.onclick = () => pickReview('border');
   const mc = document.getElementById('tmode-c'); if(mc) mc.onclick = () => pickReview('class');
+  const xb = document.getElementById('texpbtn2'); if(xb) xb.onclick = () => tExport();
+  const cb = document.getElementById('tclearbtn2'); if(cb) cb.onclick = () => tClear();
   tRefresh();
+}
+function applyReviewChrome(){
+  const picks = document.getElementById('rvpicks');
+  if(picks) picks.style.display = (reviewOn && !reviewMode) ? 'inline-flex' : 'none';
+  ['f-stage','f-role','f-big','f-mid'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.style.display = reviewMode ? 'none' : '';
+  });
 }
 
 let LIBQ = '';
