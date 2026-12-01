@@ -51,21 +51,20 @@ a{color:inherit;text-decoration:none}
 .brow .br-n{font-size:12px;color:var(--gold);letter-spacing:1px}
 .brow .br-t{font-size:14.5px;font-weight:600;margin-top:2px}
 .brow .br-m{font-size:11px;color:var(--metac);margin-top:4px;letter-spacing:.5px}
-/* 树结果·节拍卡 */
-.bpcard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:13px 16px;margin-bottom:11px;cursor:pointer;transition:border-color .2s}
-.bpcard:hover{border-color:var(--gold)}
-.bp-src{font-size:11px;color:var(--gold2);letter-spacing:1.2px;margin-bottom:5px}
-.bp-tit{font-size:15.5px;font-weight:600;font-family:"Noto Serif SC",serif;letter-spacing:1px}
-.bp-mats{display:grid;gap:7px;margin-top:9px}
-.bp-mat{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:5px;padding:6px 10px;background:var(--ogbg)}
-.bp-mat .ms{font-size:10px;letter-spacing:2px;font-weight:600;opacity:.95}
-.bp-mat .mt{font-size:12.5px;color:var(--cardtext);line-height:1.55;margin-top:3px}
-.bp-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
-.bp-tag{font-size:10px;border:1px solid #4a4a52;color:var(--soft);border-radius:4px;padding:1px 7px;letter-spacing:.5px}
-.bp-open{font-size:11px;color:var(--gold);letter-spacing:1px;margin-top:8px;opacity:.8}
-/* 拍详情·关联条目 */
-.bt-ent{font-size:12.5px;color:var(--cardtext);border-bottom:1px dashed var(--line);padding:6px 2px}
-.be-src{float:right;font-size:10.5px;color:var(--metac)}
+/* 树结果·紧凑节拍卡（点击页内展开/收起） */
+.bpc2{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:border-color .2s}
+.bpc2:hover,.bpc2.open{border-color:var(--gold)}
+.bpc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bpc-src{font-size:10.5px;color:var(--gold2);letter-spacing:1px}
+.bpc-cut{font-size:10px;border:1px solid var(--gold);color:var(--gold2);border-radius:4px;padding:0 6px;letter-spacing:.5px}
+.bpc-tit{font-size:14.5px;font-weight:600;font-family:"Noto Serif SC",serif;letter-spacing:1px;margin-top:3px}
+.bpc-chips{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px}
+.bpc-c{font-size:10.5px;border:1px solid;border-radius:4px;padding:1px 7px;letter-spacing:.5px;opacity:.92}
+.bpc-x{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.bpc-sum{font-size:12px;color:var(--metac);letter-spacing:.5px}
+.bpc-sec{font-size:11px;color:var(--gold2);letter-spacing:2px;margin:10px 0 6px}
+.bpc-raw{background:var(--ogbg);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:13px;line-height:1.85;color:var(--cardtext)}
+.bpc-tagl{font-size:11.5px;color:var(--soft);border:1px solid #4a4a52;border-radius:4px;padding:2px 8px;display:inline-block;margin:0 5px 5px 0}
 .stat{display:flex;gap:36px;flex-wrap:wrap;margin:38px 0 6px}
 .stat .s{min-width:96px}
 .stat .v{font-size:25px;color:var(--gold2);font-family:"Noto Serif SC",serif}
@@ -427,14 +426,6 @@ function route(){
     } else showSection('拆文库', renderCardsList);
     return;
   }
-  if(head === 'beats'){
-    if(parts.length === 1 || !/^\d+$/.test(parts[1] || '')){ showSection('节拍库', beatsBooks); return; }
-    const bi = +parts[1];
-    if(parts.length === 2){ showSection('节拍库', () => beatsChapters(bi)); return; }
-    if(parts.length === 3 && /^\d+$/.test(parts[2])){ showSection('节拍库', () => chapterBeats(bi, +parts[2])); return; }
-    if(parts.length > 3 && /^\d+$/.test(parts[3])){ showSection('节拍库', () => beatDetail(bi, +parts[2], +parts[3])); return; }
-    showSection('节拍库', beatsBooks); return;
-  }
   if(head === 'lib'){
     if(parts.length > 1 && /^\d+$/.test(parts[1])){
       showSection('原文库', () => bookDetail(FLAT()[+parts[1]]));
@@ -472,11 +463,10 @@ function buildHome(){
   $('#st3').textContent = nscenes;
   $('#st4').textContent = total;
   const C = [
-    ['01','剧情树','漏斗四层：书 → 阶段 → 角色 → 大类 → 招式 · ⇄同标签一键筛', (DATA.tags ? DATA.tags.entries.length : 0) + '条 · 7本','进入','tree'],
+    ['01','剧情树','漏斗四层：书 → 阶段 → 角色 → 大类 → 招式 · ⇄同标签一键筛', (DATA.tags ? DATA.tags.entries.length : 0) + '条 · ' + ((DATA.tags && new Set(DATA.tags.entries.map(e => e.书)).size) || 0) + '本','进入','tree'],
     ['02','每日扫榜','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新，按日期归档', DATA.scan.length + '日存档','进入','scan'],
     ['03','拆文库','V32拍卡在线研读 · 拍级四槽（事件/天平/预期/账本）× 场级升维', nscenes + '场','研读','cards'],
     ['04','原文库','按入库时间归档 · 书名关键词搜索 · 全文在线可读', total + '本','读','lib'],
-    ['05','节拍库','拍=镜头 · 载体六槽+功能签 · 原文零省略 · 卡壳来找零件', (DATA.beats ? DATA.beats.reduce((a,x)=>a+x.total,0) : 0) + '拍','翻拍','beats'],
   ];
   $('#cards').innerHTML = C.map(c =>
     '<div class="card serif" data-go="#/' + c[5] + '"><div class="no">' + c[0] + '</div>'
@@ -588,104 +578,7 @@ function sceneDetail(bi, si){
   V.innerHTML = html;
 }
 
-// ---------- 节拍库（书→章→拍 · 载体六槽素材） ----------
-const SLOTC = {'动作':'#d97757','台词':'#e0b25c','台词·转':'#d4bf8a','神态':'#9aa3b5','心理':'#7f8ea8','画面':'#6f9e6f','旁白':'#a8a196','回忆':'#8b7fb8','预期':'#c58fb0','群像':'#b5a16f','伏笔':'#5f9ea0','设定':'#8f9296','判词':'#d93050','事件':'#c9a06a'};
-function beatsBooks(){
-  $('#sec-title').innerHTML = '节拍<em>库</em>';
-  $('#sec-sub').textContent = '拍=镜头 · 载体六槽（动作/台词/神态/心理/画面/旁白）+功能签 · 原文零省略 · 卡壳来找零件';
-  const L = $('#listview'); L.innerHTML = '';
-  DATA.beats.forEach((b, i) => {
-    const d = document.createElement('div'); d.className = 'card serif'; d.style.marginBottom = '16px';
-    d.innerHTML = '<div class="no">拍</div><div class="t">《' + b.name + '》节拍划分<span class="badge">' + b.total + '拍</span></div>'
-      + '<div class="d">断刀=开启信号+画面闭环 · 六槽素材卡带出处 · 原文全量附行号</div>'
-      + '<div class="meta">' + b.chapters.length + '章</div><div class="arrow">翻拍 →</div>';
-    d.onclick = () => go('#/beats/' + i);
-    L.appendChild(d);
-  });
-}
-function beatsFlat(b){ const f = []; b.chapters.forEach((c, ci) => c.beats.forEach(bt => f.push({bt, ci, ch: c.title}))); return f; }
-function beatsChapters(bi){
-  const b = DATA.beats[bi];
-  $('#sec-title').innerHTML = '节拍<em>库</em> · ' + b.name;
-  $('#sec-sub').textContent = b.total + '拍 · ' + b.chapters.length + '章 · 断刀点可查';
-  const L = $('#listview'); L.innerHTML = '';
-  b.chapters.forEach((c, ci) => {
-    const d = document.createElement('div'); d.className = 'card serif'; d.style.marginBottom = '12px';
-    d.innerHTML = '<div class="no">' + String(ci + 1).padStart(2, '0') + '</div><div class="t">' + c.title + '<span class="badge">' + c.beats.length + '拍</span></div>'
-      + '<div class="d">' + c.beats.map(x => x.name).slice(0, 3).join(' → ') + ' …</div><div class="arrow">进入 →</div>';
-    d.onclick = () => go('#/beats/' + bi + '/' + ci);
-    L.appendChild(d);
-  });
-}
-function chapterBeats(bi, ci){
-  const b = DATA.beats[bi], c = b.chapters[ci];
-  const flat = beatsFlat(b);
-  const base = flat.findIndex(x => x.ci === ci);
-  $('#sec-title').innerHTML = '节拍<em>库</em> · ' + b.name + ' · ' + c.title;
-  $('#sec-sub').textContent = c.title + ' · ' + c.beats.length + '拍 · 点击看素材槽与原文';
-  const L = $('#listview'); L.innerHTML = '';
-  c.beats.forEach((bt, k) => {
-    const d = document.createElement('div'); d.className = 'brow serif';
-    const nslot = bt.mats.filter(m => m.s !== '事件').length;
-    d.innerHTML = '<div class="br-n">拍' + bt.n + '</div>'
-      + '<div class="br-t">' + bt.name + '</div>'
-      + '<div class="br-m">' + nslot + '条素材 · ' + bt.raw.length + '行原文' + (bt.cut.length ? ' · ' + bt.cut.join('/') : '') + '</div>';
-    d.onclick = () => go('#/beats/' + bi + '/' + ci + '/' + (base + k));
-    L.appendChild(d);
-  });
-}
-function beatDetail(bi, ci, gi){
-  const b = DATA.beats[bi];
-  const flat = beatsFlat(b);
-  const cur = flat[gi]; if(!cur){ go('#/beats/' + bi); return; }
-  const bt = cur.bt, ch = cur.ch;
-  $('#sec-title').innerHTML = '节拍<em>库</em> · ' + b.name;
-  $('#sec-sub').textContent = ch + ' · 拍' + bt.n + ' · 行' + bt.lines;
-  const L = $('#listview'); L.style.display = 'none';
-  const V = $('#viewer'); V.style.display = 'block';
-  let html = '<div class="scenehead serif"><div class="st">拍' + bt.n + ' 《' + bt.name + '》</div>'
-    + '<div class="sm">' + ch + '</div></div><div class="rule" style="margin:18px 0"></div>';
-  if(bt.cut && bt.cut.length){
-    html += '<div>' + bt.cut.map(c => '<span class="bcut">【' + c + '】</span>').join('') + '</div>';
-  }
-  const lk = DATA.bl[bi + '/' + gi] || [];
-  if(lk.length){
-    html += '<div class="og-title serif" style="margin-top:22px">关联条目 · 已审标签</div>';
-    const seen = {};
-    lk.forEach(e => {
-      const key = e.角色 + '/' + e.大类 + '/' + e.中类;
-      if(seen[key]) return; seen[key] = 1;
-      html += '<div class="bt-ent">『' + e.角色 + ' · ' + e.大类 + ' · ' + e.中类 + '』' + (e.小类 ? ' · ' + e.小类 : '') + '<span class="be-src">' + e.书 + ' · 出处' + e.出处 + '</span></div>';
-    });
-  }
-  const ev = bt.mats.filter(m => m.s === '事件');
-  if(ev.length){
-    html += '<div class="bsum serif">▍拍级摘要：' + ev.map(m => m.t).join('；') + '</div>';
-  }
-  const mats = bt.mats.filter(m => m.s !== '事件');
-  if(mats.length){
-    html += '<div class="og-title serif" style="margin-top:22px">素材槽</div><div class="bmats">';
-    mats.forEach(m => {
-      const col = SLOTC[m.s] || '#b08d57';
-      html += '<div class="bmat" style="border-left-color:' + col + '"><div class="bm-s" style="color:' + col + '">' + m.s + '</div>'
-        + '<div class="bm-t">' + (m.t || '') + '</div></div>';
-    });
-    html += '</div>';
-  }
-  if(bt.raw.length){
-    html += '<div class="og-title serif" style="margin-top:26px">原文</div>';
-    bt.raw.forEach(r => {
-      html += '<div class="og-row"><div class="og-meta"><span class="og-no serif">·</span></div>'
-        + '<div class="og-text serif">' + r.t + '</div></div>';
-    });
-  }
-  html += '<div class="endcap serif" style="display:flex;gap:34px;justify-content:center;margin-top:30px">'
-    + (gi > 0 ? '<span onclick="go(\'#/beats/' + bi + '/' + flat[gi-1].ci + '/' + (gi-1) + '\')">〔 上一拍 〕</span>' : '')
-    + '<span onclick="go(\'#/beats/' + bi + '/' + ci + '\')">〔 ' + ch + ' 〕</span>'
-    + (gi < flat.length - 1 ? '<span onclick="go(\'#/beats/' + bi + '/' + flat[gi+1].ci + '/' + (gi+1) + '\')">〔 下一拍 〕</span>' : '')
-    + '</div>';
-  V.innerHTML = html;
-}
+// 节拍页已并入剧情树（结果=节拍卡，卡内展开）
 
 // ---------- 剧情树（五层漏斗+顺序流） ----------
 let TF = {book:null, stage:null, role:null, big:null, mid:null}, midOpen = false;
@@ -788,15 +681,12 @@ function tRefresh(){
   const L = document.getElementById('tlist'); L.innerHTML = '';
   const R = document.getElementById('revright'); if(R) R.innerHTML = '';
   if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; return; }
-  // 节拍卡模式：条目按(书,行号)吸到整拍；拍数据缺失的书降级为原条目卡
+  // 节拍卡模式：命中条目按行号吸到整拍（含小册子），吸不上跳过
   if(DATA.beats && DATA.beats.length){
-    const seen = {};   // 去重拍key
-    const solo = [];   // 无拍书条目
-    const cards = [];
+    const map = {}, cards = [];
     hits.forEach(e => {
-      if(e.虚拟){ solo.push(e); return; }
       const bi = DATA.beats.findIndex(b => b.name === e.书);
-      if(bi < 0){ solo.push(e); return; }
+      if(bi < 0) return;
       const r = tLoc(e.出处);
       const b = DATA.beats[bi];
       let gi = -1, gi2 = 0, found = null;
@@ -806,45 +696,67 @@ function tRefresh(){
         if(r >= a0 && r <= b0 && gi < 0){ gi = gi2; found = bt; }
         gi2++;
       }));
-      if(gi < 0){ solo.push(e); return; }
+      if(gi < 0) return;
       const key = bi + '/' + gi;
-      if(seen[key]){ seen[key].push(e); return; }
-      seen[key] = [e]; cards.push({bi, gi, bt: found, ents: [e]});
+      if(!map[key]){ map[key] = {bi, gi, bt: found, ents: []}; cards.push(map[key]); }
+      map[key].ents.push(e);
     });
-    // 补吸同拍内其余已审条目（漏斗筛掉的也在卡标签里显示）
-    cards.forEach(cd => {
-      const lk = (DATA.bl && DATA.bl[cd.bi + '/' + cd.gi]) || [];
-      cd.ents = lk.length ? lk : cd.ents;
-    });
+    cards.forEach(cd => { const lk = (DATA.bl && DATA.bl[cd.bi + '/' + cd.gi]) || []; if(lk.length) cd.ents = lk; });
+    cards.sort((a, b) => a.gi - b.gi);
     cards.forEach(cd => L.appendChild(bpCard(cd)));
-    solo.forEach(e => L.appendChild(tCard(e)));
     if(cnt && cards.length) cnt.innerHTML += ' · 节拍卡 <b>' + cards.length + '</b> 张';
   } else {
     hits.forEach(e => L.appendChild(tCard(e)));
   }
 }
+// 紧凑节拍卡：缩略一行+点击页内展开/再点收起
+const SLOTC = {'动作':'#d97757','台词':'#e0b25c','台词·转':'#d4bf8a','神态':'#9aa3b5','心理':'#7f8ea8','画面':'#6f9e6f','旁白':'#a8a196','回忆':'#8b7fb8','预期':'#c58fb0','群像':'#b5a16f','伏笔':'#5f9ea0','设定':'#8f9296','判词':'#d93050'};
 function bpCard(cd){
   const b = DATA.beats[cd.bi], bt = cd.bt;
-  const d = document.createElement('div'); d.className = 'bpcard serif';
-  let mats = '';
-  const ev = bt.mats.filter(m => m.s === '事件');
-  if(ev.length) mats += '<div class="bsum" style="margin:4px 0 0">▍' + ev.map(m => m.t).join('；') + '</div>';
-  bt.mats.filter(m => m.s !== '事件').slice(0, 4).forEach(m => {
-    const col = SLOTC[m.s] || '#b08d57';
-    mats += '<div class="bp-mat" style="border-left-color:' + col + '"><div class="ms" style="color:' + col + '">' + m.s + '</div><div class="mt">' + (m.t || '') + '</div></div>';
-  });
-  const tagset = {}; cd.ents.forEach(e => { const k = e.角色 + '/' + e.大类 + '/' + e.中类; tagset[k] = 1; });
-  const tags = Object.keys(tagset).slice(0, 6).map(k => '<span class="bp-tag">' + k + '</span>').join('');
   let chname = '', _n = 0;
   b.chapters.forEach(c => { if(!chname && cd.gi >= _n && cd.gi < _n + c.beats.length) chname = c.title; _n += c.beats.length; });
-  d.innerHTML = '<div class="bp-src">' + b.name + ' · ' + chname + ' · 拍' + bt.n + '</div>'
-    + '<div class="bp-tit">' + bt.name + '</div>' + mats
-    + (tags ? '<div class="bp-tags">' + tags + '</div>' : '')
-    + '<div class="bp-open">点开整拍 ↗</div>';
-  let ci = 0, _acc = 0;
-  b.chapters.forEach((c, idx) => { if(cd.gi >= _acc && cd.gi < _acc + c.beats.length) ci = idx; _acc += c.beats.length; });
-  d.addEventListener('click', () => go('#/beats/' + cd.bi + '/' + ci + '/' + cd.gi));
+  const chips = bt.mats.filter(m => m.s !== '事件').slice(0, 3).map(m =>
+    '<span class="bpc-c" style="color:' + (SLOTC[m.s] || '#b08d57') + ';border-color:' + (SLOTC[m.s] || '#b08d57') + '">' + m.s + ' ' + (m.k || m.t || '') + '</span>').join('');
+  const d = document.createElement('div'); d.className = 'bpc2 serif';
+  d.innerHTML = '<div class="bpc-top"><span class="bpc-src">' + b.name + ' · ' + chname + ' · 拍' + bt.n + '</span>'
+    + (bt.cut && bt.cut.length ? '<span class="bpc-cut">' + bt.cut.join('/') + '</span>' : '') + '</div>'
+    + '<div class="bpc-tit">' + bt.name + '</div>'
+    + (chips ? '<div class="bpc-chips">' + chips + '</div>' : '')
+    + '<div class="bpc-x" style="display:none"></div>';
+  d.addEventListener('click', () => {
+    const x = d.querySelector('.bpc-x');
+    if(x.style.display === 'none'){
+      if(!x.innerHTML) x.innerHTML = bpExpand(cd);
+      x.style.display = 'block'; d.classList.add('open');
+    } else { x.style.display = 'none'; d.classList.remove('open'); }
+  });
   return d;
+}
+function bpExpand(cd){
+  const b = DATA.beats[cd.bi], bt = cd.bt;
+  let h = '';
+  const ev = bt.mats.filter(m => m.s === '事件');
+  if(ev.length) h += '<div class="bpc-sum">▍' + ev.map(m => m.t).join('；') + '</div>';
+  const mats = bt.mats.filter(m => m.s !== '事件');
+  if(mats.length){
+    h += '<div class="bpc-sec">素材槽</div><div class="bmats">';
+    mats.forEach(m => {
+      const col = SLOTC[m.s] || '#b08d57';
+      h += '<div class="bmat" style="border-left-color:' + col + '"><div class="bm-s" style="color:' + col + '">' + m.s + '</div>'
+        + '<div class="bm-t">' + (m.k || '') + '</div></div>';
+    });
+    h += '</div>';
+  }
+  if(bt.raw.length){
+    h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
+  }
+  const lk = (DATA.bl && DATA.bl[cd.bi + '/' + cd.gi]) || [];
+  if(lk.length){
+    const seen = {};
+    h += '<div class="bpc-sec">关联标签</div>';
+    lk.forEach(e => { const k = e.角色 + ' · ' + e.大类 + ' · ' + e.中类 + (e.小类 ? ' · ' + e.小类 : ''); if(seen[k]) return; seen[k] = 1; h += '<span class="bpc-tagl">' + k + '</span>'; });
+  }
+  return h;
 }
 function tCard(e){
   const d = document.createElement('div');
