@@ -183,6 +183,7 @@ body.light iframe.treeframe{filter:none;background:#fff}
 .texpbtn,.tclearbtn{font-size:11.5px;padding:4px 12px;border:1px dashed rgba(176,141,87,.4);border-radius:3px;color:var(--dim);background:transparent;cursor:pointer}
 .tlayer{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed rgba(176,141,87,.15)}
 .tll{flex:none;font-size:12px;color:var(--gold);letter-spacing:2px;min-width:56px;padding-top:5px}
+.bkh{display:none}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
 .tchip{font-size:12px;letter-spacing:1px;padding:3px 11px;border:1px solid rgba(176,141,87,.2);border-radius:13px;cursor:pointer;color:var(--dim);user-select:none}
 .tchip:hover{border-color:var(--gold2);color:var(--gold2)}
@@ -475,10 +476,10 @@ function route(){
   if(head === 'home'){ showHome(); return; }
   if(head === 'tree'){
     if(parts.length > 1 && /^\d+$/.test(parts[1])){ CURB = +parts[1]; showSection('素材库', renderTags); }
-    else showSection('素材库', renderCatList);
+    else { CURB = -1; showSection('素材库', renderTags); }   // 无参=直接树·默认全部聚合
     return;
   }
-  if(head === 'cat'){ showSection('素材库 · 追妻火葬场', renderBookList); return; }
+  if(head === 'cat'){ showSection('素材库 · 追妻火葬场', renderBookList); return; }   // 兼容旧链，新链不再经过
   if(head === 'scan'){
     if(parts.length > 1 && /^\d+$/.test(parts[1])){ showSection('每日扫榜', () => scanDetail(DATA.scan[+parts[1]])); }
     else showSection('每日扫榜', renderScanList);
@@ -744,7 +745,19 @@ const BErr = {
   del(k){ this.save(this.get().filter(x => x.k !== k)); }
 };
 function tRefresh(){
-  const btAll = DATA.beats[CURB] || DATA.beats[0];
+  const agg = CURB < 0;
+  // 层0书标签条：全部 + 省略号展开每本书
+  const bc = document.getElementById('tbook');
+  if(bc){
+    let h = '<span class="tchip' + (agg ? ' on' : '') + '" onclick="CURB=-1;TF={role:null,slot:null,grp:null,f:null};renderTags()">全部</span>';
+    DATA.beats.forEach((b, bi) => {
+      const n = (b.chapters||[]).reduce((a,c)=>a+c.beats.length,0);
+      h += '<span class="tchip' + (CURB === bi ? ' on' : '') + (window.__bkw ? '' : ' bkh') + '" onclick="CURB=' + bi + ';TF={role:null,slot:null,grp:null,f:null};renderTags()">' + (b.book || '书'+(bi+1)) + ' ' + n + '</span>';
+    });
+    h += '<span class="tchip" onclick="window.__bkw=!window.__bkw;tRefresh()">' + (window.__bkw ? '…收' : '…') + '</span>';
+    bc.innerHTML = h;
+  }
+  const btAll = agg ? {chapters: DATA.beats.flatMap((b,bi)=>(b.chapters||[]).map(c=>({_t:c.title, _bk:b.book||('书'+(bi+1)), beats:c.beats, mats:null})))} : (DATA.beats[CURB] || DATA.beats[0]);
   // 层1发出者 + 层2槽 chips
   const roleCnt = {}, slotCnt = {};
   btAll.chapters.forEach(c => c.beats.forEach(bt => bt.mats.forEach(m => {
@@ -796,13 +809,30 @@ function tRefresh(){
   }
   const cnt2 = document.getElementById('tcount');
   const L = document.getElementById('tlist'); L.innerHTML = '';
-  let cards = 0, gi = 0;
-  btAll.chapters.forEach(c => c.beats.forEach(bt => {
-    const ok = bt.mats.some(m => (!TF.role || m.w === TF.role) && (!TF.slot || m.s === TF.slot) && (!TF.grp || m.g === TF.grp) && (!TF.f || m.f === TF.f));
-    if(ok){ L.appendChild(bpCard({gi, bt, ch: c.title})); cards++; }
-    gi++;
-  }));
-  if(cnt2) cnt2.innerHTML = '<b>' + cards + '</b> 拍' + (TF.role || TF.slot ? ' · ' + (TF.role || '') + (TF.slot ? '·' + TF.slot : '') : ' · 全部');
+  let cards = 0; window.__rendered = 0; const pool = [];
+  DATA.beats.forEach((bk, bi) => {
+    if(CURB >= 0 && bi !== CURB) return;
+    let gi = 0;
+    (bk.chapters || []).forEach(c => c.beats.forEach(bt => {
+      const ok = bt.mats.some(m => (!TF.role || m.w === TF.role) && (!TF.slot || m.s === TF.slot) && (!TF.grp || m.g === TF.grp) && (!TF.f || m.f === TF.f));
+      if(ok){ pool.push({gi, bt, ch: (CURB < 0 ? ((bk.book || '书'+(bi+1)) + '·') : '') + c.title, bi}); cards++; }
+      gi++;
+    }));
+  });
+  const BATCH = 200;
+  const more = document.createElement('button'); more.className = 'bt-tb'; more.style.cssText = 'display:block;margin:14px auto;padding:8px 20px';
+  const flush = () => {
+    const n = Math.min(BATCH, pool.length - window.__rendered);
+    for(let i = 0; i < n; i++){ L.appendChild(bpCard(pool[window.__rendered + i])); }
+    window.__rendered += n;
+  };
+  flush();
+  if(window.__rendered < pool.length){
+    more.textContent = '展开剩余 ' + (pool.length - window.__rendered) + ' 拍';
+    more.onclick = () => { flush(); if(window.__rendered < pool.length){ more.textContent = '展开剩余 ' + (pool.length - window.__rendered) + ' 拍'; } else { more.remove(); } };
+    L.appendChild(more);
+  }
+  if(cnt2) cnt2.innerHTML = '<b>' + cards + '</b> 拍' + (TF.role || TF.slot ? ' · ' + (TF.role || '') + (TF.slot ? '·' + TF.slot : '') : (agg ? ' · 全部书' : ''));
 }
 // 拍卡：一拍一卡，素材小卡阵列在卡内，点卡展开原文+关联标签
 const SLOTC = {'动作':'#d97757','台词':'#e0b25c','台词·转':'#d4bf8a','神态':'#9aa3b5','心理':'#7f8ea8','画面':'#6f9e6f','旁白':'#a8a196','回忆':'#8b7fb8','预期':'#c58fb0','群像':'#b5a16f','信息差':'#5f9ea0','设定':'#8f9296','判词':'#d93050','事件':'#9aa3b5'};
@@ -838,13 +868,13 @@ function bpCard(cd){
       + '<div class="bm-t">' + (m.k || m.t || '') + '</div>';
     mm.appendChild(b);
   });
-  const ek = 'mini|' + cd.gi;
+  const ek = 'mini|' + (cd.bi !== undefined ? cd.bi + '|' : (CURB + '|')) + cd.gi;
   if(BErr.get().find(x => x.k === ek)) d.classList.add('errmark');
   d.querySelector('.bpc-err').addEventListener('click', ev => {
     ev.stopPropagation();
     const i = BErr.get().findIndex(x => x.k === ek);
     if(i >= 0){ BErr.del(ek); d.classList.remove('errmark'); }
-    else { BErr.add(ek, {书: (DATA.beats[CURB] || {}).book || '爱意离港', 拍: bt.n, 章: cd.ch, 拍名: bt.name}); d.classList.add('errmark'); }
+    else { BErr.add(ek, {书: ((DATA.beats[cd.bi !== undefined ? cd.bi : CURB]) || {}).book || '爱意离港', 拍: bt.n, 章: cd.ch, 拍名: bt.name}); d.classList.add('errmark'); }
     const c = document.getElementById('becnt'); if(c) c.textContent = BErr.get().length;
   });
   d.addEventListener('click', () => {
@@ -864,7 +894,7 @@ function bpExpand(cd){
   if(bt.raw.length){
     h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
   }
-  const lk = (DATA.bl && DATA.bl[CURB + '/' + cd.gi]) || [];
+  const lk = (DATA.bl && DATA.bl[(cd.bi !== undefined ? cd.bi : CURB) + '/' + cd.gi]) || [];
   const flk = lk.filter(e => (!TF.role || e.角色 === TF.role) && (!TF.slot || e.大类 === TF.slot));
   if(flk.length){
     h += '<div class="bpc-sec">关联标签' + (TF.role ? ' · ' + TF.role + '的' : '') + (TF.slot ? ' · ' + TF.slot + '的' : '') + '</div>';
@@ -896,6 +926,7 @@ function tCard(e){
   });
   return d;
 }
+function tFixCounts(){}
 function tReset(){ TF = {role:null, slot:null, grp:null, f:null}; tRefresh(); }
 let bookOpen = false;
 function renderCatList(){
@@ -927,9 +958,11 @@ function renderBookList(){
 }
 function renderTags(){
   $('#sec-title').innerHTML = '素材<em>库</em>';
-  const cur = DATA.beats[CURB] || DATA.beats[0];
-  const btN = (cur.chapters || []).reduce((s,c)=>s+c.beats.length,0); $('#sec-sub').textContent = (cur.book || '爱意离港') + ' · ' + btN + '拍 · 四层漏斗：发出者→槽→组→式';
+  const agg = CURB < 0;
+  const btN = agg ? DATA.beats.reduce((s,b)=>s+(b.chapters||[]).reduce((a,c)=>a+c.beats.length,0),0) : (DATA.beats[CURB].chapters||[]).reduce((s,c)=>s+c.beats.length,0);
+  $('#sec-sub').textContent = (agg ? '全部 ' + DATA.beats.length + '本' : (DATA.beats[CURB].book || '爱意离港')) + ' · ' + btN + '拍 · 四层漏斗：发出者→槽→组→式';
   const html = ''
+    + '<div class="tlayer"><div class="tll">书</div><div class="tchips" id="tbook"></div></div>'
     + '<div class="tlayer"><div class="tll">发出者</div><div class="tchips" id="trole"></div></div>'
     + '<div class="tlayer"><div class="tll">素材槽</div><div class="tchips" id="tslot"></div></div>'
     + '<div class="tlayer"><div class="tll">功能组</div><div class="tchips" id="tgrp"></div></div>'
