@@ -648,7 +648,6 @@ function tRefresh(){
   const sel = [TF.book && '书「'+TF.book+'」', TF.stage && '阶段「'+TF.stage+'」', TF.role && '角色「'+TF.role+'」', TF.big && '大类「'+TF.big+'」', TF.mid && '招式「'+TF.mid+'」'].filter(Boolean).join(' · ');
   const cnt = document.getElementById('tcount');
   if(cnt) cnt.innerHTML = '剩余 <b>' + hits.length + '</b> / ' + (allEntries().length + virtEntries().length) + ' 条 · 按行号排序' + (sel ? ' · ' + sel : '');
-  tMarkCnt();
   const L = document.getElementById('tlist'); L.innerHTML = '';
   const R = document.getElementById('revright'); if(R) R.innerHTML = '';
   if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; return; }
@@ -656,17 +655,14 @@ function tRefresh(){
 }
 function tCard(e){
   const d = document.createElement('div');
-  const mk = getMarks().find(m => m.书 === e.书 && m.行 === tLoc(e.出处));
-  d.className = 'titem' + (e.虚拟 ? ' tvirt' : '') + (mk ? ' tmarked-card' : '');
+  d.className = 'titem' + (e.虚拟 ? ' tvirt' : '');
   if(e.虚拟){
     d.innerHTML = '<span class="tvt">' + e.小类 + '</span>'
-      + (mk ? '<span class="tmarked">已报' + mk.type + '</span>' : '')
       + '<div class="tbody">' + e.内容 + '</div>'
       + '<div class="tpath"><b>' + e.书 + ' · 行' + e.出处 + '</b> · 转场句/引导语（主库外·小册子收录）</div>'
       + '<div class="torig">' + e.原文 + '</div>';
   } else {
     d.innerHTML = '<button class="tsametag">⇄ 同标签</button>'
-      + (mk ? '<span class="tmarked">已报' + mk.type + '</span>' : '')
       + '<div class="tbody">' + e.内容 + '</div>'
       + '<div class="tpath"><b>' + e.书 + ' · ' + e.阶段 + '</b> · ' + e.角色 + ' · ' + e.大类 + ' → ' + e.中类 + ' → ' + e.小类 + ' · 行' + e.出处 + '</div>'
       + (e.原文 ? '<div class="torig">' + e.原文 + '</div>' : '');
