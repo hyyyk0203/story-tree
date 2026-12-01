@@ -692,10 +692,9 @@ function renderTags(){
     + '<div class="tlayer rvfilters" id="f-mid"><div class="tll">招式</div><div class="tchips" id="tmid"></div></div>'
     + '<div class="treset" onclick="tReset()">↺ 重置全部</div>'
     + '<div class="tcount" id="tcount"></div>'
-    + '<div class="revwrap"><div class="revleft" id="revleft"></div><div class="revright" id="revright"></div></div>'
     + '<div id="tlist"></div>';
-  const sec = document.querySelector('#app .sec-body') || document.getElementById('app');
-  sec.innerHTML = '<div class="tagsdemo">' + html + '</div>';
+  const L = document.getElementById('listview');
+  L.innerHTML = '<div class="tagsdemo">' + html + '</div>';
   tRefresh();
 }
 
