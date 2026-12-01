@@ -711,7 +711,6 @@ function tRefresh(){
   // 层1发出者 + 层2槽 chips
   const roleCnt = {}, slotCnt = {};
   btAll.chapters.forEach(c => c.beats.forEach(bt => bt.mats.forEach(m => {
-    if(m.s === '事件') return;
     roleCnt[m.w] = (roleCnt[m.w] || 0) + 1;
     slotCnt[m.s] = (slotCnt[m.s] || 0) + 1;
   })));
@@ -719,21 +718,21 @@ function tRefresh(){
   if(rc){
     let h = '<span class="tchip' + (!TF.role ? ' cur' : '') + '" onclick="TF.role=null;TF.slot=null;tRefresh()">全部</span>';
     Object.entries(roleCnt).sort((a, b) => b[1] - a[1]).forEach(([w, n]) =>
-      h += '<span class="tchip' + (TF.role === w ? ' cur' : '') + '" onclick="TF.role=\'' + w + '\';TF.slot=null;tRefresh()">' + w + ' ' + n + '</span>');
+      h += '<span class="tchip' + (TF.role === w ? ' on' : '') + '" onclick="TF.role=\'' + w + '\';TF.slot=null;tRefresh()">' + w + ' ' + n + '</span>');
     rc.innerHTML = h;
   }
   const sc = document.getElementById('tslot');
   if(sc){
     let h = '<span class="tchip' + (!TF.slot ? ' cur' : '') + '" onclick="TF.slot=null;tRefresh()">槽全部</span>';
     Object.entries(slotCnt).sort((a, b) => b[1] - a[1]).forEach(([s, n]) =>
-      h += '<span class="tchip' + (TF.slot === s ? ' cur' : '') + '" onclick="TF.slot=\'' + s + '\';tRefresh()">' + s + ' ' + n + '</span>');
+      h += '<span class="tchip' + (TF.slot === s ? ' on' : '') + '" onclick="TF.slot=\'' + s + '\';tRefresh()">' + s + ' ' + n + '</span>');
     sc.innerHTML = h;
   }
   const cnt2 = document.getElementById('tcount');
   const L = document.getElementById('tlist'); L.innerHTML = '';
   let cards = 0, gi = 0;
   btAll.chapters.forEach(c => c.beats.forEach(bt => {
-    const ok = bt.mats.some(m => m.s !== '事件' && (!TF.role || m.w === TF.role) && (!TF.slot || m.s === TF.slot));
+    const ok = bt.mats.some(m => (!TF.role || m.w === TF.role) && (!TF.slot || m.s === TF.slot));
     if(ok){ L.appendChild(bpCard({gi, bt, ch: c.title})); cards++; }
     gi++;
   }));
@@ -743,9 +742,9 @@ function tRefresh(){
 const SLOTC = {'动作':'#d97757','台词':'#e0b25c','台词·转':'#d4bf8a','神态':'#9aa3b5','心理':'#7f8ea8','画面':'#6f9e6f','旁白':'#a8a196','回忆':'#8b7fb8','预期':'#c58fb0','群像':'#b5a16f','信息差':'#5f9ea0','设定':'#8f9296','判词':'#d93050','事件':'#9aa3b5'};
 function bpCard(cd){
   const bt = cd.bt;
-  const flt = m => m.s !== '事件' && (!TF.role || m.w === TF.role) && (!TF.slot || m.s === TF.slot);
+  const flt = m => (!TF.role || m.w === TF.role) && (!TF.slot || m.s === TF.slot);
   const mats = bt.mats.filter(flt);
-  const allMats = bt.mats.filter(m => m.s !== '事件');
+  const allMats = bt.mats;
   const d = document.createElement('div'); d.className = 'matc bpk serif'; d.dataset.gi = cd.gi;
   // 头行：位置 + 槽标签小字（筛时=匹配槽；全部=该拍全部槽）
   const slots = [...new Set((TF.role || TF.slot ? mats : allMats).map(m => m.s))];
@@ -792,8 +791,6 @@ function bpExpand(cd){
   let h = '';
   const title = w ? ((bt.by && bt.by[w]) || bt.name) : bt.name;
   h += '<div class="mc-bt">' + title + '</div>';
-  const ev = bt.mats.filter(m => m.s === '事件');
-  if(ev.length) h += '<div class="bpc-sum">▍' + ev.map(m => m.t || m.k).join('；') + '</div>';
   if(bt.raw.length){
     h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
   }
