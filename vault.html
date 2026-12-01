@@ -595,7 +595,7 @@ function sceneDetail(bi, si){
 // 节拍页已并入剧情树（结果=节拍卡，卡内展开）
 
 // ---------- 剧情树（五层漏斗+顺序流） ----------
-let TF = {book:null, stage:null, role:null, big:null, mid:null}, midOpen = false;
+let TF = {role:null};
 const allEntries = () => DATA.tags.entries;
 const virtEntries = () => DATA.tags.bookletEntries || [];
 function tLoc(loc){ const m = String(loc).match(/(\d+)/); return m ? +m[1] : 99999; }
@@ -681,109 +681,62 @@ function tChipRow(key, label, el, collapsible){
     el.appendChild(c);
   }
 }
+// 标错仓库（全局）
+const BErr = {
+  get(){ try{ return JSON.parse(localStorage.getItem('cockpit_berrs') || '[]'); }catch(e){ return []; } },
+  save(a){ localStorage.setItem('cockpit_berrs', JSON.stringify(a)); },
+  add(k, obj){ const a = this.get(); if(!a.find(x => x.k === k)){ a.push(Object.assign({k}, obj)); this.save(a); } },
+  del(k){ this.save(this.get().filter(x => x.k !== k)); }
+};
 function tRefresh(){
-  if(!DATA.tags) return;
-  tChipRow('book', '书', document.getElementById('tbook'));
-  tChipRow('stage', '阶段', document.getElementById('tstage'));
-  tChipRow('role', '角色', document.getElementById('trole'));
-  tChipRow('big', '大类', document.getElementById('tbig'));
-  tChipRow('mid', '中类', document.getElementById('tmid'), true);
-// 标错三件套：localStorage仓库+工具行
-  const BErr = {
-    get(){ try{ return JSON.parse(localStorage.getItem('cockpit_berrs') || '[]'); }catch(e){ return []; } },
-    save(a){ localStorage.setItem('cockpit_berrs', JSON.stringify(a)); },
-    add(k, obj){ const a = this.get(); if(!a.find(x => x.k === k)){ a.push(Object.assign({k}, obj)); this.save(a); } },
-    del(k){ this.save(this.get().filter(x => x.k !== k)); }
-  };
-  window._BE = BErr;
-  const tw = document.createElement('div'); tw.className = 'bt-tools';
-  tw.innerHTML = '<span class="bt-tk">标错 <b id="becnt">' + BErr.get().length + '</b></span>'
-    + '<button class="bt-tb" id="beexp">导出标错</button>'
-    + '<button class="bt-tb" id="beclear">清空标记</button>';
-  const tbar = document.getElementById('tcount') ? document.getElementById('tcount').parentNode : null;
-  if(tbar && !document.getElementById('beexp')){ tbar.insertBefore(tw, tbar.nextSibling);
-    document.getElementById('beexp').onclick = () => {
-      const a = BErr.get();
-      const txt = a.length ? JSON.stringify(a.map(x => ({书: x.书, 拍: x.拍, 章: x.章, 拍名: x.拍名})), null, 1) : '（无标错）';
-      if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
-      alert('已复制标错单（' + a.length + '条），粘贴发给小影即可：\n\n' + txt.slice(0, 800));
-    };
-    document.getElementById('beclear').onclick = () => {
-      if(confirm('清空全部标错标记？')){ BErr.save([]); tRefresh(); }
-    };
+  const btAll = DATA.beats[0];
+  // 发出者chips：从拍by键统计
+  const cnt = {};
+  btAll.chapters.forEach(c => c.beats.forEach(bt => Object.keys(bt.by || {}).forEach(w => cnt[w] = (cnt[w] || 0) + 1)));
+  const rc = document.getElementById('trole');
+  if(rc){
+    let h = '<span class="tchip' + (!TF.role ? ' cur' : '') + '" onclick="TF.role=null;tRefresh()">全部 ' + btAll.total + '拍</span>';
+    Object.entries(cnt).sort((a, b) => b[1] - a[1]).forEach(([w, n]) =>
+      h += '<span class="tchip' + (TF.role === w ? ' cur' : '') + '" onclick="TF.role=\'' + w + '\';tRefresh()">' + w + ' ' + n + '</span>');
+    rc.innerHTML = h;
   }
-// 循环节点跳卡（事件委托）
-  const L0 = document.getElementById('tlist');
-  if(!L0._nodeBind){ L0._nodeBind = 1; L0.addEventListener('click', ev => {
-    const nd = ev.target.closest('.bpc-node');
-    if(!nd) return;
-    ev.stopPropagation();
-    const gi = +nd.dataset.gi;
-    const card = document.querySelector('.bpc2[data-gi="' + gi + '"]');
-    if(card){ card.scrollIntoView({behavior:'smooth', block:'center'}); card.click(); setTimeout(() => card.scrollIntoView({behavior:'smooth', block:'center'}), 150); }
-  }); }
-  const hits = tCur();
-  const sel = [TF.book && '书「'+TF.book+'」', TF.stage && '阶段「'+TF.stage+'」', TF.role && '角色「'+TF.role+'」', TF.big && '大类「'+TF.big+'」', TF.mid && '招式「'+TF.mid+'」'].filter(Boolean).join(' · ');
-  const cnt = document.getElementById('tcount');
-  if(cnt) cnt.innerHTML = '剩余 <b>' + hits.length + '</b> / ' + (allEntries().length + virtEntries().length) + ' 条 · 按行号排序' + (sel ? ' · ' + sel : '');
+  const cnt2 = document.getElementById('tcount');
   const L = document.getElementById('tlist'); L.innerHTML = '';
-  const R = document.getElementById('revright'); if(R) R.innerHTML = '';
-  if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; return; }
-  // 拍主体化：156拍全骨架，标签可选附加；筛书/无筛选=全拍，筛槽类=按标签过滤
-  if(DATA.beats && DATA.beats.length){
-    const tagOn = TF.role || TF.big || TF.mid;
-    const bi = TF.book ? DATA.beats.findIndex(b => b.name === TF.book) : 0;
-    if(bi < 0){ L.innerHTML = '<div class="tempty">该书暂未入节拍库</div>'; return; }
-    const b = DATA.beats[bi];
-    if(!tagOn){
-      let gi = 0;
-      b.chapters.forEach(c => c.beats.forEach(bt => {
-        L.appendChild(bpCard({bi, gi, bt, ents: (DATA.bl && DATA.bl[bi + '/' + gi]) || []}));
-        gi++;
-      }));
-      if(cnt) cnt.innerHTML += ' · 节拍卡 <b>' + b.total + '</b> 张全量';
-    } else {
-      const cards = [];
-      let gi = 0;
-      b.chapters.forEach(c => c.beats.forEach(bt => {
-        const lk = (DATA.bl && DATA.bl[bi + '/' + gi]) || [];
-        const hit = lk.some(e =>
-          (!TF.role || e.角色 === TF.role) && (!TF.big || e.大类 === TF.big) && (!TF.mid || e.中类 === TF.mid));
-        if(hit) cards.push({bi, gi, bt, ents: lk});
-        gi++;
-      }));
-      cards.forEach(cd => L.appendChild(bpCard(cd)));
-      if(cnt && cards.length) cnt.innerHTML += ' · 节拍卡 <b>' + cards.length + '</b> 张';
-      if(!cards.length) L.innerHTML = '<div class="tempty">该组合下无节拍</div>';
-    }
-  } else {
-    hits.forEach(e => L.appendChild(tCard(e)));
+  const cards = [];
+  let gi = 0;
+  btAll.chapters.forEach((c, ci) => c.beats.forEach(bt => {
+    if(!TF.role || (bt.by && bt.by[TF.role])) cards.push({gi, bt, ch: c.title});
+    gi++;
+  }));
+  cards.forEach(cd => L.appendChild(bpCard(cd)));
+  if(cnt2){
+    const w = TF.role ? '「' + TF.role + '」视角' : '全视角';
+    cnt2.innerHTML = '<b>' + cards.length + '</b> 拍 · ' + w + (TF.role ? ' · 注释句与素材已切该方' : '');
   }
 }
-// 紧凑节拍卡：缩略一行+点击页内展开/再点收起
-const SLOTC = {'动作':'#d97757','台词':'#e0b25c','台词·转':'#d4bf8a','神态':'#9aa3b5','心理':'#7f8ea8','画面':'#6f9e6f','旁白':'#a8a196','回忆':'#8b7fb8','预期':'#c58fb0','群像':'#b5a16f','伏笔':'#5f9ea0','设定':'#8f9296','判词':'#d93050'};
+// 视角节拍卡：注释句/素材跟发出者走，展开=全貌
+const SLOTC = {'动作':'#d97757','台词':'#e0b25c','台词·转':'#d4bf8a','神态':'#9aa3b5','心理':'#7f8ea8','画面':'#6f9e6f','旁白':'#a8a196','回忆':'#8b7fb8','预期':'#c58fb0','群像':'#b5a16f','伏笔':'#5f9ea0','设定':'#8f9296','判词':'#d93050','事件':'#9aa3b5'};
 function bpCard(cd){
-  const b = DATA.beats[cd.bi], bt = cd.bt;
-  let chname = '', _n = 0;
-  b.chapters.forEach(c => { if(!chname && cd.gi >= _n && cd.gi < _n + c.beats.length) chname = c.title; _n += c.beats.length; });
-  const chips = bt.mats.filter(m => m.s !== '事件').slice(0, 3).map(m =>
+  const bt = cd.bt, w = TF.role;
+  const title = w ? ((bt.by && bt.by[w]) || bt.name) : bt.name;
+  const mats = bt.mats.filter(m => !w || m.w === w);
+  const chips = mats.filter(m => m.s !== '事件').slice(0, 3).map(m =>
     '<span class="bpc-c" style="color:' + (SLOTC[m.s] || '#b08d57') + ';border-color:' + (SLOTC[m.s] || '#b08d57') + '">' + m.s + ' ' + (m.k || m.t || '') + '</span>').join('');
   const d = document.createElement('div'); d.className = 'bpc2 serif'; d.dataset.gi = cd.gi;
-  d.innerHTML = '<div class="bpc-top"><span class="bpc-src">' + b.name + ' · ' + chname + ' · 拍' + bt.n + '</span>'
+  d.innerHTML = '<div class="bpc-top"><span class="bpc-src">' + cd.ch + ' · 拍' + bt.n + (w ? ' · <b style="color:var(--gold)">' + w + '</b>' : '') + '</span>'
     + (bt.cut && bt.cut.length ? '<span class="bpc-cut">' + bt.cut.join('/') + '</span>' : '') + '</div>'
-    + '<div class="bpc-tit">' + bt.name + '</div>'
-    + '<button class="bpc-err">标错</button>'
+    + '<div class="bpc-tit">' + title + '</div>'
     + (chips ? '<div class="bpc-chips">' + chips + '</div>' : '')
+    + '<button class="bpc-err">标错</button>'
     + '<div class="bpc-x" style="display:none"></div>';
-  const ek = 'ligang|' + bt.n;
-  if(window._BE && window._BE.get().find(x => x.k === ek)) d.classList.add('errmark');
+  const ek = 'mini|' + cd.gi;
+  if(BErr.get().find(x => x.k === ek)) d.classList.add('errmark');
   d.querySelector('.bpc-err').addEventListener('click', ev => {
     ev.stopPropagation();
-    const arr = window._BE.get();
-    const i = arr.findIndex(x => x.k === ek);
-    if(i >= 0){ window._BE.del(ek); d.classList.remove('errmark'); }
-    else { window._BE.add(ek, {书: b.name, 拍: bt.n, 章: chname, 拍名: bt.name}); d.classList.add('errmark'); }
-    const c = document.getElementById('becnt'); if(c) c.textContent = window._BE.get().length;
+    const i = BErr.get().findIndex(x => x.k === ek);
+    if(i >= 0){ BErr.del(ek); d.classList.remove('errmark'); }
+    else { BErr.add(ek, {书: '爱意离港', 拍: bt.n, 章: cd.ch, 拍名: title}); d.classList.add('errmark'); }
+    const c = document.getElementById('becnt'); if(c) c.textContent = BErr.get().length;
   });
   d.addEventListener('click', () => {
     const x = d.querySelector('.bpc-x');
@@ -795,16 +748,18 @@ function bpCard(cd){
   return d;
 }
 function bpExpand(cd){
-  const b = DATA.beats[cd.bi], bt = cd.bt;
+  const bt = cd.bt, w = TF.role;
   let h = '';
   const ev = bt.mats.filter(m => m.s === '事件');
-  if(ev.length) h += '<div class="bpc-sum">▍' + ev.map(m => m.t).join('；') + '</div>';
+  if(ev.length && !w) h += '<div class="bpc-sum">▍' + ev.map(m => m.t).join('；') + '</div>';
   const mats = bt.mats.filter(m => m.s !== '事件');
   if(mats.length){
-    h += '<div class="bpc-sec">素材槽</div><div class="bmats">';
-    mats.forEach(m => {
+    h += '<div class="bpc-sec">素材槽' + (w ? ' · ★' + w + '的在前' : ' · 全部发出者') + '</div><div class="bmats">';
+    const mine = mats.filter(m => !w || m.w === w), rest = mats.filter(m => w && m.w !== w);
+    mine.concat(rest).forEach(m => {
       const col = SLOTC[m.s] || '#b08d57';
-      h += '<div class="bmat" style="border-left-color:' + col + '"><div class="bm-s" style="color:' + col + '">' + m.s + '</div>'
+      const hi = (w && m.w === w) ? 'style="border-left-color:' + col + ';border-color:var(--gold)"' : 'style="border-left-color:' + col + '"';
+      h += '<div class="bmat" ' + hi + '><div class="bm-s" style="color:' + col + '">' + m.s + ' · ' + (m.w || '?') + '</div>'
         + '<div class="bm-t">' + (m.k || '') + '</div></div>';
     });
     h += '</div>';
@@ -812,31 +767,12 @@ function bpExpand(cd){
   if(bt.raw.length){
     h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
   }
-  const lk = cd.ents || (DATA.bl && DATA.bl[cd.bi + '/' + cd.gi]) || [];
+  const lk = (DATA.bl && DATA.bl['0/' + cd.gi]) || [];
   if(lk.length){
-    h += '<div class="bpc-sec">关联标签 · 已审条目</div>';
+    h += '<div class="bpc-sec">关联标签 · 已审</div>';
     lk.forEach(e => {
-      h += '<div class="bpc-ent">『' + (e.角色 ? e.角色 + ' · ' : '') + e.大类 + ' · ' + e.中类 + (e.小类 ? ' · ' + e.小类 : '') + '』'
-        + (e.大类 === '预期' ? '<div class="bpc-cyc">' + e.内容 + '</div>' : '') + '</div>';
+      h += '<div class="bpc-ent">『' + (e.角色 ? e.角色 + ' · ' : '') + e.大类 + ' · ' + e.中类 + (e.小类 ? ' · ' + e.小类 : '') + '』</div>';
     });
-    const cyc = {};
-    lk.forEach(e => { if(e.大类 === '预期') cyc[e.中类] = 1; });
-    const mid = Object.keys(cyc);
-    if(mid.length){
-      h += '<div class="bpc-sec">循环链 · 同弧节点</div>';
-      mid.forEach(mc => {
-        const chain = [];
-        Object.keys(DATA.bl).forEach(k => {
-          if(!k.startsWith(cd.bi + '/')) return;
-          DATA.bl[k].forEach(e => { if(e.大类 === '预期' && e.中类 === mc) chain.push({gi: +k.split('/')[1], e}); });
-        });
-        chain.sort((a, b2) => a.gi - b2.gi);
-        const bkb = DATA.beats[cd.bi];
-        const gi2n = g => { let n = 0; for(const c of bkb.chapters){ for(const bt of c.beats){ if(n === g) return bt.n; n++; } } return g; };
-        h += '<div class="bpc-chain">' + mc + '：' + chain.map(nd =>
-          '<span class="bpc-node' + (nd.gi === cd.gi ? ' cur' : '') + '" data-gi="' + nd.gi + '">' + (String(nd.e.内容).indexOf('从前') >= 0 ? '建' : '破') + '·拍' + gi2n(nd.gi) + '</span>').join('→') + '</div>';
-      });
-    }
   }
   return h;
 }
@@ -864,20 +800,35 @@ function tCard(e){
   });
   return d;
 }
-function tReset(){ TF = {book:null, stage:null, role:null, big:null, mid:null}; midOpen = false; bookOpen = false; tRefresh(); }
+function tReset(){ TF = {role:null}; tRefresh(); }
 let bookOpen = false;
 function renderTags(){
-  let html = ''
-    + '<div class="tlayer"><div class="tll">书</div><div class="tchips" id="tbook"></div></div>'
-    + '<div class="tlayer rvfilters" id="f-stage"><div class="tll">阶段</div><div class="tchips" id="tstage"></div></div>'
-    + '<div class="tlayer rvfilters" id="f-role"><div class="tll">象限</div><div class="tchips" id="trole"></div></div>'
-    + '<div class="tlayer rvfilters" id="f-big"><div class="tll">大类</div><div class="tchips" id="tbig"></div></div>'
-    + '<div class="tlayer rvfilters" id="f-mid"><div class="tll">招式</div><div class="tchips" id="tmid"></div></div>'
-    + '<div class="treset" onclick="tReset()">↺ 重置全部</div>'
+  $('#sec-title').innerHTML = '素材<em>库</em>';
+  $('#sec-sub').textContent = '离港 · 导语+第1章 · ' + (DATA.beats[0].total) + '拍 · 漏斗第1层：发出者';
+  const html = ''
+    + '<div class="tlayer"><div class="tll">发出者</div><div class="tchips" id="trole"></div></div>'
+    + '<div class="bt-tools"><span class="bt-tk">标错 <b id="becnt">0</b></span>'
+    + '<button class="bt-tb" id="beexp">导出标错</button>'
+    + '<button class="bt-tb" id="beclear">清空标记</button></div>'
+    + '<div class="treset" onclick="tReset()">↺ 重置</div>'
     + '<div class="tcount" id="tcount"></div>'
     + '<div id="tlist"></div>';
   const L = document.getElementById('listview');
   L.innerHTML = '<div class="tagsdemo">' + html + '</div>';
+  const a = BErr.get();
+  const c = document.getElementById('becnt'); if(c) c.textContent = a.length;
+  const ex = document.getElementById('beexp');
+  if(ex) ex.onclick = () => {
+    const arr = BErr.get();
+    const txt = arr.length ? JSON.stringify(arr.map(x => ({书: x.书, 拍: x.拍, 章: x.章, 注释: x.拍名})), null, 1) : '[]';
+    const blob = new Blob([txt], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a2 = document.createElement('a'); a2.href = url; a2.download = '标错单.json';
+    document.body.appendChild(a2); a2.click(); a2.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  };
+  const cl = document.getElementById('beclear');
+  if(cl) cl.onclick = () => { if(confirm('清空全部标错标记？')){ BErr.save([]); tRefresh(); } };
   tRefresh();
 }
 
