@@ -90,6 +90,8 @@ a{color:inherit;text-decoration:none}
 .mc-body{font-size:13.5px;color:var(--cardtext);font-family:"Noto Serif SC",serif;line-height:1.8;margin-top:5px;letter-spacing:.5px}
 .mc-bt{font-size:13px;color:var(--gold2);font-weight:600;font-family:"Noto Serif SC",serif;letter-spacing:1px}
 .mc-ann{font-size:12px;color:var(--soft);letter-spacing:.5px;margin-top:4px;padding-left:2px}
+.bpc-lk{font-size:11px;color:var(--metac);letter-spacing:.5px;line-height:1.7;margin-top:2px;word-break:break-all}
+.thint{font-size:11px;color:var(--metac);opacity:.6;padding:3px 0}
 .matc .bpc-err{position:absolute;right:10px;bottom:8px}
 /* 标错三件套 */
 .bpc-err{float:right;font-size:11px;color:var(--soft);border:1px solid #4a4a52;border-radius:4px;padding:1px 9px;letter-spacing:1px;background:none;cursor:pointer}
@@ -616,7 +618,7 @@ function sceneDetail(bi, si){
 // 节拍页已并入剧情树（结果=节拍卡，卡内展开）
 
 // ---------- 剧情树（五层漏斗+顺序流） ----------
-let TF = {role:null, slot:null, grp:null};
+let TF = {role:null, slot:null, grp:null, f:null};
 const allEntries = () => DATA.tags.entries;
 const virtEntries = () => DATA.tags.bookletEntries || [];
 function tLoc(loc){ const m = String(loc).match(/(\d+)/); return m ? +m[1] : 99999; }
@@ -719,14 +721,14 @@ function tRefresh(){
   })));
   const rc = document.getElementById('trole');
   if(rc){
-    let h = '<span class="tchip' + (!TF.role ? ' on' : '') + '" onclick="TF.role=null;TF.slot=null;TF.grp=null;tRefresh()">全部</span>';
+    let h = '<span class="tchip' + (!TF.role ? ' on' : '') + '" onclick="TF.role=null;TF.slot=null;TF.grp=null;TF.f=null;tRefresh()">全部</span>';
     Object.entries(roleCnt).sort((a, b) => b[1] - a[1]).forEach(([w, n]) =>
-      h += '<span class="tchip' + (TF.role === w ? ' on' : '') + '" onclick="TF.role=\'' + w + '\';TF.slot=null;TF.grp=null;tRefresh()">' + w + ' ' + n + '</span>');
+      h += '<span class="tchip' + (TF.role === w ? ' on' : '') + '" onclick="TF.role=\'' + w + '\';TF.slot=null;TF.grp=null;TF.f=null;tRefresh()">' + w + ' ' + n + '</span>');
     rc.innerHTML = h;
   }
   const sc = document.getElementById('tslot');
   if(sc){
-    let h = '<span class="tchip' + (!TF.slot ? ' on' : '') + '" onclick="TF.slot=null;TF.grp=null;tRefresh()">槽全部</span>';
+    let h = '<span class="tchip' + (!TF.slot ? ' on' : '') + '" onclick="TF.slot=null;TF.grp=null;TF.f=null;tRefresh()">槽全部</span>';
     Object.entries(slotCnt).sort((a, b) => b[1] - a[1]).forEach(([s, n]) =>
       h += '<span class="tchip' + (TF.slot === s ? ' on' : '') + '" onclick="TF.slot=\'' + s + '\';tRefresh()">' + s + ' ' + n + '</span>');
     sc.innerHTML = h;
@@ -737,16 +739,34 @@ function tRefresh(){
   })));
   const gc = document.getElementById('tgrp');
   if(gc){
-    let h = '<span class="tchip' + (!TF.grp ? ' on' : '') + '" onclick="TF.grp=null;tRefresh()">组全部</span>';
+    let h = '<span class="tchip' + (!TF.grp ? ' on' : '') + '" onclick="TF.grp=null;TF.f=null;tRefresh()">组全部</span>';
     Object.entries(grpCnt).sort((a, b) => b[1] - a[1]).forEach(([g, n]) =>
-      h += '<span class="tchip' + (TF.grp === g ? ' on' : '') + '" onclick="TF.grp=\'' + g + '\';tRefresh()">' + g + ' ' + n + '</span>');
+      h += '<span class="tchip' + (TF.grp === g ? ' on' : '') + '" onclick="TF.grp=\'' + g + '\';TF.f=null;tRefresh()">' + g + ' ' + n + '</span>');
     gc.innerHTML = h;
+  }
+  const fc = document.getElementById('tfshi');
+  if(fc){
+    if(TF.grp){
+      const fCnt = {};
+      btAll.chapters.forEach(c => c.beats.forEach(bt => bt.mats.forEach(m => {
+        if(m.g !== TF.grp) return;
+        if(TF.role && m.w !== TF.role) return;
+        if(TF.slot && m.s !== TF.slot) return;
+        fCnt[m.f] = (fCnt[m.f] || 0) + 1;
+      })));
+      let h = '<span class="tchip' + (!TF.f ? ' on' : '') + '" onclick="TF.f=null;tRefresh()">式全部</span>';
+      Object.entries(fCnt).sort((a, b) => b[1] - a[1]).forEach(([f, n]) =>
+        h += '<span class="tchip' + (TF.f === f ? ' on' : '') + '" onclick="TF.f=\'' + f + '\';tRefresh()">' + f + ' ' + n + '</span>');
+      fc.innerHTML = h; fc.style.display = '';
+    } else {
+      fc.innerHTML = '<span class="thint">→ 选功能组后出式</span>'; fc.style.display = '';
+    }
   }
   const cnt2 = document.getElementById('tcount');
   const L = document.getElementById('tlist'); L.innerHTML = '';
   let cards = 0, gi = 0;
   btAll.chapters.forEach(c => c.beats.forEach(bt => {
-    const ok = bt.mats.some(m => (!TF.role || m.w === TF.role) && (!TF.slot || m.s === TF.slot) && (!TF.grp || m.g === TF.grp));
+    const ok = bt.mats.some(m => (!TF.role || m.w === TF.role) && (!TF.slot || m.s === TF.slot) && (!TF.grp || m.g === TF.grp) && (!TF.f || m.f === TF.f));
     if(ok){ L.appendChild(bpCard({gi, bt, ch: c.title})); cards++; }
     gi++;
   }));
@@ -756,7 +776,7 @@ function tRefresh(){
 const SLOTC = {'动作':'#d97757','台词':'#e0b25c','台词·转':'#d4bf8a','神态':'#9aa3b5','心理':'#7f8ea8','画面':'#6f9e6f','旁白':'#a8a196','回忆':'#8b7fb8','预期':'#c58fb0','群像':'#b5a16f','信息差':'#5f9ea0','设定':'#8f9296','判词':'#d93050','事件':'#9aa3b5'};
 function bpCard(cd){
   const bt = cd.bt;
-  const flt = m => (!TF.role || m.w === TF.role) && (!TF.slot || m.s === TF.slot) && (!TF.grp || m.g === TF.grp);
+  const flt = m => (!TF.role || m.w === TF.role) && (!TF.slot || m.s === TF.slot) && (!TF.grp || m.g === TF.grp) && (!TF.f || m.f === TF.f);
   const mats = bt.mats.filter(flt);
   const allMats = bt.mats;
   const d = document.createElement('div'); d.className = 'matc bpk serif'; d.dataset.gi = cd.gi;
@@ -764,7 +784,7 @@ function bpCard(cd){
   const sel = TF.role || TF.slot || TF.grp;
   const curm = sel ? mats : allMats;
   const slots = [...new Set(curm.map(m => m.s))];
-  const grps = [...new Set(curm.map(m => m.g))];
+  const grps = [...new Set(curm.map(m => m.g + (m.f ? '·' + m.f : '')))];
   d.innerHTML = '<div class="mc-top"><span class="mc-loc">' + cd.ch + ' · 拍' + bt.n + '</span>'
     + '<span class="mc-loc2">' + slots.map(s => '<i style="color:' + (SLOTC[s] || '#b08d57') + '">' + s + '</i>').join(' ') + '</span>'
     + '<span class="mc-loc3">' + grps.map(g => '<i>' + g + '</i>').join(' ') + '</span>'
@@ -782,7 +802,7 @@ function bpCard(cd){
     const col = SLOTC[m.s] || '#b08d57';
     const b = document.createElement('div'); b.className = 'bmat';
     b.setAttribute('style', 'border-left-color:' + col);
-    b.innerHTML = '<div class="bm-s" style="color:' + col + '">' + m.s + ' · ' + m.w + ' <i class="bm-g">' + (m.g || '') + '</i></div>'
+    b.innerHTML = '<div class="bm-s" style="color:' + col + '">' + m.s + ' · ' + m.w + ' <i class="bm-g">' + (m.g ? m.g + '·' + (m.f || '') : '') + '</i></div>'
       + '<div class="bm-t">' + (m.k || m.t || '') + '</div>';
     mm.appendChild(b);
   });
@@ -813,12 +833,10 @@ function bpExpand(cd){
     h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
   }
   const lk = (DATA.bl && DATA.bl['0/' + cd.gi]) || [];
-  const flk = lk.filter(e => !TF.role || e.角色 === TF.role);
+  const flk = lk.filter(e => (!TF.role || e.角色 === TF.role) && (!TF.slot || e.大类 === TF.slot));
   if(flk.length){
-    h += '<div class="bpc-sec">关联标签' + (TF.role ? ' · ' + TF.role + '的' : '') + '</div>';
-    flk.forEach(e => {
-      h += '<div class="bpc-ent">『' + (e.角色 ? e.角色 + ' · ' : '') + e.大类 + ' · ' + e.中类 + (e.小类 ? ' · ' + e.小类 : '') + '』</div>';
-    });
+    h += '<div class="bpc-sec">关联标签' + (TF.role ? ' · ' + TF.role + '的' : '') + (TF.slot ? ' · ' + TF.slot + '的' : '') + '</div>';
+    h += '<div class="bpc-lk">' + flk.map(e => '『' + (e.角色 ? e.角色 + '·' : '') + e.大类 + '·' + e.中类 + (e.小类 ? '·' + e.小类 : '') + '』').join(' ') + '</div>';
   }
   return h;
 }
@@ -846,7 +864,7 @@ function tCard(e){
   });
   return d;
 }
-function tReset(){ TF = {role:null, slot:null, grp:null}; tRefresh(); }
+function tReset(){ TF = {role:null, slot:null, grp:null, f:null}; tRefresh(); }
 let bookOpen = false;
 function renderTags(){
   $('#sec-title').innerHTML = '素材<em>库</em>';
@@ -855,6 +873,7 @@ function renderTags(){
     + '<div class="tlayer"><div class="tll">发出者</div><div class="tchips" id="trole"></div></div>'
     + '<div class="tlayer"><div class="tll">素材槽</div><div class="tchips" id="tslot"></div></div>'
     + '<div class="tlayer"><div class="tll">功能组</div><div class="tchips" id="tgrp"></div></div>'
+    + '<div class="tlayer"><div class="tll">组内式</div><div class="tchips" id="tfshi"></div></div>'
     + '<div class="bt-tools"><span class="bt-tk">标错 <b id="becnt">0</b></span>'
     + '<button class="bt-tb" id="beexp">导出标错</button>'
     + '<button class="bt-tb" id="beclear">清空标记</button></div>'
