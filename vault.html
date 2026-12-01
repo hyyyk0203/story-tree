@@ -65,6 +65,11 @@ a{color:inherit;text-decoration:none}
 .bpc-sec{font-size:11px;color:var(--gold2);letter-spacing:2px;margin:10px 0 6px}
 .bpc-raw{background:var(--ogbg);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:13px;line-height:1.85;color:var(--cardtext)}
 .bpc-tagl{font-size:11.5px;color:var(--soft);border:1px solid #4a4a52;border-radius:4px;padding:2px 8px;display:inline-block;margin:0 5px 5px 0}
+.bpc-ent{font-size:12.5px;color:var(--cardtext);border-bottom:1px dashed var(--line);padding:6px 2px}
+.bpc-cyc{font-size:12.5px;color:var(--gold2);line-height:1.7;margin-top:3px;padding-left:8px;border-left:2px solid var(--gold)}
+.bpc-chain{font-size:12px;color:var(--soft);margin:4px 0 8px;letter-spacing:.5px}
+.bpc-node{color:var(--gold2);border:1px solid var(--goldborder);border-radius:4px;padding:1px 7px;margin:0 3px;cursor:pointer}
+.bpc-node.cur{background:var(--gold);color:#141417;font-weight:600}
 .stat{display:flex;gap:36px;flex-wrap:wrap;margin:38px 0 6px}
 .stat .s{min-width:96px}
 .stat .v{font-size:25px;color:var(--gold2);font-family:"Noto Serif SC",serif}
@@ -674,6 +679,16 @@ function tRefresh(){
   tChipRow('role', '角色', document.getElementById('trole'));
   tChipRow('big', '大类', document.getElementById('tbig'));
   tChipRow('mid', '中类', document.getElementById('tmid'), true);
+// 循环节点跳卡（事件委托）
+  const L0 = document.getElementById('tlist');
+  if(!L0._nodeBind){ L0._nodeBind = 1; L0.addEventListener('click', ev => {
+    const nd = ev.target.closest('.bpc-node');
+    if(!nd) return;
+    ev.stopPropagation();
+    const gi = +nd.dataset.gi;
+    const card = document.querySelector('.bpc2[data-gi="' + gi + '"]');
+    if(card){ card.scrollIntoView({behavior:'smooth', block:'center'}); card.click(); setTimeout(() => card.scrollIntoView({behavior:'smooth', block:'center'}), 150); }
+  }); }
   const hits = tCur();
   const sel = [TF.book && '书「'+TF.book+'」', TF.stage && '阶段「'+TF.stage+'」', TF.role && '角色「'+TF.role+'」', TF.big && '大类「'+TF.big+'」', TF.mid && '招式「'+TF.mid+'」'].filter(Boolean).join(' · ');
   const cnt = document.getElementById('tcount');
@@ -681,30 +696,33 @@ function tRefresh(){
   const L = document.getElementById('tlist'); L.innerHTML = '';
   const R = document.getElementById('revright'); if(R) R.innerHTML = '';
   if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; return; }
-  // 节拍卡模式：命中条目按行号吸到整拍（含小册子），吸不上跳过
+  // 拍主体化：156拍全骨架，标签可选附加；筛书/无筛选=全拍，筛槽类=按标签过滤
   if(DATA.beats && DATA.beats.length){
-    const map = {}, cards = [];
-    hits.forEach(e => {
-      const bi = DATA.beats.findIndex(b => b.name === e.书);
-      if(bi < 0) return;
-      const r = tLoc(e.出处);
-      const b = DATA.beats[bi];
-      let gi = -1, gi2 = 0, found = null;
+    const tagOn = TF.role || TF.big || TF.mid;
+    const bi = TF.book ? DATA.beats.findIndex(b => b.name === TF.book) : 0;
+    if(bi < 0){ L.innerHTML = '<div class="tempty">该书暂未入节拍库</div>'; return; }
+    const b = DATA.beats[bi];
+    if(!tagOn){
+      let gi = 0;
       b.chapters.forEach(c => c.beats.forEach(bt => {
-        const nums = (bt.lines.match(/\d+/g) || ['0']).map(Number);
-        const a0 = nums[0], b0 = nums[nums.length-1];
-        if(r >= a0 && r <= b0 && gi < 0){ gi = gi2; found = bt; }
-        gi2++;
+        L.appendChild(bpCard({bi, gi, bt, ents: (DATA.bl && DATA.bl[bi + '/' + gi]) || []}));
+        gi++;
       }));
-      if(gi < 0) return;
-      const key = bi + '/' + gi;
-      if(!map[key]){ map[key] = {bi, gi, bt: found, ents: []}; cards.push(map[key]); }
-      map[key].ents.push(e);
-    });
-    cards.forEach(cd => { const lk = (DATA.bl && DATA.bl[cd.bi + '/' + cd.gi]) || []; if(lk.length) cd.ents = lk; });
-    cards.sort((a, b) => a.gi - b.gi);
-    cards.forEach(cd => L.appendChild(bpCard(cd)));
-    if(cnt && cards.length) cnt.innerHTML += ' · 节拍卡 <b>' + cards.length + '</b> 张';
+      if(cnt) cnt.innerHTML += ' · 节拍卡 <b>' + b.total + '</b> 张全量';
+    } else {
+      const cards = [];
+      let gi = 0;
+      b.chapters.forEach(c => c.beats.forEach(bt => {
+        const lk = (DATA.bl && DATA.bl[bi + '/' + gi]) || [];
+        const hit = lk.some(e =>
+          (!TF.role || e.角色 === TF.role) && (!TF.big || e.大类 === TF.big) && (!TF.mid || e.中类 === TF.mid));
+        if(hit) cards.push({bi, gi, bt, ents: lk});
+        gi++;
+      }));
+      cards.forEach(cd => L.appendChild(bpCard(cd)));
+      if(cnt && cards.length) cnt.innerHTML += ' · 节拍卡 <b>' + cards.length + '</b> 张';
+      if(!cards.length) L.innerHTML = '<div class="tempty">该组合下无节拍</div>';
+    }
   } else {
     hits.forEach(e => L.appendChild(tCard(e)));
   }
@@ -717,7 +735,7 @@ function bpCard(cd){
   b.chapters.forEach(c => { if(!chname && cd.gi >= _n && cd.gi < _n + c.beats.length) chname = c.title; _n += c.beats.length; });
   const chips = bt.mats.filter(m => m.s !== '事件').slice(0, 3).map(m =>
     '<span class="bpc-c" style="color:' + (SLOTC[m.s] || '#b08d57') + ';border-color:' + (SLOTC[m.s] || '#b08d57') + '">' + m.s + ' ' + (m.k || m.t || '') + '</span>').join('');
-  const d = document.createElement('div'); d.className = 'bpc2 serif';
+  const d = document.createElement('div'); d.className = 'bpc2 serif'; d.dataset.gi = cd.gi;
   d.innerHTML = '<div class="bpc-top"><span class="bpc-src">' + b.name + ' · ' + chname + ' · 拍' + bt.n + '</span>'
     + (bt.cut && bt.cut.length ? '<span class="bpc-cut">' + bt.cut.join('/') + '</span>' : '') + '</div>'
     + '<div class="bpc-tit">' + bt.name + '</div>'
@@ -750,11 +768,31 @@ function bpExpand(cd){
   if(bt.raw.length){
     h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
   }
-  const lk = (DATA.bl && DATA.bl[cd.bi + '/' + cd.gi]) || [];
+  const lk = cd.ents || (DATA.bl && DATA.bl[cd.bi + '/' + cd.gi]) || [];
   if(lk.length){
-    const seen = {};
-    h += '<div class="bpc-sec">关联标签</div>';
-    lk.forEach(e => { const k = e.角色 + ' · ' + e.大类 + ' · ' + e.中类 + (e.小类 ? ' · ' + e.小类 : ''); if(seen[k]) return; seen[k] = 1; h += '<span class="bpc-tagl">' + k + '</span>'; });
+    h += '<div class="bpc-sec">关联标签 · 已审条目</div>';
+    lk.forEach(e => {
+      h += '<div class="bpc-ent">『' + (e.角色 ? e.角色 + ' · ' : '') + e.大类 + ' · ' + e.中类 + (e.小类 ? ' · ' + e.小类 : '') + '』'
+        + (e.大类 === '预期' ? '<div class="bpc-cyc">' + e.内容 + '</div>' : '') + '</div>';
+    });
+    const cyc = {};
+    lk.forEach(e => { if(e.大类 === '预期') cyc[e.中类] = 1; });
+    const mid = Object.keys(cyc);
+    if(mid.length){
+      h += '<div class="bpc-sec">循环链 · 同弧节点</div>';
+      mid.forEach(mc => {
+        const chain = [];
+        Object.keys(DATA.bl).forEach(k => {
+          if(!k.startsWith(cd.bi + '/')) return;
+          DATA.bl[k].forEach(e => { if(e.大类 === '预期' && e.中类 === mc) chain.push({gi: +k.split('/')[1], e}); });
+        });
+        chain.sort((a, b2) => a.gi - b2.gi);
+        const bkb = DATA.beats[cd.bi];
+        const gi2n = g => { let n = 0; for(const c of bkb.chapters){ for(const bt of c.beats){ if(n === g) return bt.n; n++; } } return g; };
+        h += '<div class="bpc-chain">' + mc + '：' + chain.map(nd =>
+          '<span class="bpc-node' + (nd.gi === cd.gi ? ' cur' : '') + '" data-gi="' + nd.gi + '">' + (String(nd.e.内容).indexOf('从前') >= 0 ? '建' : '破') + '·拍' + gi2n(nd.gi) + '</span>').join('→') + '</div>';
+      });
+    }
   }
   return h;
 }
