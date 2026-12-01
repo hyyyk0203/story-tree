@@ -377,6 +377,12 @@ async function deriveKey(pw){
   const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2', salt:SALT, iterations:ITER, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['decrypt']);
 }
+const PROBE_B64 = 'V7NluCDn1t+Jyb2RxBsf0fy6c6l7BdtpuQrypb5u';
+function verifyLocal(pw){
+  // 纯本地口令验证：解内嵌探针密文（复用deriveKey保证参数一致），零网络毫秒级
+  const raw = Uint8Array.from(atob(PROBE_B64), c => c.charCodeAt(0));
+  return deriveKey(pw).then(k => crypto.subtle.decrypt({name:'AES-GCM', iv:raw.slice(0,12)}, k, raw.slice(12))).then(() => true).catch(() => false);
+}
 async function decBuf(url){
   const b = await (await fetch(url, {cache:'no-store'})).arrayBuffer();
   return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
@@ -392,15 +398,20 @@ function gateShow(err){
 async function boot(){
   const stored = localStorage.getItem('cockpit_pw');
   if(stored){
-    try{ KEY = await deriveKey(stored); await decBuf('data/probe.enc'); await start(); return; }
-    catch(e){ localStorage.removeItem('cockpit_pw'); }
+    if(await verifyLocal(stored)){ KEY = await deriveKey(stored); fastStart(); return; }  // 本地验证过→秒进（零网络）
+    localStorage.removeItem('cockpit_pw');
   }
   gateShow(false);
 }
 $('#unlock').addEventListener('click', async () => {
   const pw = $('#pw').value.trim(); if(!pw) return;
-  try{ KEY = await deriveKey(pw); localStorage.setItem('cockpit_pw', pw); await start(); }
-  catch(e){ gateShow(true); }
+  if(await verifyLocal(pw)){
+    KEY = await deriveKey(pw);
+    localStorage.setItem('cockpit_pw', pw);
+    fastStart();  // 秒进：不拉任何数据
+  } else {
+    gateShow(true);  // 口令不对：本地判出，零等待
+  }
 });
 $('#pw').addEventListener('keydown', e => { if(e.key === 'Enter') $('#unlock').click(); });
 $('#relock').addEventListener('click', () => { localStorage.removeItem('cockpit_pw'); location.reload(); });
@@ -416,29 +427,37 @@ $('#themebtn').addEventListener('click', () => {
   localStorage.setItem('cockpit_theme', t); applyTheme(t);
 });
 
-async function start(){
-  $('#gate').style.display = 'none'; $('#loading').style.display = 'flex';
-  try{
-    const [scan, cards, lib, tree, tags, lines, beats] = await Promise.all([
-      decJSON('data/scan.enc'), decJSON('data/cards.enc'), decJSON('data/lib.enc'), decText('data/tree.enc'), decJSON('data/tags.enc').catch(() => null), decJSON('data/lines.enc').catch(() => null), decJSON('data/beats.enc').catch(() => null)]);
-    const bl = await decJSON('data/beatlinks.enc').catch(() => null);
-    DATA = {scan, cards, lib, tree, tags, beats: beats || [], bl: bl || {}};
-    DATA._bklines = lines || {};
-    TREEURL = URL.createObjectURL(new Blob([tree], {type:'text/html'}));
-    $('#loading').style.display = 'none'; $('#app').style.display = 'block';
-    buildHome();
+function fastStart(){
+  $('#gate').style.display = 'none'; $('#loading').style.display = 'none'; $('#app').style.display = 'block';
+  if(!DATA._inited){
+    DATA = {scan: [], cards: [], lib: [], tree: '', tags: null, beats: [], bl: {}, _bklines: {}, _loaded: false};
+    DATA._inited = true;
     if(!location.hash) location.replace('#/home');
     window.addEventListener('hashchange', route);
-    route();
-    // 手机返回键/右滑兜底（修tree卡死/退站）：popstate强制重路由
     window.addEventListener('popstate', () => { route(); });
-    // 防iframe吞手势：top文档点击时blur iframe焦点
     document.addEventListener('click', () => {
       const ae = document.activeElement;
       if(ae && ae.tagName === 'IFRAME') ae.blur();
     }, true);
-
-  }catch(e){ $('#loading').style.display = 'none'; window.__startErr = e.message; gateShow(true); }
+  }
+  buildHome(); route(); pullAll();
+}
+async function pullAll(){
+  if(window.__pulling || DATA._loaded) return; window.__pulling = true;
+  try{
+    const [scan, cards, lib, tree, tags, lines, beats, bl] = await Promise.all([
+      decJSON('data/scan.enc').catch(() => []), decJSON('data/cards.enc').catch(() => []),
+      decJSON('data/lib.enc').catch(() => []), decText('data/tree.enc').catch(() => ''),
+      decJSON('data/tags.enc').catch(() => null), decJSON('data/lines.enc').catch(() => null),
+      decJSON('data/beats.enc').catch(() => null), decJSON('data/beatlinks.enc').catch(() => null)]);
+    DATA.scan = scan; DATA.cards = cards; DATA.lib = lib; DATA.tree = tree;
+    DATA.tags = tags; DATA.beats = beats || []; DATA.bl = bl || {}; DATA._bklines = lines || {};
+    if(tree){ TREEURL = URL.createObjectURL(new Blob([tree], {type:'text/html'})); }
+    DATA._loaded = !!(scan && scan.length && cards && cards.length && lib && lib.length && beats && beats.length);
+    buildHome(); route();
+    if(!DATA._loaded) setTimeout(pullAll, 30000);   // 有库没到：30秒后自动补拉直到齐
+  }catch(e){ setTimeout(pullAll, 60000); }
+  window.__pulling = false;
 }
 
 // ---------- hash路由：手机返回键=回上一级 ----------
@@ -447,6 +466,12 @@ function route(){
   const h = location.hash || '#/home';
   const parts = h.replace('#/', '').split('/');
   const head = parts[0] || 'home';
+  if(!DATA._loaded && head !== 'home' && head !== 'libq'){
+    showSection('缓存中', () => {
+      const L = $('#listview'); L.innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2);font-size:14px">数据还在后台缓存中（可以挂着不动）——到货后本页自动出现内容，无需刷新。</div>';
+    });
+    return;
+  }
   if(head === 'home'){ showHome(); return; }
   if(head === 'tree'){ showSection('剧情树', renderTags); return; }
   if(head === 'scan'){
@@ -495,15 +520,16 @@ $('#backbtn').addEventListener('click', () => {
 
 // ---------- 主页 ----------
 function buildHome(){
+  const ld = DATA._loaded;
   const total = DATA.lib.reduce((a,g) => a + g.books.length, 0);
   const nscenes = DATA.cards.reduce((a,b) => a + b.scenes.length, 0);
-  $('#st3').textContent = nscenes;
-  $('#st4').textContent = total;
+  $('#st3').textContent = ld ? nscenes : '…';
+  $('#st4').textContent = ld ? total : '…';
   const C = [
-    ['01','剧情树','漏斗四层：书 → 阶段 → 角色 → 大类 → 招式 · ⇄同标签一键筛', (DATA.tags ? DATA.tags.entries.length : 0) + '条 · ' + ((DATA.tags && new Set(DATA.tags.entries.map(e => e.书)).size) || 0) + '本','进入','tree'],
-    ['02','每日扫榜','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新，按日期归档', DATA.scan.length + '日存档','进入','scan'],
-    ['03','拆文库','V32拍卡在线研读 · 拍级四槽（事件/天平/预期/账本）× 场级升维', nscenes + '场','研读','cards'],
-    ['04','原文库','按入库时间归档 · 书名关键词搜索 · 全文在线可读', total + '本','读','lib'],
+    ['01','剧情树','漏斗四层：书 → 阶段 → 角色 → 大类 → 招式 · ⇄同标签一键筛', ld ? (DATA.tags ? DATA.tags.entries.length : 0) + '条 · ' + ((DATA.tags && new Set(DATA.tags.entries.map(e => e.书)).size) || 0) + '本' : '缓存中…','进入','tree'],
+    ['02','每日扫榜','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新，按日期归档', ld ? DATA.scan.length + '日存档' : '缓存中…','进入','scan'],
+    ['03','拆文库','V32拍卡在线研读 · 拍级四槽（事件/天平/预期/账本）× 场级升维', ld ? nscenes + '场' : '缓存中…','研读','cards'],
+    ['04','原文库','按入库时间归档 · 书名关键词搜索 · 全文在线可读', ld ? total + '本' : '缓存中…','读','lib'],
   ];
   $('#cards').innerHTML = C.map(c =>
     '<div class="card serif" data-go="#/' + c[5] + '"><div class="no">' + c[0] + '</div>'
@@ -900,7 +926,7 @@ function renderTags(){
 }
 
 let LIBQ = '';
-const FLAT = () => { if(!DATA._flat){ DATA._flat = DATA.lib[0].books; } return DATA._flat; };
+const FLAT = () => { if(!DATA._flat){ DATA._flat = (((DATA.lib || [])[0] || {}).books) || []; } return DATA._flat; };
 function renderLibList(){
   $('#sec-title').innerHTML = '原文<em>库</em>';
   const all = FLAT();
