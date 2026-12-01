@@ -162,6 +162,47 @@ body.light .texpbox{background:#fff}
 body.light #texpta{background:#f5f5f0}
 #tcopy,#tcloseexp{margin-top:10px;margin-right:8px;font-size:12px;padding:5px 16px;border:1px solid var(--gold2);border-radius:3px;color:var(--gold2);background:transparent;cursor:pointer}
 .tempty{padding:40px 0;text-align:center;color:var(--dim);font-size:13px}
+/* 审查模式v2：左右分栏 */
+.revwrap{display:none;gap:14px;margin-top:6px}
+.reviewmode .revwrap{display:flex}
+.reviewmode #tlist{display:none}
+.revleft{flex:1.1;max-height:78vh;overflow-y:auto;border-right:1px solid var(--line);padding-right:10px}
+.revright{flex:1;max-height:78vh;overflow-y:auto;position:sticky;top:10px}
+.revcell{padding:8px 10px;border:1px solid rgba(176,141,87,.14);border-radius:4px;margin:7px 0;cursor:pointer;background:rgba(176,141,87,.03)}
+.revcell:hover{border-color:var(--gold)}
+.revcell.sel{border-color:var(--gold);background:rgba(176,141,87,.1)}
+.revcell.tvirt{border-style:dashed;background:rgba(122,158,126,.05)}
+.revcell.mk-缺{border-color:#c9a95a}
+.revcell.mk-错{border-color:#c9705a}
+.revcell.mk-重复{border-color:#8a7ab5}
+.rv-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rv-line{font-size:11px;color:var(--gold2);min-width:44px}
+.rv-move{font-size:11.5px;color:var(--dim)}
+.rv-badge{font-size:10px;border-radius:3px;padding:1px 6px;color:#141417}
+.revcell.mk-缺 .rv-badge{background:#c9a95a}
+.revcell.mk-错 .rv-badge{background:#c9705a}
+.revcell.mk-重复 .rv-badge{background:#8a7ab5}
+.rv-text{font-size:13.5px;color:var(--paper);margin-top:4px;line-height:1.6;overflow:hidden}
+.rr-path{font-size:12px;color:var(--dim)}
+.rr-path b{color:var(--gold2)}
+.rr-move{font-size:15px;color:var(--paper);margin:8px 0;letter-spacing:1px}
+.rr-def{font-size:12.5px;line-height:1.7;color:var(--readp);background:rgba(176,141,87,.07);border-left:3px solid var(--gold);padding:10px 12px;border-radius:0 4px 4px 0;margin:10px 0}
+.rr-def.nodef{border-left-color:#7a9e7e;color:var(--dim)}
+.rr-dk{display:inline-block;font-size:10.5px;color:var(--gold);letter-spacing:2px;border:1px solid var(--gold);border-radius:3px;padding:1px 8px;margin-right:8px;vertical-align:1px}
+.rr-orig{font-size:13px;line-height:1.9;color:var(--paper);white-space:pre-wrap;background:rgba(0,0,0,.22);padding:12px 14px;border-radius:4px;margin:10px 0}
+body.light .rr-orig{background:rgba(0,0,0,.04)}
+.rr-btns{display:flex;gap:10px;margin:14px 0 6px}
+.rrbtn{flex:1;font-size:14px;letter-spacing:2px;padding:12px 6px 10px;border-radius:5px;cursor:pointer;color:var(--paper);background:transparent;letter-spacing:2px;line-height:1.5}
+.rrbtn span{display:block;font-size:10.5px;letter-spacing:1px;opacity:.65;font-weight:normal}
+.rrbtn.rq{border:1.5px solid #c9a95a;color:#c9a95a}
+.rrbtn.re{border:1.5px solid #c9705a;color:#c9705a}
+.rrbtn.rr{border:1.5px solid #8a7ab5;color:#8a7ab5}
+.rrbtn.on{background:#c9705a;color:#141417;border-color:#c9705a}
+.rrbtn.rq.on{background:#c9a95a}
+.rrbtn.rr.on{background:#8a7ab5}
+.rrbtn:hover{filter:brightness(1.2)}
+.rr-reported{font-size:12px;color:var(--gold2);letter-spacing:1px}
+.rr-hint{font-size:11.5px;color:var(--dim);letter-spacing:1px}
 </style></head><body>
 
 <div id="gate">
@@ -496,6 +537,10 @@ function tChipRow(key, label, el, collapsible){
   el.appendChild(all);
   let show = opts, more = null;
   if(collapsible && !midOpen && opts.length > 8){ show = opts.slice(0, 8); more = opts.length - 8; }
+  if(key === 'book' && !bookOpen){  // 书层默认折叠：默认全部数据，选书才展开
+    show = TF.book ? [TF.book] : [];
+    more = -1;  // 用-1标记"书本折叠"态
+  }
   show.forEach(o => {
     const c = document.createElement('div');
     c.className = 'tchip' + (TF[key] === o ? ' on' : '');
@@ -510,10 +555,21 @@ function tChipRow(key, label, el, collapsible){
     c.onclick = () => { TF.mid = (TF.mid === '小册子') ? null : '小册子'; tRefresh(); };
     el.appendChild(c);
   }
-  if(more !== null){
+  if(key === 'book' && more === -1){
+    const c = document.createElement('div');
+    c.className = 'tchip tmore';
+    c.textContent = TF.book ? '··· 换书' : '··· 选书（默认全部）';
+    c.onclick = () => { bookOpen = true; tRefresh(); };
+    el.appendChild(c);
+  } else if(more !== null && more > 0){
     const c = document.createElement('div');
     c.className = 'tchip tmore'; c.textContent = '··· 还有' + more + '个招式';
     c.onclick = () => { midOpen = true; tRefresh(); };
+    el.appendChild(c);
+  } else if(key === 'book' && bookOpen){
+    const c = document.createElement('div');
+    c.className = 'tchip tmore'; c.textContent = '··· 收起书';
+    c.onclick = () => { bookOpen = false; tRefresh(); };
     el.appendChild(c);
   } else if(collapsible && midOpen && opts.length > 8){
     const c = document.createElement('div');
@@ -535,80 +591,116 @@ function tRefresh(){
   if(cnt) cnt.innerHTML = '剩余 <b>' + hits.length + '</b> / ' + (allEntries().length + virtEntries().length) + ' 条 · 按行号排序' + (sel ? ' · ' + sel : '');
   tMarkCnt();
   const L = document.getElementById('tlist'); L.innerHTML = '';
-  if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; return; }
-  hits.forEach(e => L.appendChild(tCard(e)));
+  const R = document.getElementById('revright');
+  if(reviewOn){
+    if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; if(R) R.innerHTML = ''; return; }
+    if(!revSel || !hits.includes(revSel)) revSel = hits[0];
+    renderRevLeft();
+    renderRevRight(revSel);
+  } else {
+    if(R) R.innerHTML = '';
+    if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; return; }
+    hits.forEach(e => L.appendChild(tCard(e)));
+  }
 }
 function tCard(e){
   const d = document.createElement('div');
-  const marked = getMarks().some(m => m.书 === e.书 && m.行 === tLoc(e.出处));
-  d.className = 'titem' + (e.虚拟 ? ' tvirt' : '') + (marked ? ' tmarked-card' : '');
+  const mk = getMarks().find(m => m.书 === e.书 && m.行 === tLoc(e.出处));
+  d.className = 'titem' + (e.虚拟 ? ' tvirt' : '') + (mk ? ' tmarked-card' : '');
   if(e.虚拟){
     d.innerHTML = '<span class="tvt">' + e.小类 + '</span>'
-      + (marked ? '<span class="tmarked">已标错</span>' : '')
+      + (mk ? '<span class="tmarked">已报' + mk.type + '</span>' : '')
       + '<div class="tbody">' + e.内容 + '</div>'
       + '<div class="tpath"><b>' + e.书 + ' · 行' + e.出处 + '</b> · 转场句/引导语（主库外·小册子收录）</div>'
       + '<div class="torig">' + e.原文 + '</div>';
   } else {
     d.innerHTML = '<button class="tsametag">⇄ 同标签</button>'
-      + (marked ? '<span class="tmarked">已标错</span>' : '')
+      + (mk ? '<span class="tmarked">已报' + mk.type + '</span>' : '')
       + '<div class="tbody">' + e.内容 + '</div>'
       + '<div class="tpath"><b>' + e.书 + ' · ' + e.阶段 + '</b> · ' + e.角色 + ' · ' + e.大类 + ' → ' + e.中类 + ' → ' + e.小类 + ' · 行' + e.出处 + '</div>'
       + (e.原文 ? '<div class="torig">' + e.原文 + '</div>' : '');
-  }
-  if(reviewOn){
-    const b = document.createElement('button');
-    b.className = 'tmarkbtn'; b.textContent = '✗ 标错';
-    b.onclick = ev => { ev.stopPropagation(); tMarkForm(d, e); };
-    d.appendChild(b);
   }
   d.addEventListener('click', ev => {
     if(ev.target.classList.contains('tsametag')){
       TF = {book:e.书, stage:e.阶段, role:e.角色, big:e.大类, mid:e.中类}; midOpen = false;
       tRefresh(); return;
     }
-    if(ev.target.closest('.tmarkform') || ev.target.classList.contains('tmarkbtn')) return;
     const o = d.querySelector('.torig');
     if(o) o.style.display = o.style.display === 'block' ? 'none' : 'block';
   });
   return d;
 }
-// ---------- 审查模式：标错/重审单 ----------
+// ---------- 审查模式 v2：左右分栏 + 报缺/报错/报重复 ----------
+let revSel = null;
 function getMarks(){ try{ return JSON.parse(localStorage.getItem('tree_marks') || '[]'); }catch(e){ return []; } }
 function setMarks(ms){ localStorage.setItem('tree_marks', JSON.stringify(ms)); }
 function tMarkCnt(){
   const el = document.getElementById('tmarkcnt');
-  if(el) el.textContent = getMarks().length ? '已标 ' + getMarks().length + ' 条' : '';
+  if(el){ const n = getMarks().length; el.textContent = n ? '已报 ' + n + ' 条' : ''; }
 }
 function toggleReview(){
   reviewOn = !reviewOn;
   document.body.classList.toggle('reviewmode', reviewOn);
   const b = document.getElementById('trevbtn');
-  if(b){ b.classList.toggle('on', reviewOn); b.textContent = reviewOn ? '审查模式 ON' : '审查模式'; }
+  if(b){ b.classList.toggle('on', reviewOn); b.textContent = reviewOn ? '审查中 ON' : '审查模式'; }
+  revSel = null;
   tRefresh();
 }
-function tMarkForm(card, e){
-  const old = card.querySelector('.tmarkform');
-  if(old){ old.remove(); return; }
-  const f = document.createElement('div');
-  f.className = 'tmarkform';
-  const sel = (k, opts, cur) => '<select data-k="' + k + '">' + opts.map(o => '<option ' + (o === cur ? 'selected' : '') + '>' + o + '</option>').join('') + '</select>';
-  f.innerHTML = '<div class="tmft">标错 · 建议改为：</div>'
-    + '<div class="tmfr">阶段 ' + sel('阶段', STG_ORDER.concat('（不变）'), e.阶段) + '</div>'
-    + '<div class="tmfr">象限 ' + sel('象限', ['高位','低位','载体','支持者','（空）','（不变）'], (e.角色 || '（空）')) + '</div>'
-    + '<div class="tmfr">大类 ' + sel('大类', ['行动','语言','动作','神态','心理','回忆','预期循环','群像反应','设定交代','景物','（不变）'], e.大类) + '</div>'
-    + '<div class="tmfr">招式 <input data-k="招式" value="' + (e.中类 || '') + '"></div>'
-    + '<div class="tmfr">备注 <input data-k="备注" placeholder="如：该删 / 重复 / 其他说明"></div>'
-    + '<button class="tmfsub">提交标记</button>';
-  f.querySelector('.tmfsub').onclick = ev => {
-    ev.stopPropagation();
-    const g = k => f.querySelector('[data-k="' + k + '"]').value;
-    const m = {书: e.书, 行: tLoc(e.出处), 原: (e.大类 || '') + '/' + (e.中类 || '') + '/' + (e.小类 || ''),
-      阶段: g('阶段'), 象限: g('象限'), 大类: g('大类'), 招式: g('招式'), 备注: g('备注'), 原句: String(e.内容).slice(0, 30)};
-    const ms = getMarks(); ms.push(m); setMarks(ms);
-    f.remove(); tRefresh();
-  };
-  card.appendChild(f);
+function reportMark(e, type){
+  const ms = getMarks();
+  const n = tLoc(e.出处);
+  const i = ms.findIndex(m => m.书 === e.书 && m.行 === n);
+  if(i >= 0 && ms[i].type === type){ ms.splice(i, 1); }  // 再点同类型=撤销
+  else if(i >= 0){ ms[i].type = type; }
+  else { ms.push({书: e.书, 行: n, type: type, 原句: String(e.内容).slice(0, 24)}); }
+  setMarks(ms); tMarkCnt();
+  renderRevRight(e);
+  renderRevLeft();
 }
+function moveDef(e){
+  const d = (DATA.tags.moveDefs || {});
+  const k = (e.大类 || '') + '/' + (e.中类 || '');
+  return d[k] || '';
+}
+function renderRevLeft(){
+  const hits = tCur();
+  const L = document.getElementById('revleft'); if(!L) return;
+  L.innerHTML = '';
+  hits.forEach(e => {
+    const mk = getMarks().find(m => m.书 === e.书 && m.行 === tLoc(e.出处));
+    const d = document.createElement('div');
+    d.className = 'revcell' + (e.虚拟 ? ' tvirt' : '') + (revSel === e ? ' sel' : '') + (mk ? ' mk-' + mk.type : '');
+    d.innerHTML = '<div class="rv-top"><span class="rv-line">行' + e.出处 + '</span>'
+      + '<span class="rv-move">' + (e.虚拟 ? '转场' : (e.大类 + '·' + e.中类)) + '</span>'
+      + (mk ? '<span class="rv-badge">' + mk.type + '</span>' : '') + '</div>'
+      + '<div class="rv-text">' + String(e.内容).slice(0, 34) + '</div>';
+    d.onclick = () => { revSel = e; renderRevLeft(); renderRevRight(e); };
+    L.appendChild(d);
+  });
+  if(!hits.length) L.innerHTML = '<div class="tempty">该组合下无条目</div>';
+}
+function renderRevRight(e){
+  const R = document.getElementById('revright'); if(!R) return;
+  const mk = getMarks().find(m => m.书 === e.书 && m.行 === tLoc(e.出处));
+  const def = moveDef(e);
+  R.innerHTML = '<div class="rr-path"><b>' + e.书 + ' · ' + e.阶段 + '</b> · ' + (e.角色 || '无主体') + ' · 行' + e.出处 + '</div>'
+    + '<div class="rr-move">' + (e.大类 || '转场') + ' → ' + (e.中类 || '') + ' → ' + (e.小类 || e.类型 || '') + '</div>'
+    + (def ? '<div class="rr-def"><span class="rr-dk">招式标准</span>' + def + '</div>'
+           : '<div class="rr-def nodef"><span class="rr-dk">招式标准</span>该招式标准待补——按你的判断直接报错，小影回头补标准</div>')
+    + '<div class="rr-orig">' + (e.虚拟 ? e.原文 : (e.原文 || e.内容)) + '</div>'
+    + '<div class="rr-btns">'
+    + '<button class="rrbtn rq" data-rt="缺">⚠ 报缺<br><span>该分析的没分析到</span></button>'
+    + '<button class="rrbtn re" data-rt="错">✗ 报错<br><span>不属于这个分类</span></button>'
+    + '<button class="rrbtn rr" data-rt="重复">⧉ 报重复<br><span>同事件重复入库</span></button>'
+    + '</div>'
+    + (mk ? '<div class="rr-reported">已报：' + mk.type + '（再点同按钮撤销）</div>' : '<div class="rr-hint">点按钮即记录到重审单，不说正确答案，小影自己找</div>');
+  R.querySelectorAll('.rrbtn').forEach(btn => {
+    const t = btn.getAttribute('data-rt');
+    if(mk && mk.type === t) btn.classList.add('on');
+    btn.onclick = () => reportMark(e, t);
+  });
+}
+function revSelE(){ return revSel; }
 function tExport(){
   const ms = getMarks();
   if(!ms.length){ alert('还没有标记'); return; }
@@ -630,9 +722,10 @@ function tExport(){
 }
 function tClear(){
   if(!getMarks().length) return;
-  if(confirm('清空全部 ' + getMarks().length + ' 条标记？（重审完成后用）')){ setMarks([]); tRefresh(); }
+  if(confirm('清空全部 ' + getMarks().length + ' 条标记？（重审完成后用）')){ setMarks([]); tMarkCnt(); tRefresh(); }
 }
-function tReset(){ TF = {book:null, stage:null, role:null, big:null, mid:null}; midOpen = false; tRefresh(); }
+function tReset(){ TF = {book:null, stage:null, role:null, big:null, mid:null}; midOpen = false; bookOpen = false; revSel = null; tRefresh(); }
+let bookOpen = false;
 function renderTags(){
   let html = '<div class="treviewbar">'
     + '<button id="trevbtn" onclick="toggleReview()">审查模式</button>'
@@ -645,7 +738,9 @@ function renderTags(){
     + '<div class="tlayer"><div class="tll">大类</div><div class="tchips" id="tbig"></div></div>'
     + '<div class="tlayer"><div class="tll">招式</div><div class="tchips" id="tmid"></div></div>'
     + '<div class="treset" onclick="tReset()">↺ 重置全部</div>'
-    + '<div class="tcount" id="tcount"></div><div id="tlist"></div>';
+    + '<div class="tcount" id="tcount"></div>'
+    + '<div class="revwrap"><div class="revleft" id="revleft"></div><div class="revright" id="revright"></div></div>'
+    + '<div id="tlist"></div>';
   const sec = document.querySelector('#app .sec-body') || document.getElementById('app');
   sec.innerHTML = '<div class="tagsdemo">' + html + '</div>';
   tRefresh();
