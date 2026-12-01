@@ -634,6 +634,7 @@ function tRefresh(){
     renderBorderFlow(hits);
     return;
   }
+  if(RW) RW.style.display = '';  // 其他模式清内联（恢复CSS控制）
   if(reviewMode === 'class'){
     if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; if(R) R.innerHTML = ''; return; }
     if(!revSel || !hits.includes(revSel)) revSel = hits[0];
