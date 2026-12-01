@@ -384,7 +384,7 @@ function verifyLocal(pw){
   return deriveKey(pw).then(k => crypto.subtle.decrypt({name:'AES-GCM', iv:raw.slice(0,12)}, k, raw.slice(12))).then(() => true).catch(() => false);
 }
 async function decBuf(url){
-  const b = await (await fetch(url, {cache:'no-store'})).arrayBuffer();
+  const b = await (await fetch(url)).arrayBuffer();   // 默认缓存：数据未变=etag304秒到（0字节传输）
   return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
 }
 const decText = async u => new TextDecoder().decode(await decBuf(u));
