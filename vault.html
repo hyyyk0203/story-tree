@@ -203,6 +203,22 @@ body.light .rr-orig{background:rgba(0,0,0,.04)}
 .rrbtn:hover{filter:brightness(1.2)}
 .rr-reported{font-size:12px;color:var(--gold2);letter-spacing:1px}
 .rr-hint{font-size:11.5px;color:var(--dim);letter-spacing:1px}
+/* 划分编辑器 */
+.rr-editbar{display:flex;gap:8px;margin:8px 0 2px;flex-wrap:wrap}
+.rranchor,.rrsplit,.rrok{font-size:11.5px;padding:5px 12px;border-radius:3px;cursor:pointer;background:transparent;letter-spacing:1px}
+.rranchor{border:1px solid var(--gold2);color:var(--gold2)}
+.rranchor.arm{background:var(--gold);color:#141417;border-color:var(--gold)}
+.rrsplit{border:1px dashed #8a7ab5;color:#8a7ab5}
+.rrok{border:1px solid #7a9e7e;color:#7a9e7e}
+.ol{display:flex;gap:7px;padding:2px 6px;font-size:12.5px;line-height:1.55;border-radius:2px;cursor:default;color:var(--dim)}
+.ol .oln{flex:none;width:30px;text-align:right;font-size:10.5px;color:#6f6a5e;opacity:.7}
+.ol .olmark{flex:none;width:40px;font-size:10px;color:var(--gold);letter-spacing:1px}
+.ol .olt{flex:1;color:var(--readp)}
+.ol.in{background:rgba(176,141,87,.09)}
+.ol.in .olt{color:var(--paper)}
+.ol.a{border-left:3px solid var(--gold)}
+.ol.b{border-right:3px solid var(--gold)}
+.ol:hover{background:rgba(176,141,87,.16)}
 </style></head><body>
 
 <div id="gate">
@@ -304,9 +320,10 @@ $('#themebtn').addEventListener('click', () => {
 async function start(){
   $('#gate').style.display = 'none'; $('#loading').style.display = 'flex';
   try{
-    const [scan, cards, lib, tree, tags] = await Promise.all([
-      decJSON('data/scan.enc'), decJSON('data/cards.enc'), decJSON('data/lib.enc'), decText('data/tree.enc'), decJSON('data/tags.enc').catch(() => null)]);
+    const [scan, cards, lib, tree, tags, lines] = await Promise.all([
+      decJSON('data/scan.enc'), decJSON('data/cards.enc'), decJSON('data/lib.enc'), decText('data/tree.enc'), decJSON('data/tags.enc').catch(() => null), decJSON('data/lines.enc').catch(() => null)]);
     DATA = {scan, cards, lib, tree, tags};
+    DATA._bklines = lines || {};
     TREEURL = URL.createObjectURL(new Blob([tree], {type:'text/html'}));
     $('#loading').style.display = 'none'; $('#app').style.display = 'block';
     buildHome();
@@ -679,15 +696,85 @@ function renderRevLeft(){
   });
   if(!hits.length) L.innerHTML = '<div class="tempty">该组合下无条目</div>';
 }
+let anchorMode = null;  // 'a' | 'b' | null
+function origLines(e, anchor){
+  // 取本书原文行（展开锚点区间±12行上下文）
+  const bk = DATA._bklines[e.书];
+  if(!bk) return '（原文未载入）';
+  const bmax = Math.max.apply(null, Object.keys(bk).map(Number));
+  const lo = Math.max(1, anchor.a - 12), hi = Math.min(bmax, anchor.b + 12);
+  let out = '';
+  for(let n = lo; n <= hi; n++){
+    const ln = bk[n-1]; if(!ln || !ln.trim()) continue;
+    const inside = n >= anchor.a && n <= anchor.b;
+    const isA = n === anchor.a, isB = n === anchor.b;
+    out += '<div class="ol' + (inside ? ' in' : '') + (isA ? ' a' : '') + (isB ? ' b' : '') + '" data-n="' + n + '">'
+      + '<span class="oln">' + n + '</span><span class="olmark">' + (isA ? '【始' : '') + (isB ? (isA ? '/终】' : '【终】') : '') + '</span>'
+      + '<span class="olt">' + String(ln).replace(/</g, '&lt;') + '</span></div>';
+  }
+  return out;
+}
+function bindRevEdit(e, anchor){
+  const R = document.getElementById('revright'); if(!R) return;
+  const bA = R.querySelector('#btnA'), bB = R.querySelector('#btnB'), bS = R.querySelector('#btnS'), bOK = R.querySelector('#btnOK');
+  const hint = R.querySelector('#rrhint');
+  bA.onclick = () => { anchorMode = anchorMode === 'a' ? null : 'a'; bA.classList.toggle('arm', anchorMode === 'a'); bB.classList.remove('arm'); hint.textContent = anchorMode === 'a' ? '点原文任意行 → 开始锚点跳到该行前' : '锚点模式关闭'; };
+  bB.onclick = () => { anchorMode = anchorMode === 'b' ? null : 'b'; bB.classList.toggle('arm', anchorMode === 'b'); bA.classList.remove('arm'); hint.textContent = anchorMode === 'b' ? '点原文任意行 → 结束锚点跳到该行' : '锚点模式关闭'; };
+  bOK.onclick = () => {
+    e._edit = {a: anchor.a, b: anchor.b, edit: false};
+    saveEdit(e, anchor.a, anchor.b, null);
+    anchorMode = null; renderRevRight(e); renderRevLeft();
+  };
+  bS.onclick = () => {
+    // 拆分：从结束处切出独立条——本条结束=当前b-1？不：本条[原a..b]在b-1结束，切出[b..b]独立
+    saveEdit(e, anchor.a, anchor.b - 1, 'split');
+    anchorMode = null; renderRevRight(e); renderRevLeft();
+  };
+  R.querySelectorAll('.ol').forEach(ln => {
+    ln.onclick = () => {
+      if(anchorMode === 'a'){ anchor.a = +ln.getAttribute('data-n'); if(anchor.b < anchor.a) anchor.b = anchor.a; }
+      else if(anchorMode === 'b'){ anchor.b = +ln.getAttribute('data-n'); if(anchor.b < anchor.a) anchor.a = anchor.b; }
+      else return;
+      anchor.edit = true;
+      renderRevRight(e);
+      // 重新绑（重渲染后）
+      bindRevEdit(e, anchor);
+    };
+  });
+}
+function saveEdit(e, a, b, split){
+  const ms = getMarks();
+  const n = tLoc(e.出处);
+  const i = ms.findIndex(m => m.书 === e.书 && m.行 === n);
+  const rec = i >= 0 ? ms[i] : {书: e.书, 行: n, 原句: String(e.内容).slice(0, 24)};
+  rec.改 = {a: a, b: b};
+  if(split) rec.拆 = true;
+  if(i < 0) ms.push(rec);
+  setMarks(ms); tMarkCnt();
+}
 function renderRevRight(e){
   const R = document.getElementById('revright'); if(!R) return;
   const mk = getMarks().find(m => m.书 === e.书 && m.行 === tLoc(e.出处));
   const def = moveDef(e);
+  // 原文逐行渲染（划分编辑器）：锚点=本条区间行号
+  const locParts = String(e.出处).split(',').map(x => x.trim()).filter(Boolean);
+  let a = null, b = null;
+  const m1 = locParts[0] && locParts[0].match(/^(\d+)/); if(m1) a = +m1[1];
+  const m2 = locParts[0] && locParts[0].match(/-(\d+)$/); if(m2) b = +m2[1];
+  if(a !== null && b === null) b = a;
+  const anchor = (mk && typeof mk.a === 'number' && typeof mk.b === 'number') ? mk : (e._edit ? e._edit : {a: a, b: b, edit: false});
   R.innerHTML = '<div class="rr-path"><b>' + e.书 + ' · ' + e.阶段 + '</b> · ' + (e.角色 || '无主体') + ' · 行' + e.出处 + '</div>'
     + '<div class="rr-move">' + (e.大类 || '转场') + ' → ' + (e.中类 || '') + ' → ' + (e.小类 || e.类型 || '') + '</div>'
     + (def ? '<div class="rr-def"><span class="rr-dk">招式标准</span>' + def + '</div>'
            : '<div class="rr-def nodef"><span class="rr-dk">招式标准</span>该招式标准待补——按你的判断直接报错，小影回头补标准</div>')
-    + '<div class="rr-orig">' + (e.虚拟 ? e.原文 : (e.原文 || e.内容)) + '</div>'
+    + '<div class="rr-orig" id="rrlines">' + origLines(e, anchor) + '</div>'
+    + '<div class="rr-editbar">'
+    + '<button class="rranchor" id="btnA">⇥ 开始=' + anchor.a + '</button>'
+    + '<button class="rranchor" id="btnB">结束=' + anchor.b + ' ⇤</button>'
+    + '<button class="rrsplit" id="btnS">✂ 拆分</button>'
+    + '<button class="rrok" id="btnOK">✓ 保存划分</button>'
+    + '</div>'
+    + '<div class="rr-hint" id="rrhint">' + (anchor.edit ? '锚点模式：点原文行=移动最近锚点；拆分=从结束处切出独立条' : '划分有误？点「开始/结束」再点原文行调整，或「拆分」切出独立条') + '</div>'
     + '<div class="rr-btns">'
     + '<button class="rrbtn rq" data-rt="缺">⚠ 报缺<br><span>该分析的没分析到</span></button>'
     + '<button class="rrbtn re" data-rt="错">✗ 报错<br><span>不属于这个分类</span></button>'
@@ -699,6 +786,7 @@ function renderRevRight(e){
     if(mk && mk.type === t) btn.classList.add('on');
     btn.onclick = () => reportMark(e, t);
   });
+  bindRevEdit(e, anchor);
 }
 function revSelE(){ return revSel; }
 function tExport(){
