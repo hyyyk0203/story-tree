@@ -203,6 +203,24 @@ body.light .rr-orig{background:rgba(0,0,0,.04)}
 .rrbtn:hover{filter:brightness(1.2)}
 .rr-reported{font-size:12px;color:var(--gold2);letter-spacing:1px}
 .rr-hint{font-size:11.5px;color:var(--dim);letter-spacing:1px}
+/* 审查二级选择+边界流 */
+.tmodebtn{font-size:12.5px;padding:7px 16px;border-radius:4px;cursor:pointer;background:transparent;border:1px solid var(--gold2);color:var(--gold2);letter-spacing:1px}
+.tmodebtn:hover{background:rgba(176,141,87,.12)}
+.bflow{margin-top:10px}
+.bdiv{border:1px solid rgba(176,141,87,.35);border-radius:5px;margin:10px 0;overflow:hidden}
+.bdiv .bl.in{background:rgba(176,141,87,.1)}
+.bbar{display:flex;gap:8px;align-items:center;background:rgba(176,141,87,.16);padding:5px 10px}
+.btag{font-size:11.5px;color:var(--gold2);letter-spacing:1px}
+.bctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:rgba(176,141,87,.08);padding:6px 10px;font-size:11.5px;color:var(--dim);letter-spacing:1px}
+.bbtn{font-size:13px;padding:6px 12px;border-radius:4px;cursor:pointer;background:rgba(176,141,87,.14);border:1px solid rgba(176,141,87,.3);color:var(--paper);min-width:34px;text-align:center}
+.bbtn.bs{border-style:dashed;border-color:#8a7ab5}
+.bbtn.bx{border-style:dashed;border-color:#7a9e7e}
+.bbtn:active{filter:brightness(1.3)}
+.bl{display:flex;gap:8px;padding:3px 10px;font-size:13px;line-height:1.6}
+.bl .oln{flex:none;width:30px;text-align:right;font-size:10.5px;color:#6f6a5e;opacity:.7}
+.bl .olt{flex:1;color:var(--readp)}
+.bl.in .olt{color:var(--paper)}
+.bl:not(.in){opacity:.55}
 /* 划分编辑器 */
 .rr-editbar{display:flex;gap:8px;margin:8px 0 2px;flex-wrap:wrap}
 .rranchor,.rrsplit,.rrok{font-size:11.5px;padding:5px 12px;border-radius:3px;cursor:pointer;background:transparent;letter-spacing:1px}
@@ -608,17 +626,27 @@ function tRefresh(){
   if(cnt) cnt.innerHTML = '剩余 <b>' + hits.length + '</b> / ' + (allEntries().length + virtEntries().length) + ' 条 · 按行号排序' + (sel ? ' · ' + sel : '');
   tMarkCnt();
   const L = document.getElementById('tlist'); L.innerHTML = '';
-  const R = document.getElementById('revright');
-  if(reviewOn){
+  const R = document.getElementById('revright'); if(R) R.innerHTML = '';
+  const RW = document.querySelector('.revwrap');
+  if(reviewMode === 'border'){
+    if(RW) RW.style.display = 'none';
+    L.style.display = 'block';
+    renderBorderFlow(hits);
+    return;
+  }
+  if(reviewMode === 'class'){
     if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; if(R) R.innerHTML = ''; return; }
     if(!revSel || !hits.includes(revSel)) revSel = hits[0];
     renderRevLeft();
     renderRevRight(revSel);
-  } else {
-    if(R) R.innerHTML = '';
-    if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; return; }
-    hits.forEach(e => L.appendChild(tCard(e)));
+    return;
   }
+  if(reviewOn && !reviewMode){  // 已点开但未选模式
+    L.innerHTML = '<div class="tempty2">↑ 选择审查模式：边界审（先）/ 分类审（后）</div>';
+    return;
+  }
+  if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; return; }
+  hits.forEach(e => L.appendChild(tCard(e)));
 }
 function tCard(e){
   const d = document.createElement('div');
@@ -655,13 +683,27 @@ function tMarkCnt(){
   const el = document.getElementById('tmarkcnt');
   if(el){ const n = getMarks().length; el.textContent = n ? '已报 ' + n + ' 条' : ''; }
 }
+let reviewMode = null;  // null | 'border' | 'class'
 function toggleReview(){
-  reviewOn = !reviewOn;
-  document.body.classList.toggle('reviewmode', reviewOn);
+  if(reviewMode){  // 已在审→退出
+    reviewOn = false; reviewMode = null;
+    document.body.classList.remove('reviewmode', 'bordermode');
+  } else {
+    reviewOn = true;  // 弹二级选择
+    document.body.classList.add('reviewmode');
+  }
   const b = document.getElementById('trevbtn');
-  if(b){ b.classList.toggle('on', reviewOn); b.textContent = reviewOn ? '审查中 ON' : '审查模式'; }
+  if(b){ b.classList.toggle('on', reviewOn); b.textContent = reviewMode ? (reviewMode === 'border' ? '边界审中' : '分类审中') : '审查模式'; }
   revSel = null;
   tRefresh();
+}
+function pickReview(mode){
+  reviewMode = mode; reviewOn = true;
+  document.body.classList.add('reviewmode');
+  document.body.classList.toggle('bordermode', mode === 'border');
+  const b = document.getElementById('trevbtn');
+  if(b){ b.classList.add('on'); b.textContent = mode === 'border' ? '边界审中' : '分类审中'; }
+  revSel = null; tRefresh();
 }
 function reportMark(e, type){
   const ms = getMarks();
@@ -752,6 +794,27 @@ function saveEdit(e, a, b, split){
   if(i < 0) ms.push(rec);
   setMarks(ms); tMarkCnt();
 }
+function bindAutoNext(){
+  const R = document.getElementById('revright'); if(!R) return;
+  let armed = false;
+  R.addEventListener('scroll', () => {
+    const atBottom = R.scrollTop + R.clientHeight >= R.scrollHeight - 30;
+    if(atBottom) armed = true;
+    else if(armed && R.scrollTop < R.scrollHeight - R.clientHeight - 60){
+      // 到底后又往上滑→跳下一条
+      const hits = tCur();
+      const i = hits.indexOf(revSel);
+      if(i >= 0 && i < hits.length - 1){
+        revSel = hits[i + 1];
+        renderRevLeft(); renderRevRight(revSel);
+        R.scrollTop = 0; armed = false;
+        // 左栏滚到可见
+        const sel = document.querySelector('.revcell.sel');
+        if(sel) sel.scrollIntoView({block: 'nearest'});
+      }
+    }
+  });
+}
 function renderRevRight(e){
   const R = document.getElementById('revright'); if(!R) return;
   const mk = getMarks().find(m => m.书 === e.书 && m.行 === tLoc(e.出处));
@@ -787,6 +850,89 @@ function renderRevRight(e){
     btn.onclick = () => reportMark(e, t);
   });
   bindRevEdit(e, anchor);
+  if(!window._autoNextBound){ window._autoNextBound = true; bindAutoNext(); }
+}
+function renderBorderFlow(hits){
+  // 按书聚合：当前筛选的hits的区间集合
+  const L = document.getElementById('tlist');
+  const book = TF.book || (hits[0] && hits[0].书);
+  if(!book){ L.innerHTML = '<div class="tempty2">边界审需先选一本书（···选书）</div>'; return; }
+  const bk = DATA._bklines[book]; if(!bk){ L.innerHTML = '<div class="tempty2">原文未载入</div>'; return; }
+  const bmax = Math.max.apply(null, Object.keys(bk).map(Number));
+  // 合并书内所有条目区间（含用户已改锚点的重审单）
+  const marks = getMarks();
+  const spans = hits.map(e => {
+    const mk = marks.find(m => m.书 === e.书 && m.行 === tLoc(e.出处));
+    let a = null, b = null;
+    const parts = String(e.出处).split(',');
+    const m1 = parts[0] && parts[0].match(/^(\d+)/); if(m1) a = +m1[1];
+    const m2 = parts[0] && parts[0].match(/-(\d+)\$/); if(m2) b = +m2[1];
+    if(a !== null && b === null) b = a;
+    if(mk && mk.改) { a = mk.改.a; b = mk.改.b; }
+    return {a, b, e, mk};
+  }).filter(x => x.a !== null).sort((x, y) => x.a - y.a);
+  let html = '<div class="bflow">';
+  let cur = 1;
+  const bmaxv = bmax;
+  for(const sp of spans){
+    // 分界线（在条目开始处）
+    const gap = sp.a - cur;
+    if(sp.a > cur){  // 未覆盖区（无条目的行）纯文本展示
+      for(let n = cur; n < sp.a; n++){ html += borderLine(bk, n, false); }
+    }
+    const spq = JSON.stringify([sp.a, sp.b]);
+    html += '<div class="bdiv">'
+      + '<div class="bbar"><span class="btag">' + (sp.e.大类 || '转场') + '·' + (sp.e.中类 || sp.e.类型 || '') + '</span>'
+      + (sp.mk ? '<span class="rv-badge">' + (sp.mk.拆 ? '已拆' : '已改') + '</span>' : '') + '</div>'
+      + '<div class="bctl">界·行' + sp.a + ' '
+      + '<button class="bbtn" data-act="a-" data-sp="' + spq + '">↑</button>'
+      + '<button class="bbtn" data-act="a+" data-sp="' + spq + '">↓</button>'
+      + ' — 行' + sp.b + ' '
+      + '<button class="bbtn" data-act="b-" data-sp="' + spq + '">↑</button>'
+      + '<button class="bbtn" data-act="b+" data-sp="' + spq + '">↓</button>'
+      + '<button class="bbtn bs" data-act="split" data-sp="' + spq + '">✂拆</button>'
+      + '<button class="bbtn bx" data-act="merge" data-sp="' + spq + '">✕并</button>'
+      + '</div>';
+    for(let n = sp.a; n <= sp.b; n++){ html += borderLine(bk, n, true); }
+    html += '</div>';
+    cur = sp.b + 1;
+  }
+  for(let n = cur; n <= bmaxv; n++){ html += borderLine(bk, n, false); }
+  html += '</div>';
+  L.innerHTML = html;
+  bindBorderCtl(book, bk);
+}
+function borderLine(bk, n, inside){
+  const ln = bk[n]; if(!ln) return '';
+  return '<div class="bl' + (inside ? ' in' : '') + '" data-n="' + n + '"><span class="oln">' + n + '</span><span class="olt">' + String(ln).replace(/</g, '&lt;') + '</span></div>';
+}
+function bindBorderCtl(book, bk){
+  document.querySelectorAll('.bbtn').forEach(btn => {
+    btn.onclick = ev => {
+      ev.stopPropagation();
+      const act = btn.getAttribute('data-act');
+      const sp = JSON.parse(btn.getAttribute('data-sp'));
+      let a = sp[0], b = sp[1];
+      if(act === 'a-') a = Math.max(1, a - 1);
+      if(act === 'a+') a = Math.min(b, a + 1);
+      if(act === 'b-') b = Math.max(a, b - 1);
+      if(act === 'b+') b = b + 1;
+      if(act === 'split'){ saveBorderMark(book, a, b, '拆'); return; }
+      if(act === 'merge'){ saveBorderMark(book, a, b, '并'); return; }
+      saveBorderMark(book, a, b, null);  // 只改边界
+    };
+  });
+}
+function saveBorderMark(book, a, b, type){
+  const ms = getMarks();
+  const i = ms.findIndex(m => m.书 === book && m.行 === a);
+  const rec = i >= 0 ? ms[i] : {书: book, 行: a, 原句: (DATA._bklines[book] || {})[a] || ''};
+  rec.改 = {a: a, b: b};
+  if(type === '拆') rec.拆 = true;
+  if(type === '并') rec.并 = true;
+  if(i < 0) ms.push(rec);
+  setMarks(ms); tMarkCnt();
+  tRefresh();  // 重渲染边界流看效果
 }
 function revSelE(){ return revSel; }
 function tExport(){
@@ -817,6 +963,8 @@ let bookOpen = false;
 function renderTags(){
   let html = '<div class="treviewbar">'
     + '<button id="trevbtn" onclick="toggleReview()">审查模式</button>'
+    + '<button class="tmodebtn" id="tmode-b">① 边界审</button>'
+    + '<button class="tmodebtn" id="tmode-c">② 分类审</button>'
     + '<span id="tmarkcnt"></span>'
     + '<button class="texpbtn" onclick="tExport()">导出重审单</button>'
     + '<button class="tclearbtn" onclick="tClear()">清空标记</button></div>'
@@ -831,6 +979,9 @@ function renderTags(){
     + '<div id="tlist"></div>';
   const sec = document.querySelector('#app .sec-body') || document.getElementById('app');
   sec.innerHTML = '<div class="tagsdemo">' + html + '</div>';
+  const tb = document.getElementById('trevbtn'); if(tb) tb.onclick = () => toggleReview();
+  const mb = document.getElementById('tmode-b'); if(mb) mb.onclick = () => pickReview('border');
+  const mc = document.getElementById('tmode-c'); if(mc) mc.onclick = () => pickReview('class');
   tRefresh();
 }
 
