@@ -51,6 +51,21 @@ a{color:inherit;text-decoration:none}
 .brow .br-n{font-size:12px;color:var(--gold);letter-spacing:1px}
 .brow .br-t{font-size:14.5px;font-weight:600;margin-top:2px}
 .brow .br-m{font-size:11px;color:var(--metac);margin-top:4px;letter-spacing:.5px}
+/* 树结果·节拍卡 */
+.bpcard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:13px 16px;margin-bottom:11px;cursor:pointer;transition:border-color .2s}
+.bpcard:hover{border-color:var(--gold)}
+.bp-src{font-size:11px;color:var(--gold2);letter-spacing:1.2px;margin-bottom:5px}
+.bp-tit{font-size:15.5px;font-weight:600;font-family:"Noto Serif SC",serif;letter-spacing:1px}
+.bp-mats{display:grid;gap:7px;margin-top:9px}
+.bp-mat{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:5px;padding:6px 10px;background:var(--ogbg)}
+.bp-mat .ms{font-size:10px;letter-spacing:2px;font-weight:600;opacity:.95}
+.bp-mat .mt{font-size:12.5px;color:var(--cardtext);line-height:1.55;margin-top:3px}
+.bp-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.bp-tag{font-size:10px;border:1px solid #4a4a52;color:var(--soft);border-radius:4px;padding:1px 7px;letter-spacing:.5px}
+.bp-open{font-size:11px;color:var(--gold);letter-spacing:1px;margin-top:8px;opacity:.8}
+/* 拍详情·关联条目 */
+.bt-ent{font-size:12.5px;color:var(--cardtext);border-bottom:1px dashed var(--line);padding:6px 2px}
+.be-src{float:right;font-size:10.5px;color:var(--metac)}
 .stat{display:flex;gap:36px;flex-wrap:wrap;margin:38px 0 6px}
 .stat .s{min-width:96px}
 .stat .v{font-size:25px;color:var(--gold2);font-family:"Noto Serif SC",serif}
@@ -370,7 +385,8 @@ async function start(){
   try{
     const [scan, cards, lib, tree, tags, lines, beats] = await Promise.all([
       decJSON('data/scan.enc'), decJSON('data/cards.enc'), decJSON('data/lib.enc'), decText('data/tree.enc'), decJSON('data/tags.enc').catch(() => null), decJSON('data/lines.enc').catch(() => null), decJSON('data/beats.enc').catch(() => null)]);
-    DATA = {scan, cards, lib, tree, tags, beats: beats || []};
+    const bl = await decJSON('data/beatlinks.enc').catch(() => null);
+    DATA = {scan, cards, lib, tree, tags, beats: beats || [], bl: bl || {}};
     DATA._bklines = lines || {};
     TREEURL = URL.createObjectURL(new Blob([tree], {type:'text/html'}));
     $('#loading').style.display = 'none'; $('#app').style.display = 'block';
@@ -611,7 +627,7 @@ function chapterBeats(bi, ci){
   c.beats.forEach((bt, k) => {
     const d = document.createElement('div'); d.className = 'brow serif';
     const nslot = bt.mats.filter(m => m.s !== '事件').length;
-    d.innerHTML = '<div class="br-n">拍' + bt.n + ' · 行' + bt.lines + '</div>'
+    d.innerHTML = '<div class="br-n">拍' + bt.n + '</div>'
       + '<div class="br-t">' + bt.name + '</div>'
       + '<div class="br-m">' + nslot + '条素材 · ' + bt.raw.length + '行原文' + (bt.cut.length ? ' · ' + bt.cut.join('/') : '') + '</div>';
     d.onclick = () => go('#/beats/' + bi + '/' + ci + '/' + (base + k));
@@ -628,9 +644,19 @@ function beatDetail(bi, ci, gi){
   const L = $('#listview'); L.style.display = 'none';
   const V = $('#viewer'); V.style.display = 'block';
   let html = '<div class="scenehead serif"><div class="st">拍' + bt.n + ' 《' + bt.name + '》</div>'
-    + '<div class="sm">' + ch + ' · 行' + bt.lines + '</div></div><div class="rule" style="margin:18px 0"></div>';
+    + '<div class="sm">' + ch + '</div></div><div class="rule" style="margin:18px 0"></div>';
   if(bt.cut && bt.cut.length){
     html += '<div>' + bt.cut.map(c => '<span class="bcut">【' + c + '】</span>').join('') + '</div>';
+  }
+  const lk = DATA.bl[bi + '/' + gi] || [];
+  if(lk.length){
+    html += '<div class="og-title serif" style="margin-top:22px">关联条目 · 已审标签</div>';
+    const seen = {};
+    lk.forEach(e => {
+      const key = e.角色 + '/' + e.大类 + '/' + e.中类;
+      if(seen[key]) return; seen[key] = 1;
+      html += '<div class="bt-ent">『' + e.角色 + ' · ' + e.大类 + ' · ' + e.中类 + '』' + (e.小类 ? ' · ' + e.小类 : '') + '<span class="be-src">' + e.书 + ' · 出处' + e.出处 + '</span></div>';
+    });
   }
   const ev = bt.mats.filter(m => m.s === '事件');
   if(ev.length){
@@ -649,7 +675,7 @@ function beatDetail(bi, ci, gi){
   if(bt.raw.length){
     html += '<div class="og-title serif" style="margin-top:26px">原文</div>';
     bt.raw.forEach(r => {
-      html += '<div class="og-row"><div class="og-meta"><span class="og-no serif">' + r.n + '</span></div>'
+      html += '<div class="og-row"><div class="og-meta"><span class="og-no serif">·</span></div>'
         + '<div class="og-text serif">' + r.t + '</div></div>';
     });
   }
@@ -762,7 +788,63 @@ function tRefresh(){
   const L = document.getElementById('tlist'); L.innerHTML = '';
   const R = document.getElementById('revright'); if(R) R.innerHTML = '';
   if(!hits.length){ L.innerHTML = '<div class="tempty">该组合下无条目</div>'; return; }
-  hits.forEach(e => L.appendChild(tCard(e)));
+  // 节拍卡模式：条目按(书,行号)吸到整拍；拍数据缺失的书降级为原条目卡
+  if(DATA.beats && DATA.beats.length){
+    const seen = {};   // 去重拍key
+    const solo = [];   // 无拍书条目
+    const cards = [];
+    hits.forEach(e => {
+      if(e.虚拟){ solo.push(e); return; }
+      const bi = DATA.beats.findIndex(b => b.name === e.书);
+      if(bi < 0){ solo.push(e); return; }
+      const r = tLoc(e.出处);
+      const b = DATA.beats[bi];
+      let gi = -1, gi2 = 0, found = null;
+      b.chapters.forEach(c => c.beats.forEach(bt => {
+        const nums = (bt.lines.match(/\d+/g) || ['0']).map(Number);
+        const a0 = nums[0], b0 = nums[nums.length-1];
+        if(r >= a0 && r <= b0 && gi < 0){ gi = gi2; found = bt; }
+        gi2++;
+      }));
+      if(gi < 0){ solo.push(e); return; }
+      const key = bi + '/' + gi;
+      if(seen[key]){ seen[key].push(e); return; }
+      seen[key] = [e]; cards.push({bi, gi, bt: found, ents: [e]});
+    });
+    // 补吸同拍内其余已审条目（漏斗筛掉的也在卡标签里显示）
+    cards.forEach(cd => {
+      const lk = (DATA.bl && DATA.bl[cd.bi + '/' + cd.gi]) || [];
+      cd.ents = lk.length ? lk : cd.ents;
+    });
+    cards.forEach(cd => L.appendChild(bpCard(cd)));
+    solo.forEach(e => L.appendChild(tCard(e)));
+    if(cnt && cards.length) cnt.innerHTML += ' · 节拍卡 <b>' + cards.length + '</b> 张';
+  } else {
+    hits.forEach(e => L.appendChild(tCard(e)));
+  }
+}
+function bpCard(cd){
+  const b = DATA.beats[cd.bi], bt = cd.bt;
+  const d = document.createElement('div'); d.className = 'bpcard serif';
+  let mats = '';
+  const ev = bt.mats.filter(m => m.s === '事件');
+  if(ev.length) mats += '<div class="bsum" style="margin:4px 0 0">▍' + ev.map(m => m.t).join('；') + '</div>';
+  bt.mats.filter(m => m.s !== '事件').slice(0, 4).forEach(m => {
+    const col = SLOTC[m.s] || '#b08d57';
+    mats += '<div class="bp-mat" style="border-left-color:' + col + '"><div class="ms" style="color:' + col + '">' + m.s + '</div><div class="mt">' + (m.t || '') + '</div></div>';
+  });
+  const tagset = {}; cd.ents.forEach(e => { const k = e.角色 + '/' + e.大类 + '/' + e.中类; tagset[k] = 1; });
+  const tags = Object.keys(tagset).slice(0, 6).map(k => '<span class="bp-tag">' + k + '</span>').join('');
+  let chname = '', _n = 0;
+  b.chapters.forEach(c => { if(!chname && cd.gi >= _n && cd.gi < _n + c.beats.length) chname = c.title; _n += c.beats.length; });
+  d.innerHTML = '<div class="bp-src">' + b.name + ' · ' + chname + ' · 拍' + bt.n + '</div>'
+    + '<div class="bp-tit">' + bt.name + '</div>' + mats
+    + (tags ? '<div class="bp-tags">' + tags + '</div>' : '')
+    + '<div class="bp-open">点开整拍 ↗</div>';
+  let ci = 0, _acc = 0;
+  b.chapters.forEach((c, idx) => { if(cd.gi >= _acc && cd.gi < _acc + c.beats.length) ci = idx; _acc += c.beats.length; });
+  d.addEventListener('click', () => go('#/beats/' + cd.bi + '/' + ci + '/' + cd.gi));
+  return d;
 }
 function tCard(e){
   const d = document.createElement('div');
