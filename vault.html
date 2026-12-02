@@ -1,8 +1,6 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--ink:#141417;--card:#1d1d23;--paper:#ece6d9;--dim:#a8a196;--gold:#b08d57;--gold2:#cfae7a;--line:#33332e;
@@ -428,7 +426,7 @@ async function decBuf(url){
     return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
   }
   // 有旧缓存：后台对比线上版（默认fetch=etag协商）
-  fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(b2 => {
+  fetchAny(url).then(b2 => { b2 = b2 || null; return b2; }).then(b2 => {
     if(b2 && b2.length !== buf.length){
       window.__dataDirty = (window.__dataDirty || 0) + 1;   // 该库有新版
       if(window.__appOn){ setTimeout(() => location.reload(), 300); }   // 已在站内=静默重载换新
@@ -436,7 +434,7 @@ async function decBuf(url){
   }).catch(()=>{});
   return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(buf,0,12)}, KEY, buf.slice(12));
 }
-const _vq = (location.search.match(/v=(\d+)/) ? '?v=' + location.search.match(/v=(\d+)/)[1] : '');   // 12-02数据缓存穿透：数据URL挂?v联动页面版本——防HTTP缓存max-age=600串旧拍名
+const _vq = (location.search.match(/v=(\d+)/) ? '?v=' + location.search.match(/v=(\d+)/)[1] : '?v=40');   // 12-03 v号钉死40：数据更新=新文件名（旧字节永不重写），v号永不再换——刷新=304协商秒过   // 12-02数据缓存穿透：数据URL挂?v联动页面版本——防HTTP缓存max-age=600串旧拍名
 const decText = async u => new TextDecoder().decode(await decBuf(u + _vq));
 const decJSON = async u => JSON.parse(await decText(u));
 
