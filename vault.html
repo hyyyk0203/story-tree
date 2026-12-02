@@ -65,6 +65,19 @@ a{color:inherit;text-decoration:none}
 .bpc-sum{font-size:12px;color:var(--metac);letter-spacing:.5px}
 .bpc-sec{font-size:11px;color:var(--gold2);letter-spacing:2px;margin:10px 0 6px}
 .bpc-note{font-size:10.5px;color:var(--dim);line-height:1.7;margin:12px 0 2px;padding-left:9px;border-left:2px solid rgba(176,141,87,.25)}
+.bpc-dbtbtn{margin-top:12px;font-size:11.5px;color:var(--gold2);border:1px solid rgba(176,141,87,.4);border-radius:4px;padding:6px 10px;cursor:pointer;display:inline-block;letter-spacing:1px}
+.bpc-dbtbtn:hover{background:rgba(176,141,87,.12)}
+.dbt-top{margin:14px 0 6px;padding:12px 14px;background:var(--ogbg);border:1px solid var(--line);border-radius:6px}
+.dbt-axis{margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:6px}
+.dbt-chip{font-size:11px;padding:3px 8px;border-radius:10px;border:1px solid var(--line);color:var(--dim);cursor:pointer}
+.dbt-chip.on{background:var(--gold2);color:var(--bg);border-color:var(--gold2)}
+.dbt-cand{padding:10px 14px;background:var(--ogbg);border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
+.dbt-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dbt-bk{color:var(--gold2);font-size:12px}
+.dbt-gs{font-size:10.5px;color:var(--dim);margin:4px 0}
+.dbt-k{font-size:13px;line-height:1.75;color:var(--cardtext)}
+.dbt-raw{display:none;font-size:12.5px;line-height:1.85;color:var(--tx3);border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;white-space:pre-wrap}
+.dbt-ro{font-size:11px;color:var(--gold2);cursor:pointer;margin-top:6px;display:inline-block}
 .bpc-raw{background:var(--ogbg);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:13px;line-height:1.85;color:var(--cardtext)}
 .bpc-tagl{font-size:11.5px;color:var(--soft);border:1px solid #4a4a52;border-radius:4px;padding:2px 8px;display:inline-block;margin:0 5px 5px 0}
 .bpc-ent{font-size:12.5px;color:var(--cardtext);border-bottom:1px dashed var(--line);padding:6px 2px}
@@ -500,6 +513,11 @@ function route(){
       const L = $('#listview'); L.innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2);font-size:14px">这块的数据还在后台缓存中（其余块不受影响）——到货后本页自动出现内容，无需刷新。</div>';
     });
     return;
+  }
+  if(head === 'dbt'){   // 跨书调度对照（12-02实装）
+    const bi = parts[1] ? +parts[1] : 0, bn = parts[2] ? +parts[2] : 1, ax = parts[3] ? decodeURIComponent(parts[3]) : 'all';
+    const need = {tree:'beats'}; if(!((DATA.beats || []).length)){ showSection('缓存中', () => {}); return; }
+    dbtView(bi, bn, ax); return;
   }
   if(head === 'home'){ showHome(); return; }
   if(head === 'tree'){
@@ -938,6 +956,61 @@ function bpCard(cd){
   });
   return d;
 }
+// ======== 跨书调度对照（12-02用户19:47拍板实装·19:50版本纪律：回退点=6f06363）========
+function dbtPeers(bi, bn, axis){
+  const bk = DATA.beats[bi]; if(!bk) return null;
+  let q = null, arr = [];
+  bk.chapters.forEach(c => c.beats.forEach(bt => { arr.push(bt); if(bt.n === bn) q = bt; }));
+  if(!q) return null;
+  const qgAll = [...new Set((q.mats || []).map(m => m.g))];
+  const qg = axis && axis !== 'all' ? [axis] : qgAll;
+  const qpos = q.n / arr.length, qt = q.ptype;
+  const out = [];
+  DATA.beats.forEach((obk, obi) => {
+    if(obi === bi) return;
+    let n2 = 0;
+    const tot = obk.chapters.reduce((a, c) => a + c.beats.length, 0);
+    obk.chapters.forEach(c => c.beats.forEach(bt => {
+      n2++;
+      const hits = (bt.mats || []).filter(m => qg.includes(m.g));
+      if(!hits.length) return;
+      const pos = bt.n / tot;
+      const score = hits.length + (bt.ptype === qt ? 2 : 0) - Math.abs(pos - qpos) * 3;
+      out.push({obi, book: obk.book, bt, hits, score, pos});
+    }));
+  });
+  out.sort((a, b) => b.score - a.score);
+  return {q, arr, qgAll, qpos, qt, out};
+}
+function dbtView(bi, bn, axis){
+  const r = dbtPeers(bi, bn, axis || 'all'); if(!r){ showSection('对照', () => {}); return; }
+  const PTC = {'入账':'#6aa1ff','加码':'#ff6a7a','变阵':'#ffa94d','落词':'#c084fc','收拍':'#8ce99a'};
+  const qbk = DATA.beats[bi].book;
+  showSection('调度对照', () => {
+    const L = $('#listview');
+    let h = '<div class="dbt-top serif"><div style="font-size:11px;color:var(--dim)">跨书调度对照 · 按「功能组重叠＋拍型＋位置」匹配</div>'
+      + '<div style="font-size:15px;margin-top:6px"><b style="color:var(--gold2)">' + qbk + ' · 拍' + r.q.n + '</b>（全书' + (r.qpos * 100).toFixed(0) + '%处）'
+      + (r.qt ? ' <i style="font-size:11px;color:' + (PTC[r.qt] || '#888') + '">[' + r.qt + ']</i>' : '')
+      + '　' + r.q.name + '</div>'
+      + '<div class="dbt-axis"><span style="font-size:11px;color:var(--dim);align-self:center">对照轴：</span>'
+      + r.qgAll.map(g => '<span class="dbt-chip' + ((axis || 'all') === g ? ' on' : '') + '" onclick="go(\'#/dbt/' + bi + '/' + bn + '/' + encodeURIComponent(g) + '\')">' + g + '</span>').join('')
+      + '<span class="dbt-chip' + (!axis || axis === 'all' ? ' on' : '') + '" onclick="go(\'#/dbt/' + bi + '/' + bn + '/all\')">全部</span></div>'
+      + '<div style="font-size:10.5px;color:var(--dim);margin-top:6px">候选 ' + r.out.length + ' 拍 · 只显示重叠素材（对照的是这功能的别家写法）</div></div>';
+    r.out.slice(0, 10).forEach(p => {
+      const gs = [...new Set(p.hits.map(x => x.g))].join('·');
+      h += '<div class="dbt-cand"><div class="dbt-h"><span class="dbt-bk">' + p.book + ' · 拍' + p.bt.n + '</span>'
+        + '<span style="font-size:10.5px;color:var(--dim)">' + (p.pos * 100).toFixed(0) + '%处</span>'
+        + (p.bt.ptype ? ' <i style="font-size:10.5px;color:' + (PTC[p.bt.ptype] || '#888') + '">[' + p.bt.ptype + ']</i>' : '')
+        + '<span style="font-size:13px">' + p.bt.name + '</span></div>'
+        + '<div class="dbt-gs">重叠组：' + gs + '</div>'
+        + p.hits.slice(0, 4).map(x => '<div class="dbt-k">· ' + (x.k || x.t || '') + '</div>').join('')
+        + '<span class="dbt-ro" onclick="var e=this.nextElementSibling;e.style.display=e.style.display===\'block\'?\'none\':\'block\'">▸ 展开原文</span>'
+        + '<div class="dbt-raw">' + (p.bt.raw || []).map(x => x.t).join('\n') + '</div>'
+        + '</div>';
+    });
+    L.innerHTML = h;
+  });
+}
 function bpExpand(cd){
   const bt = cd.bt;   // 12-02用户14:55裁决：展开区=原文+判定注释（标题行/徽章去重——拍名+胶囊已在书流折叠态）
   let h = '';
@@ -947,7 +1020,12 @@ function bpExpand(cd){
   }
   const js = bt.mats.filter(m => m.judge).map(m => '<div class="bpc-judge">▸ ' + (m.k || m.t || '').slice(0, 14) + '｜' + m.w + '·' + m.s + '·' + m.g + '·' + m.f + '<br><span style="color:var(--tx3)">' + m.judge + '</span></div>');
   if(js.length) h += '<div class="bpc-sec">判定注释（' + js.length + '条）</div>' + js.join('');
-  return h;   // 展开=原文+每条素材的判定注释（12-02用户令：注释入SOP候选——审判定链）
+  const _dbi = cd.bi !== undefined ? cd.bi : CURB;
+  if(DATA.beats && DATA.beats[_dbi]){
+    const _pr = dbtPeers(_dbi, bt.n, 'all');
+    if(_pr && _pr.out.length) h += '<div class="bpc-dbtbtn" onclick="event.stopPropagation();go(\'#/dbt/' + _dbi + '/' + bt.n + '\')">跨书调度对照 ▸ ' + _pr.out.length + ' 拍</div>';
+  }
+  return h;   // 展开=原文+判定注释+跨书对照入口（12-02实装）
 }
 function tCard(e){
   const d = document.createElement('div');
