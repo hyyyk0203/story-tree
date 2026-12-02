@@ -413,7 +413,8 @@ async function decBuf(url){
   }).catch(()=>{});
   return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(buf,0,12)}, KEY, buf.slice(12));
 }
-const decText = async u => new TextDecoder().decode(await decBuf(u));
+const _vq = (location.search.match(/v=(\d+)/) ? '?v=' + location.search.match(/v=(\d+)/)[1] : '');   // 12-02数据缓存穿透：数据URL挂?v联动页面版本——防HTTP缓存max-age=600串旧拍名
+const decText = async u => new TextDecoder().decode(await decBuf(u + _vq));
 const decJSON = async u => JSON.parse(await decText(u));
 
 function gateShow(err){
