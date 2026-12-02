@@ -51,6 +51,7 @@ a{color:inherit;text-decoration:none}
 .brow .br-n{font-size:12px;color:var(--gold);letter-spacing:1px}
 .brow .br-t{font-size:14.5px;font-weight:600;margin-top:2px}
 .brow .br-m{font-size:11px;color:var(--metac);margin-top:4px;letter-spacing:.5px}
+.bpc-judge{font-size:11.5px;line-height:1.6;background:var(--bgsoft);border-left:2px solid var(--line);padding:6px 9px;margin-bottom:4px;border-radius:0 4px 4px 0}
 /* 树结果·紧凑节拍卡（点击页内展开/收起） */
 .bpc2{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:border-color .2s}
 .bpc2:hover,.bpc2.open{border-color:var(--gold)}
@@ -73,6 +74,7 @@ a{color:inherit;text-decoration:none}
 /* 拍卡（一拍一卡·素材小卡阵列） */
 .bpk .mc-mats{margin-top:2px}
 .bpk .bmat{margin-bottom:3px;padding:4px 9px;border-left:2.5px solid;border-radius:4px;background:var(--bgsoft)}
+.wcol-hi{--wc:#e5484d}.wcol-lo{--wc:#9aa0a6}.wcol-ca{--wc:#c084fc}.wcol-su{--wc:#4CAF6E}.wcol-by{--wc:#5b9bd5}   /* 高位红/低位灰/载体紫/支援绿/旁观蓝 */
 .bpk .bpc-err{position:absolute;right:10px;bottom:8px}
 .mc-loc2{font-size:10px;color:var(--metac);letter-spacing:1px}
 .mc-loc3{font-size:10px;color:var(--gold2);letter-spacing:1px;margin-left:6px}
@@ -96,8 +98,11 @@ a{color:inherit;text-decoration:none}
 /* 标错三件套 */
 .bpc-err{float:right;font-size:11px;color:var(--soft);border:1px solid #4a4a52;border-radius:4px;padding:1px 9px;letter-spacing:1px;background:none;cursor:pointer}
 .bpc-err:hover{border-color:var(--gold);color:var(--gold2)}
-.bpc2.errmark{border-color:#d93050}
-.bpc2.errmark .bpc-err{border-color:#d93050;color:#d93050}
+/* 标错视觉反馈（修.bpc2旧类名bug：拍卡实际类=matc bpk） */
+.matc.errmark{border-color:#d93050;box-shadow:0 0 0 1px #d93050 inset}
+.matc.errmark .mc-loc{color:#d93050}
+.matc.errmark .bpc-err{border-color:#d93050;color:#d93050;background:rgba(217,48,80,.12)}
+.matc.errmark .bpc-err::after{content:' ✓已标'}
 .bt-tools{display:flex;gap:10px;align-items:center;margin:10px 0 4px;flex-wrap:wrap}
 .bt-tk{font-size:11px;color:var(--soft);letter-spacing:1px}
 .bt-tb{font-size:11px;color:var(--gold2);border:1px solid var(--goldborder);border-radius:4px;padding:3px 12px;letter-spacing:1px;background:none;cursor:pointer}
@@ -385,8 +390,23 @@ function verifyLocal(pw){
   return deriveKey(pw).then(k => crypto.subtle.decrypt({name:'AES-GCM', iv:raw.slice(0,12)}, k, raw.slice(12))).then(() => true).catch(() => false);
 }
 async function decBuf(url){
-  const b = await (await fetch(url)).arrayBuffer();   // 默认缓存：数据未变=etag304秒到（0字节传输）
-  return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
+  // 双段式（12-02用户拍板机制：先亮旧数据+后台对比，变了才换）：
+  // ①force-cache：本地有旧缓存=零等待秒回旧版（页面立即亮旧数据，绝不显示"缓存中"）
+  // ②后台etag协商对比：数据没变=304零字节（无事发生）；变了=拉新版到货后自动刷新页面
+  let buf = null;
+  try { buf = await (await fetch(url, {cache:'force-cache'})).arrayBuffer(); } catch(e){}
+  if(!buf){
+    const b = await (await fetch(url)).arrayBuffer();   // 首次无缓存：正常下载（etag协商304友好）
+    return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
+  }
+  // 有旧缓存：后台对比线上版（默认fetch=etag协商）
+  fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(b2 => {
+    if(b2 && b2.length !== buf.length){
+      window.__dataDirty = (window.__dataDirty || 0) + 1;   // 该库有新版
+      if(window.__appOn){ setTimeout(() => location.reload(), 300); }   // 已在站内=静默重载换新
+    }
+  }).catch(()=>{});
+  return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(buf,0,12)}, KEY, buf.slice(12));
 }
 const decText = async u => new TextDecoder().decode(await decBuf(u));
 const decJSON = async u => JSON.parse(await decText(u));
@@ -467,15 +487,17 @@ function route(){
   const h = location.hash || '#/home';
   const parts = h.replace('#/', '').split('/');
   const head = parts[0] || 'home';
-  if(!DATA._loaded && head !== 'home' && head !== 'libq'){
+  const needMap = {tree:'beats', slib:'beats', scan:'scan', cards:'cards', lib:'lib'};
+  const need = needMap[head];
+  if(need && !((DATA[need] || []).length)){
     showSection('缓存中', () => {
-      const L = $('#listview'); L.innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2);font-size:14px">数据还在后台缓存中（可以挂着不动）——到货后本页自动出现内容，无需刷新。</div>';
+      const L = $('#listview'); L.innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2);font-size:14px">这块的数据还在后台缓存中（其余块不受影响）——到货后本页自动出现内容，无需刷新。</div>';
     });
     return;
   }
   if(head === 'home'){ showHome(); return; }
   if(head === 'tree'){
-    if(parts.length > 1 && /^\d+$/.test(parts[1])){ CURB = +parts[1]; showSection('素材库', renderTags); }
+    if(parts.length > 1 && /^\d+$/.test(parts[1])){ CURB = +parts[1]; TF = {role:null, slot:null, grp:null, f:null}; showSection('素材库', renderTags); }   // URL锁书=清筛选（书条切换同款）
     else { CURB = -1; showSection('素材库', renderTags); }   // 无参=直接树·默认全部聚合
     return;
   }
@@ -527,16 +549,16 @@ $('#backbtn').addEventListener('click', () => {
 
 // ---------- 主页 ----------
 function buildHome(){
-  const ld = DATA._loaded;
-  const total = DATA.lib.reduce((a,g) => a + g.books.length, 0);
-  const nscenes = DATA.cards.reduce((a,b) => a + b.scenes.length, 0);
-  $('#st3').textContent = ld ? nscenes : '…';
-  $('#st4').textContent = ld ? total : '…';
+  const bkOk = (DATA.beats || []).length > 0, scOk = (DATA.scan || []).length > 0, cdOk = (DATA.cards || []).length > 0, lbOk = (DATA.lib || []).length > 0;
+  const total = lbOk ? DATA.lib.reduce((a,g) => a + g.books.length, 0) : 0;
+  const nscenes = cdOk ? DATA.cards.reduce((a,b) => a + b.scenes.length, 0) : 0;
+  $('#st3').textContent = cdOk ? nscenes : '…';
+  $('#st4').textContent = lbOk ? total : '…';
   const C = [
-    ['01','素材库','分类入口：素材库 → 追妻火葬场 → 书 → 四层漏斗（发出者→槽→组→式）', ld ? ((DATA.beats || []).length + '本 · ' + (DATA.beats || []).reduce((s,b) => s + (b.chapters || []).reduce((a,c) => a + c.beats.length, 0), 0) + '拍') : '缓存中…','进入','slib'],
-    ['02','每日扫榜','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新，按日期归档', ld ? DATA.scan.length + '日存档' : '缓存中…','进入','scan'],
-    ['03','拆文库','V32拍卡在线研读 · 拍级四槽（事件/天平/预期/账本）× 场级升维', ld ? nscenes + '场' : '缓存中…','研读','cards'],
-    ['04','原文库','按入库时间归档 · 书名关键词搜索 · 全文在线可读', ld ? total + '本' : '缓存中…','读','lib'],
+    ['01','素材库','分类入口：素材库 → 追妻火葬场 → 书 → 四层漏斗（发出者→槽→组→式）', bkOk ? ((DATA.beats || []).length + '本 · ' + (DATA.beats || []).reduce((s,b) => s + (b.chapters || []).reduce((a,c) => a + c.beats.length, 0), 0) + '拍') : '素材库缓存中…','进入','slib'],
+    ['02','每日扫榜','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新，按日期归档', scOk ? DATA.scan.length + '日存档' : '扫榜缓存中…','进入','scan'],
+    ['03','拆文库','V32拍卡在线研读 · 拍级四槽（事件/天平/预期/账本）× 场级升维', cdOk ? nscenes + '场' : '拆文缓存中…','研读','cards'],
+    ['04','原文库','按入库时间归档 · 书名关键词搜索 · 全文在线可读', lbOk ? total + '本' : '原文缓存中…','读','lib'],
   ];
   $('#cards').innerHTML = C.map(c =>
     '<div class="card serif" data-go="#/' + c[5] + '"><div class="no">' + c[0] + '</div>'
@@ -759,12 +781,12 @@ function tRefresh(){
     bc.innerHTML = h;
   }
   const btAll = agg ? {chapters: DATA.beats.flatMap((b,bi)=>(b.chapters||[]).map(c=>({_t:c.title, _bk:b.book||('书'+(bi+1)), beats:c.beats, mats:null})))} : (DATA.beats[CURB] || DATA.beats[0]);
-  // 层1发出者 + 层2槽 chips
+  // 层1发出者 + 层2槽 chips（12-02 02:06用户拍板终版：四层数字=拍级统计——chip数字=点击后列表出现的拍数，与底部拍数100%一致；计数0隐藏）
   const roleCnt = {}, slotCnt = {};
-  btAll.chapters.forEach(c => c.beats.forEach(bt => bt.mats.forEach(m => {
-    roleCnt[m.w] = (roleCnt[m.w] || 0) + 1;
-    slotCnt[m.s] = (slotCnt[m.s] || 0) + 1;
-  })));
+  btAll.chapters.forEach(c => c.beats.forEach(bt => {
+    [...new Set(bt.mats.filter(m => !TF.slot || m.s === TF.slot).map(m => m.w))].forEach(w => roleCnt[w] = (roleCnt[w] || 0) + 1);
+    [...new Set(bt.mats.filter(m => !TF.role || m.w === TF.role).map(m => m.s))].forEach(s => slotCnt[s] = (slotCnt[s] || 0) + 1);
+  }));
   const rc = document.getElementById('trole');
   if(rc){
     let h = '<span class="tchip' + (!TF.role ? ' on' : '') + '" onclick="TF.role=null;TF.slot=null;TF.grp=null;TF.f=null;tRefresh()">全部</span>';
@@ -780,13 +802,14 @@ function tRefresh(){
     sc.innerHTML = h;
   }
   const grpCnt = {};
-  btAll.chapters.forEach(c => c.beats.forEach(bt => bt.mats.forEach(m => {
-    if(!TF.role || m.w === TF.role){ if(!TF.slot || m.s === TF.slot) grpCnt[m.g] = (grpCnt[m.g] || 0) + 1; }
-  })));
+  btAll.chapters.forEach(c => c.beats.forEach(bt => {
+    [...new Set(bt.mats.filter(m => (!TF.role || m.w === TF.role) && (!TF.slot || m.s === TF.slot)).map(m => m.g))].forEach(g => grpCnt[g] = (grpCnt[g] || 0) + 1);
+  }));
   const gc = document.getElementById('tgrp');
   if(gc){
     let h = '<span class="tchip' + (!TF.grp ? ' on' : '') + '" onclick="TF.grp=null;TF.f=null;tRefresh()">组全部</span>';
-    Object.entries(grpCnt).sort((a, b) => b[1] - a[1]).forEach(([g, n]) =>
+    const STD14 = ['压迫','反击','挽回','失察','入侵','构陷','伪装表演','支援','受难','预期弧','态度','信物','判决','崩溃'];
+    Object.entries(grpCnt).filter(x => STD14.includes(x[0])).sort((a, b) => b[1] - a[1]).forEach(([g, n]) =>
       h += '<span class="tchip' + (TF.grp === g ? ' on' : '') + '" onclick="TF.grp=\'' + g + '\';TF.f=null;tRefresh()">' + g + ' ' + n + '</span>');
     gc.innerHTML = h;
   }
@@ -794,15 +817,19 @@ function tRefresh(){
   if(fc){
     if(TF.grp){
       const fCnt = {};
-      btAll.chapters.forEach(c => c.beats.forEach(bt => bt.mats.forEach(m => {
-        if(m.g !== TF.grp) return;
-        if(TF.role && m.w !== TF.role) return;
-        if(TF.slot && m.s !== TF.slot) return;
-        fCnt[m.f] = (fCnt[m.f] || 0) + 1;
-      })));
+      btAll.chapters.forEach(c => c.beats.forEach(bt => {
+        [...new Set(bt.mats.filter(m => m.g === TF.grp && (!TF.role || m.w === TF.role) && (!TF.slot || m.s === TF.slot)).map(m => m.f))].forEach(f => fCnt[f] = (fCnt[f] || 0) + 1);
+      }));
       let h = '<span class="tchip' + (!TF.f ? ' on' : '') + '" onclick="TF.f=null;tRefresh()">式全部</span>';
-      Object.entries(fCnt).sort((a, b) => b[1] - a[1]).forEach(([f, n]) =>
+      const fs = Object.entries(fCnt).sort((a, b) => b[1] - a[1]);
+      const FLIM = 5;
+      if(!window.__fkw) window.__fkw = false;
+      const show = window.__fkw ? fs : fs.slice(0, FLIM);
+      show.forEach(([f, n]) =>
         h += '<span class="tchip' + (TF.f === f ? ' on' : '') + '" onclick="TF.f=\'' + f + '\';tRefresh()">' + f + ' ' + n + '</span>');
+      if(fs.length > FLIM){
+        h += '<span class="tchip tmore" onclick="window.__fkw=!window.__fkw;tRefresh()">' + (window.__fkw ? '…收' : '…+' + (fs.length - FLIM)) + '</span>';
+      }
       fc.innerHTML = h; fc.style.display = '';
     } else {
       fc.innerHTML = '<span class="thint">→ 选功能组后出式</span>'; fc.style.display = '';
@@ -820,7 +847,7 @@ function tRefresh(){
       gi++;
     }));
   });
-  const BATCH = 200;
+  const BATCH = 300;   // 单本最多190拍=一次全出无展开钮；多本全部模式分批防卡
   const more = document.createElement('button'); more.className = 'bt-tb'; more.style.cssText = 'display:block;margin:14px auto;padding:8px 20px';
   const flush = () => {
     const n = Math.min(BATCH, pool.length - window.__rendered);
@@ -833,9 +860,10 @@ function tRefresh(){
     more.onclick = () => { flush(); if(window.__rendered < pool.length){ more.textContent = '展开剩余 ' + (pool.length - window.__rendered) + ' 拍'; } else { more.remove(); } };
     L.appendChild(more);
   }
+  const bc2 = document.getElementById('becnt'); if(bc2) bc2.textContent = BErr.get().length;
   if(cnt2) cnt2.innerHTML = '<b>' + cards + '</b> 拍' + (TF.role || TF.slot ? ' · ' + (TF.role || '') + (TF.slot ? '·' + TF.slot : '') : (agg ? ' · 全部书' : ''));
 }
-// 拍卡：一拍一卡，素材小卡阵列在卡内，点卡展开原文+关联标签
+// 拍卡：一拍一卡，素材小卡阵列在卡内，点卡展开原文（关联标签区已删——12-02用户裁决）
 const SLOTC = {'动作':'#d97757','台词':'#e0b25c','台词·转':'#d4bf8a','神态':'#9aa3b5','心理':'#7f8ea8','画面':'#6f9e6f','旁白':'#a8a196','回忆':'#8b7fb8','预期':'#c58fb0','群像':'#b5a16f','信息差':'#5f9ea0','设定':'#8f9296','判词':'#d93050','事件':'#9aa3b5'};
 function bpCard(cd){
   const bt = cd.bt;
@@ -847,7 +875,7 @@ function bpCard(cd){
   const sel = TF.role || TF.slot || TF.grp;
   const curm = sel ? mats : allMats;
   const slots = [...new Set(curm.map(m => m.s))];
-  const grps = [...new Set(curm.map(m => m.g + (m.f ? '·' + m.f : '')))];
+  const grps = [...new Set(curm.map(m => m.g))];   // 12-02用户拍板：头行只显示组不带式（式留在素材小卡，防冲突）
   d.innerHTML = '<div class="mc-top"><span class="mc-loc">' + cd.ch + ' · 拍' + bt.n + '</span>'
     + '<span class="mc-loc2">' + slots.map(s => '<i style="color:' + (SLOTC[s] || '#b08d57') + '">' + s + '</i>').join(' ') + '</span>'
     + '<span class="mc-loc3">' + grps.map(g => '<i>' + g + '</i>').join(' ') + '</span>'
@@ -858,14 +886,18 @@ function bpCard(cd){
     + '<div class="bpc-x" style="display:none"></div>';
   // 注释行
   const anns = [...new Set(mats.filter(m => m.ann).map(m => m.ann))];
-  d.querySelector('.mc-ann').innerHTML = anns.length ? '◎ ' + anns.join(' · ') : '';
+  const bys = bt.by ? Object.values(bt.by) : [];   // 12-02用户拍板：折叠也显示拍级注释（展开=原文）
+  const allA = [...new Set([...bys, ...anns])];
+  d.querySelector('.mc-ann').innerHTML = allA.length ? '◎ ' + allA.join(' · ') : '';
   // 素材小卡阵列
   const mm = d.querySelector('.mc-mats');
   mats.forEach(m => {
     const col = SLOTC[m.s] || '#b08d57';
-    const b = document.createElement('div'); b.className = 'bmat';
-    b.setAttribute('style', 'border-left-color:' + col);
-    b.innerHTML = '<div class="bm-s" style="color:' + col + '">' + m.s + ' · ' + m.w + ' <i class="bm-g">' + (m.g ? m.g + '·' + (m.f || '') : '') + '</i></div>'
+    const wcls = ({'高位':'wcol-hi','低位':'wcol-lo','载体':'wcol-ca','支援方':'wcol-su','旁观者':'wcol-by'})[m.w] || 'wcol-lo';
+    const b = document.createElement('div'); b.className = 'bmat ' + wcls;
+    b.setAttribute('style', 'border-left-color:var(--wc)');
+    b.title = m.judge || '';   // 悬停即见四层判定注释（12-02用户拍板SOP候选）
+    b.innerHTML = '<div class="bm-s" style="color:' + col + '">' + m.s + ' · <b style="color:var(--wc)">' + m.w + '</b> <i class="bm-g">' + (m.g ? m.g + (m.f ? '·' + m.f : '') : '') + '</i></div>'
       + '<div class="bm-t">' + (m.k || m.t || '') + '</div>';
     mm.appendChild(b);
   });
@@ -891,17 +923,14 @@ function bpExpand(cd){
   const bt = cd.bt, w = TF.role;
   let h = '';
   const title = w ? ((bt.by && bt.by[w]) || bt.name) : bt.name;
-  h += '<div class="mc-bt">' + title + '</div>';
+  const ptc = {入账:'#6aa1ff', 加码:'#ff6a7a', 变阵:'#ffa94d', 落词:'#c084fc', 收拍:'#8ce99a'};
+  h += '<div class="mc-bt">' + title + (bt.ptype ? ' <span style="font-size:10.5px;color:' + (ptc[bt.ptype] || '#999') + ';border:1px solid ' + (ptc[bt.ptype] || '#bbb') + ';border-radius:8px;padding:0 6px;vertical-align:middle">' + bt.ptype + '</span>' : '') + '</div>';
   if(bt.raw.length){
     h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
   }
-  const lk = (DATA.bl && DATA.bl[(cd.bi !== undefined ? cd.bi : CURB) + '/' + cd.gi]) || [];
-  const flk = lk.filter(e => (!TF.role || e.角色 === TF.role) && (!TF.slot || e.大类 === TF.slot));
-  if(flk.length){
-    h += '<div class="bpc-sec">关联标签' + (TF.role ? ' · ' + TF.role + '的' : '') + (TF.slot ? ' · ' + TF.slot + '的' : '') + '</div>';
-    h += '<div class="bpc-lk">' + flk.map(e => '『' + (e.角色 ? e.角色 + '·' : '') + e.大类 + '·' + e.中类 + (e.小类 ? '·' + e.小类 : '') + '』').join(' ') + '</div>';
-  }
-  return h;
+  const js = bt.mats.filter(m => m.judge).map(m => '<div class="bpc-judge">▸ ' + (m.k || m.t || '').slice(0, 14) + '｜' + m.w + '·' + m.s + '·' + m.g + '·' + m.f + '<br><span style="color:var(--tx3)">' + m.judge + '</span></div>');
+  if(js.length) h += '<div class="bpc-sec">判定注释（' + js.length + '条）</div>' + js.join('');
+  return h;   // 展开=原文+每条素材的判定注释（12-02用户令：注释入SOP候选——审判定链）
 }
 function tCard(e){
   const d = document.createElement('div');
@@ -934,14 +963,18 @@ function renderCatList(){
   $('#sec-title').innerHTML = '素材<em>库</em>';
   const nb = (DATA.beats || []).length;
   const np = nb ? DATA.beats.reduce((s,b) => s + (b.chapters || []).reduce((a,c) => a + c.beats.length, 0), 0) : 0;
-  $('#sec-sub').textContent = '分类入口 · 追妻火葬场系 · 共' + nb + '本 ' + np + '拍';
+  $('#sec-sub').textContent = '分类入口 · 追妻火葬场系' + nb + '本' + np + '拍 + 新人设亲情虐' + qjB.length + '本' + qjP + '拍';
   const L = $('#listview'); L.innerHTML = '';
   if(!nb){ L.innerHTML = '<div class="serif" style="padding:18px;color:var(--gold2)">数据还在后台缓存中——到货后自动出现。</div>'; return; }
-  const cats = [['追妻火葬场', '爱意系列全本 · 拍级四层漏斗（发出者→槽→组→式）· 1210拍素材卡', nb + '本 · ' + np + '拍']];
+  const qjB = (DATA.beats || []).filter(b => b.cat === '新人设·亲情虐');
+  const qjP = qjB.reduce((s, b) => s + b.chapters.reduce((a, c) => a + c.beats.length, 0), 0);
+  const cats = [
+    ['追妻火葬场', '爱意系列全本 · 拍级四层漏斗（发出者→槽→组→式）· 1210拍素材卡', nb + '本 · ' + np + '拍'],
+    ['新人设·亲情虐', '千金基底 · 家庭身份战场 · 反击型女主 · 四拍型节拍（入账/加码/变阵/落词）', qjB.length + '本 · ' + qjP + '拍']];
   cats.forEach(c => {
     const d = document.createElement('div'); d.className = 'item serif';
     d.innerHTML = '<div class="dt">『' + c[0] + '』</div><div class="dz">' + c[1] + '</div><div class="go">→</div>';
-    d.onclick = () => go('#/tree');
+    d.onclick = () => go(c[0] === '新人设·亲情虐' ? '#/tree/7' : '#/tree');   // 新分类卡→锁千金书（beats[7]）·爱意卡→7本聚合
     L.appendChild(d);
   });
 }
@@ -982,14 +1015,14 @@ function renderTags(){
   if(ex) ex.onclick = () => {
     const arr = BErr.get();
     const txt = arr.length ? JSON.stringify(arr.map(x => ({书: x.书, 拍: x.拍, 章: x.章, 注释: x.拍名})), null, 1) : '[]';
-    const blob = new Blob([txt], {type: 'application/json'});
+    const blob = new Blob([txt], {type: 'text/plain'});
     const url = URL.createObjectURL(blob);
-    const a2 = document.createElement('a'); a2.href = url; a2.download = '标错单.json';
+    const a2 = document.createElement('a'); a2.href = url; a2.download = '标错单.txt';
     document.body.appendChild(a2); a2.click(); a2.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   };
   const cl = document.getElementById('beclear');
-  if(cl) cl.onclick = () => { if(confirm('清空全部标错标记？')){ BErr.save([]); tRefresh(); } };
+  if(cl) cl.onclick = () => { if(confirm('清空全部标错标记？')){ BErr.save([]); window.__bkw = false; renderTags(); } };
   tRefresh();
 }
 
