@@ -3,10 +3,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
 <title>写作驾驶舱</title>
-<link rel="preload" href="j/mod/tree.js" as="script">
-<link rel="preload" href="j/mod/scan.js" as="script">
-<link rel="preload" href="j/mod/cards.js" as="script">
-<link rel="preload" href="j/mod/lib.js" as="script">   <!-- 12-03修卡顿：进站并行预取模块——点卡零网络秒开（此前点卡才网络拉js=首次点击卡几秒） -->
 <style>
 /* ============ 新站v2·干净主壳（2026-12-03用户拍板重写） ============
    纪律：①架构纯代码不轻改 ②数据一册一扔旧文件永不改 ③模块化j/mod/*.js各管各的
@@ -91,6 +87,12 @@ body{background:var(--bg);color:var(--paper);font-family:"Songti SC","STSong","S
 .scan-book{margin-bottom:18px}
 .scan-book .bt{font-size:14.5px;color:var(--paper);margin-bottom:6px}
 .scan-book p{font-size:13.5px;line-height:1.8;color:var(--dim);margin-bottom:4px}
+/* ============ 扫榜（照搬旧版vault） ============ */
+.scan-sec{font-size:15px;color:var(--gold2);letter-spacing:2px;margin:26px 0 10px}
+.scan-note{font-size:12px;color:var(--metac);margin:4px 0 10px;line-height:1.7}
+.scan-book{margin:10px 0 18px}
+.scan-book .bt{font-size:16.5px;font-weight:600;letter-spacing:1px;color:var(--gold2);margin-bottom:10px;line-height:1.6}
+.scan-book p{font-size:14.5px;line-height:1.85;color:var(--scanp);margin:0 0 3px}
 /* ============ 场卡（照搬旧版vault——用户认证舒服那套） ============ */
 .scenehead{margin:8px 0 4px}
 .scenehead .st{font-size:19px;font-weight:600;letter-spacing:2px;color:var(--paper)}
@@ -182,10 +184,21 @@ async function decMain(p){                      // 12-03第2步抓到架构级bu
     return await r.arrayBuffer();
   }catch(e){ return fetchAny(p); }             // 主源挂/超时才走镜像兜底
 }
-async function loadMod(name){                   // 模块js按需加载（明文js，改哪个模块只失效哪个文件缓存）
+const MODTXT = {};                               // 模块文本内存缓存（进站预热放这——弱网点卡零等待）
+async function warmMods(){                      // 12-03 01:46修：TA实测0.1KB/s网络下script单源加载超时断——三源竞速后台预热进内存
+  for(const n of ['tree','scan','cards','lib']){
+    fetchAny('j/mod/' + n + '.js?v=' + VER).then((b) => { MODTXT[n] = new TextDecoder().decode(b); }).catch(() => {});
+  }
+}
+async function loadMod(name){                   // 模块加载：预热内存→三源竞速拉→Function执行（不再用script标签——弱网根治）
   if(MOD[name]) return MOD[name];
-  await new Promise((ok, no) => { const s = document.createElement('script');
-    s.src = 'j/mod/' + name + '.js?v=' + VER; s.onload = ok; s.onerror = no; document.head.appendChild(s); });   // 模块js挂ver键（12-03：改模块=ver+1自动穿浏览器缓存）
+  let txt = MODTXT[name];
+  if(!txt){
+    const b = await fetchAny('j/mod/' + name + '.js?v=' + VER);   // 三源竞速：CDN谁快走谁
+    txt = new TextDecoder().decode(b);
+  }
+  (new Function(txt))();                        // 模块自身往MOD挂载
+  if(!MOD[name]) throw new Error(name + '未注册');
   return MOD[name];
 }
 
@@ -253,6 +266,7 @@ async function boot(){
   $('#gate').style.display = 'none'; $('#app').style.display = 'block';   // 12-03修bug2：先渲染后取数（刷新黑屏根治——渲染永不等网络）
   buildHome();
   loadIndex().then(() => { buildHome(); route(); checkVer(); });           // 索引秒回渲染→后台查ver戳（新数据自动现·原链接永久有效）
+  warmMods();                                    // 进站预热（12-03 01:46弱网实测0.1KB/s——模块提前后台竞速进内存）
 }
 function gateShow(err){
   $('#gate').style.display = 'flex'; $('#app').style.display = 'none';
@@ -269,7 +283,7 @@ async function tryPw(){
     IX = JSON.parse(new TextDecoder().decode(pt));
     localStorage.setItem(PW_KEY, pw);
     $('#gate').style.display = 'none'; $('#app').style.display = 'block';
-    buildHome(); route();
+    buildHome(); route(); warmMods();               // 进站即三源竞速预热模块（弱网点卡零等待）
   }catch(e){ gateShow(true); }
 }
 $('#pw').addEventListener('keydown', (e) => { if(e.key === 'Enter') tryPw(); });
