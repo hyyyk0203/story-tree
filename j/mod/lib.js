@@ -45,11 +45,12 @@ MOD.lib = {
   async readBook(gi){
     const books = this.flat();
     const b = books[gi]; if(!b){ toast('书目不存在'); return; }
-    let book = this.cache[gi];
-    if(!book){
-      try{ book = await decJSON('j/data/lib/' + b.m.f); this.cache[gi] = book; }
-      catch(e){ book = null; }
+    let d = this.cache[gi];
+    if(!d){
+      try{ d = await decJSON('j/data/lib/' + b.m.f); this.cache[gi] = d; }
+      catch(e){ d = null; }
     }
+    const book = d ? {t: d.title, k: d.kchars, b: d.body} : null;   // 12-03第2步：b/册字段映射（title/kchars/body→t/k/b——原册字节零改动）
     showSection('原文<em>库</em> · ' + (b.t || '').slice(0, 12), '在线全文 · 约' + (b.k || '?') + '千字', (L, V) => {
       L.style.display = 'none'; V.style.display = 'block';
       if(!book){ V.innerHTML = '<div class="scan-note">正文拉取失败</div>'

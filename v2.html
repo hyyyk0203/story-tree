@@ -121,6 +121,7 @@ const SOURCES = ['https://hyyyk0203.github.io/story-tree/',
                  'https://cdn.jsdelivr.net/gh/hyyyk0203/story-tree@main/',
                  'https://gcore.jsdelivr.net/gh/hyyyk0203/story-tree@main/'];
 let KEY = null, IX = null;                     // IX=总索引（ix.enc，唯一小文件，更新数据才重写它）
+const IXQ = (location.search.match(/v=(\d+)/) ? '?v=' + location.search.match(/v=(\d+)/)[1] : '');   // 索引缓存键跟随页面v号（12-03第2步实测抓到：ix.enc更新后旧缓存锁住空索引——页面换键=索引换缓存键）
 const MOD = {};                                // 模块注册表（各j/mod/*.js往里挂）
 const toast = (m) => { const t = $('#toast'); t.textContent = m; t.style.display = 'block';
   clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 2200); };
@@ -221,7 +222,7 @@ async function tryPw(){
   const k = await derive(pw);
   try{                                                    // 口令验证=解得开ix.enc即对
     KEY = k;
-    const b = await fetchAny('j/data/ix.enc');
+    const b = await fetchAny('j/data/ix.enc' + IXQ);
     const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, k, b.slice(12));
     IX = JSON.parse(new TextDecoder().decode(pt));
     localStorage.setItem(PW_KEY, pw);
@@ -231,7 +232,7 @@ async function tryPw(){
 }
 $('#pw').addEventListener('keydown', (e) => { if(e.key === 'Enter') tryPw(); });
 async function loadIndex(){                      // 索引3KB：秒到；数据更新=只重写此文件
-  try{ IX = await decJSON('j/data/ix.enc'); }catch(e){ IX = {beats:[], scan:[], cards:[], lib:[]}; }
+  try{ IX = await decJSON('j/data/ix.enc' + IXQ); }catch(e){ IX = {beats:[], scan:[], cards:[], lib:[]}; }
 }
 window.addEventListener('hashchange', () => route());   // 单一路由入口（12-03修）：右滑/返回键的back同样触发hashchange——此前popstate+hashchange双挂=一次右滑跑两遍route（卡顿+右滑失灵的根）。箭头包装=永远调用防抖后的route
 let _lastRoute = '';
