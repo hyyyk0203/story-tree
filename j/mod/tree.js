@@ -156,6 +156,8 @@ function bpExpand(cd){
   const title = w ? ((bt.by && bt.by[w]) || bt.name) : bt.name;
   h += '<div class="mc-bt">' + title + '</div>';
   if(bt.nnote) h += '<div class="mc-ann" style="display:block">▸ ' + bt.nnote + '</div>';
+  const js = bt.mats.filter(m => m.judge).map(m => '<div class="bpc-judge">▸ ' + (m.k || m.t || '').slice(0, 14) + '｜' + m.w + '·' + m.s + '·' + m.g + '·' + (m.f || '') + '<br><span style="color:var(--tx3)">' + m.judge + '</span></div>');
+  if(js.length) h += '<div class="bpc-sec">判定注释</div>' + js.join('');
   if(bt.raw && bt.raw.length){
     h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
   }
@@ -212,7 +214,7 @@ MOD.tree = {
       }catch(e){ V.innerHTML = '<div class="scan-note">树卷拉取失败</div>'
         + '<div class="endcap serif" onclick="MOD.tree.show(' + ci + ')">〔 重试 〕</div>'; return; }
       window.BT = done; window.BTF = vols.map(v => v.f); window.CURB = -1; window.TF = {role: null, slot: null, grp: null, f: null};
-      decJSON('j/data/beats/BL01.enc').then(b => { window.BL = b; }).catch(() => { window.BL = null; });   // 关联标签后台懒加载
+      decJSON('j/data/beats/BL02.enc').then(b => { window.BL = b; }).catch(() => { window.BL = null; });   // 关联标签后台懒加载
       const np = vols.reduce((s, v) => s + v.nv, 0);
       const html = ''
         + '<div class="tlayer"><div class="tll">书</div><div class="tchips" id="tbook"></div></div>'
