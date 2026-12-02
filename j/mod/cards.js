@@ -4,8 +4,8 @@ const hl = s => String(s).replace(/【([^】]+)】/g, '<b>【$1】</b>');   // �
 MOD.cards = {
   cache: {},
   route(parts, IX){
-    if(parts.length >= 2 && /^\\d+$/.test(parts[0]) && /^\\d+$/.test(parts[1])) return this.scene(+parts[0], +parts[1]);
-    if(parts.length && /^\\d+$/.test(parts[0])) return this.book(+parts[0]);
+    if(parts.length >= 2 && /^\d+$/.test(parts[0]) && /^\d+$/.test(parts[1])) return this.scene(+parts[0], +parts[1]);
+    if(parts.length && /^\d+$/.test(parts[0])) return this.book(+parts[0]);
     this.list();
   },
   list(){
