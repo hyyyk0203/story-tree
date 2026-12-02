@@ -406,13 +406,7 @@ async function decBuf(url){
       if(window.__appOn){ setTimeout(() => location.reload(), 300); }   // 已在站内=静默重载换新
     }
   }).catch(()=>{});
-  try{
-    return await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(buf,0,12)}, KEY, buf.slice(12));
-  }catch(e){
-    // 损坏自愈（12-02实锤bug：手机缓存条目损坏force-cache永拿且无自愈→素材库永远缓存中）
-    const b = await (await fetch(url, {cache:'reload'})).arrayBuffer();
-    return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
-  }
+  return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(buf,0,12)}, KEY, buf.slice(12));
 }
 const decText = async u => new TextDecoder().decode(await decBuf(u));
 const decJSON = async u => JSON.parse(await decText(u));
@@ -929,8 +923,7 @@ function bpExpand(cd){
   const bt = cd.bt, w = TF.role;
   let h = '';
   const title = w ? ((bt.by && bt.by[w]) || bt.name) : bt.name;
-  const ptc = {入账:'#6aa1ff', 加码:'#ff6a7a', 变阵:'#ffa94d', 落词:'#c084fc', 收拍:'#8ce99a'};
-  h += '<div class="mc-bt">' + title + (bt.ptype ? ' <span style="font-size:10.5px;color:' + (ptc[bt.ptype] || '#999') + ';border:1px solid ' + (ptc[bt.ptype] || '#bbb') + ';border-radius:8px;padding:0 6px;vertical-align:middle">' + bt.ptype + '</span>' : '') + '</div>';
+  h += '<div class="mc-bt">' + title + '</div>';
   if(bt.raw.length){
     h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
   }
@@ -969,18 +962,14 @@ function renderCatList(){
   $('#sec-title').innerHTML = '素材<em>库</em>';
   const nb = (DATA.beats || []).length;
   const np = nb ? DATA.beats.reduce((s,b) => s + (b.chapters || []).reduce((a,c) => a + c.beats.length, 0), 0) : 0;
-  $('#sec-sub').textContent = '分类入口 · 追妻火葬场系' + nb + '本' + np + '拍 + 新人设亲情虐' + qjB.length + '本' + qjP + '拍';
+  $('#sec-sub').textContent = '分类入口 · 追妻火葬场系 · 共' + nb + '本 ' + np + '拍';
   const L = $('#listview'); L.innerHTML = '';
   if(!nb){ L.innerHTML = '<div class="serif" style="padding:18px;color:var(--gold2)">数据还在后台缓存中——到货后自动出现。</div>'; return; }
-  const qjB = (DATA.beats || []).filter(b => b.cat === '新人设·亲情虐');
-  const qjP = qjB.reduce((s, b) => s + b.chapters.reduce((a, c) => a + c.beats.length, 0), 0);
-  const cats = [
-    ['追妻火葬场', '爱意系列全本 · 拍级四层漏斗（发出者→槽→组→式）· 1210拍素材卡', nb + '本 · ' + np + '拍'],
-    ['新人设·亲情虐', '千金基底 · 家庭身份战场 · 反击型女主 · 四拍型节拍（入账/加码/变阵/落词）', qjB.length + '本 · ' + qjP + '拍']];
+  const cats = [['追妻火葬场', '爱意系列全本 · 拍级四层漏斗（发出者→槽→组→式）· 1210拍素材卡', nb + '本 · ' + np + '拍']];
   cats.forEach(c => {
     const d = document.createElement('div'); d.className = 'item serif';
     d.innerHTML = '<div class="dt">『' + c[0] + '』</div><div class="dz">' + c[1] + '</div><div class="go">→</div>';
-    d.onclick = () => go(c[0] === '新人设·亲情虐' ? '#/tree/7' : '#/tree');   // 新分类卡→锁千金书（beats[7]）·爱意卡→7本聚合
+    d.onclick = () => go('#/tree');
     L.appendChild(d);
   });
 }
