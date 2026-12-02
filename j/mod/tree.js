@@ -1,9 +1,9 @@
 /* 节拍树模块（2026-12-03 02:05用户拍板：挖git历史929d00b三段式树引擎移植重写——
    四层漏斗（发出者→槽→组→式）+书签条+拍卡流+分批渲染200/批+标错仓库——用户认证的最新版树形态）
    数据：IX.beats扁平8册[{f,name,nv,cat}]——追妻火葬场B01-07 / 新人设·虐爽B08——一本一册旧册永不改 */
-var TF = {role: null, slot: null, grp: null, f: null};   // 四层筛选态（var=挂window供内联onclick）
-var CURB = 0;                                             // 当前漏斗书索引（-1=本分类全部聚合）
-var BT = null, BL = null, CATI = 0;                       // 分类拍数据 / 关联标签 / 当前分类
+window.TF = {role: null, slot: null, grp: null, f: null};   // 四层筛选态（var=挂window供内联onclick）
+window.CURB = 0;                                             // 当前漏斗书索引（-1=本分类全部聚合）
+window.BT = null; window.BL = null;                       // 分类拍数据 / 关联标签 / 当前分类
 var bookOpen = false;
 const BErr = {
   get(){ try{ return JSON.parse(localStorage.getItem('cockpit_berrs') || '[]'); }catch(e){ return []; } },
@@ -11,21 +11,21 @@ const BErr = {
   add(k, obj){ const a = this.get(); if(!a.find(x => x.k === k)){ a.push(Object.assign({k}, obj)); this.save(a); } },
   del(k){ this.save(this.get().filter(x => x.k !== k)); }
 };
-function tReset(){ TF = {role: null, slot: null, grp: null, f: null}; tRefresh(); }
+function tReset(){ window.TF = {role: null, slot: null, grp: null, f: null}; tRefresh(); }
 function tRefresh(){
-  const agg = CURB < 0;
+  const agg = window.CURB < 0;
   // 层0书标签条：全部 + 省略号展开每本书
   const bc = document.getElementById('tbook');
   if(bc){
-    let h = '<span class="tchip' + (agg ? ' on' : '') + '" onclick="CURB=-1;TF={role:null,slot:null,grp:null,f:null};tRefresh()">全部</span>';
-    BT.forEach((b, bi) => {
+    let h = '<span class="tchip' + (agg ? ' on' : '') + '" onclick="window.CURB=-1;window.TF={role:null,slot:null,grp:null,f:null};tRefresh()">全部</span>';
+    window.BT.forEach((b, bi) => {
       const n = (b.chapters || []).reduce((a, c) => a + c.beats.length, 0);
-      h += '<span class="tchip' + (CURB === bi ? ' on' : '') + (window.__bkw ? '' : ' bkh') + '" onclick="CURB=' + bi + ';TF={role:null,slot:null,grp:null,f:null};tRefresh()">' + (b.book || '书' + (bi + 1)) + ' ' + n + '</span>';
+      h += '<span class="tchip' + (window.CURB === bi ? ' on' : '') + (window.__bkw ? '' : ' bkh') + '" onclick="window.CURB=' + bi + ';window.TF={role:null,slot:null,grp:null,f:null};tRefresh()">' + (b.book || '书' + (bi + 1)) + ' ' + n + '</span>';
     });
     h += '<span class="tchip" onclick="window.__bkw=!window.__bkw;tRefresh()">' + (window.__bkw ? '…收' : '…') + '</span>';
     bc.innerHTML = h;
   }
-  const btAll = agg ? {chapters: BT.flatMap((b, bi) => (b.chapters || []).map(c => ({_t: c.title, _bk: b.book || ('书' + (bi + 1)), beats: c.beats})))} : (BT[CURB] || BT[0]);
+  const btAll = agg ? {chapters: window.BT.flatMap((b, bi) => (b.chapters || []).map(c => ({_t: c.title, _bk: b.book || ('书' + (bi + 1)), beats: c.beats})))} : (window.BT[window.CURB] || window.BT[0]);
   const roleCnt = {}, slotCnt = {};
   btAll.chapters.forEach(c => c.beats.forEach(bt => bt.mats.forEach(m => {
     roleCnt[m.w] = (roleCnt[m.w] || 0) + 1;
@@ -33,42 +33,42 @@ function tRefresh(){
   })));
   const rc = document.getElementById('trole');
   if(rc){
-    let h = '<span class="tchip' + (!TF.role ? ' on' : '') + '" onclick="TF.role=null;TF.slot=null;TF.grp=null;TF.f=null;tRefresh()">全部</span>';
+    let h = '<span class="tchip' + (!window.TF.role ? ' on' : '') + '" onclick="window.TF.role=null;window.TF.slot=null;window.TF.grp=null;window.TF.f=null;tRefresh()">全部</span>';
     Object.entries(roleCnt).sort((a, b) => b[1] - a[1]).forEach(([w, n]) =>
-      h += '<span class="tchip' + (TF.role === w ? ' on' : '') + '" onclick="TF.role=\'' + w + '\';TF.slot=null;TF.grp=null;TF.f=null;tRefresh()">' + w + ' ' + n + '</span>');
+      h += '<span class="tchip' + (window.TF.role === w ? ' on' : '') + '" onclick="window.TF.role=\'' + w + '\';window.TF.slot=null;window.TF.grp=null;window.TF.f=null;tRefresh()">' + w + ' ' + n + '</span>');
     rc.innerHTML = h;
   }
   const sc = document.getElementById('tslot');
   if(sc){
-    let h = '<span class="tchip' + (!TF.slot ? ' on' : '') + '" onclick="TF.slot=null;TF.grp=null;TF.f=null;tRefresh()">槽全部</span>';
+    let h = '<span class="tchip' + (!window.TF.slot ? ' on' : '') + '" onclick="window.TF.slot=null;window.TF.grp=null;window.TF.f=null;tRefresh()">槽全部</span>';
     Object.entries(slotCnt).sort((a, b) => b[1] - a[1]).forEach(([s, n]) =>
-      h += '<span class="tchip' + (TF.slot === s ? ' on' : '') + '" onclick="TF.slot=\'' + s + '\';tRefresh()">' + s + ' ' + n + '</span>');
+      h += '<span class="tchip' + (window.TF.slot === s ? ' on' : '') + '" onclick="window.TF.slot=\'' + s + '\';tRefresh()">' + s + ' ' + n + '</span>');
     sc.innerHTML = h;
   }
   const grpCnt = {};
   btAll.chapters.forEach(c => c.beats.forEach(bt => bt.mats.forEach(m => {
-    if(!TF.role || m.w === TF.role){ if(!TF.slot || m.s === TF.slot) grpCnt[m.g] = (grpCnt[m.g] || 0) + 1; }
+    if(!window.TF.role || m.w === window.TF.role){ if(!window.TF.slot || m.s === window.TF.slot) grpCnt[m.g] = (grpCnt[m.g] || 0) + 1; }
   })));
   const gc = document.getElementById('tgrp');
   if(gc){
-    let h = '<span class="tchip' + (!TF.grp ? ' on' : '') + '" onclick="TF.grp=null;TF.f=null;tRefresh()">组全部</span>';
+    let h = '<span class="tchip' + (!window.TF.grp ? ' on' : '') + '" onclick="window.TF.grp=null;window.TF.f=null;tRefresh()">组全部</span>';
     Object.entries(grpCnt).sort((a, b) => b[1] - a[1]).forEach(([g, n]) =>
-      h += '<span class="tchip' + (TF.grp === g ? ' on' : '') + '" onclick="TF.grp=\'' + g + '\';TF.f=null;tRefresh()">' + g + ' ' + n + '</span>');
+      h += '<span class="tchip' + (window.TF.grp === g ? ' on' : '') + '" onclick="window.TF.grp=\'' + g + '\';window.TF.f=null;tRefresh()">' + g + ' ' + n + '</span>');
     gc.innerHTML = h;
   }
   const fc = document.getElementById('tfshi');
   if(fc){
-    if(TF.grp){
+    if(window.TF.grp){
       const fCnt = {};
       btAll.chapters.forEach(c => c.beats.forEach(bt => bt.mats.forEach(m => {
-        if(m.g !== TF.grp) return;
-        if(TF.role && m.w !== TF.role) return;
-        if(TF.slot && m.s !== TF.slot) return;
+        if(m.g !== window.TF.grp) return;
+        if(window.TF.role && m.w !== window.TF.role) return;
+        if(window.TF.slot && m.s !== window.TF.slot) return;
         fCnt[m.f] = (fCnt[m.f] || 0) + 1;
       })));
-      let h = '<span class="tchip' + (!TF.f ? ' on' : '') + '" onclick="TF.f=null;tRefresh()">式全部</span>';
+      let h = '<span class="tchip' + (!window.TF.f ? ' on' : '') + '" onclick="window.TF.f=null;tRefresh()">式全部</span>';
       Object.entries(fCnt).sort((a, b) => b[1] - a[1]).forEach(([f, n]) =>
-        h += '<span class="tchip' + (TF.f === f ? ' on' : '') + '" onclick="TF.f=\'' + f + '\';tRefresh()">' + f + ' ' + n + '</span>');
+        h += '<span class="tchip' + (window.TF.f === f ? ' on' : '') + '" onclick="window.TF.f=\'' + f + '\';tRefresh()">' + f + ' ' + n + '</span>');
       fc.innerHTML = h; fc.style.display = '';
     } else {
       fc.innerHTML = '<span class="thint">→ 选功能组后出式</span>'; fc.style.display = '';
@@ -77,12 +77,12 @@ function tRefresh(){
   const cnt2 = document.getElementById('tcount');
   const L = document.getElementById('tlist'); L.innerHTML = '';
   let cards = 0; window.__rendered = 0; const pool = [];
-  BT.forEach((bk, bi) => {
-    if(CURB >= 0 && bi !== CURB) return;
+  window.BT.forEach((bk, bi) => {
+    if(window.CURB >= 0 && bi !== window.CURB) return;
     let gi = 0;
     (bk.chapters || []).forEach(c => c.beats.forEach(bt => {
-      const ok = bt.mats.some(m => (!TF.role || m.w === TF.role) && (!TF.slot || m.s === TF.slot) && (!TF.grp || m.g === TF.grp) && (!TF.f || m.f === TF.f));
-      if(ok){ pool.push({gi, bt, ch: (CURB < 0 ? ((bk.book || '书' + (bi + 1)) + '·') : '') + c.title, bi}); cards++; }
+      const ok = bt.mats.some(m => (!window.TF.role || m.w === window.TF.role) && (!window.TF.slot || m.s === window.TF.slot) && (!window.TF.grp || m.g === window.TF.grp) && (!window.TF.f || m.f === window.TF.f));
+      if(ok){ pool.push({gi, bt, ch: (window.CURB < 0 ? ((bk.book || '书' + (bi + 1)) + '·') : '') + c.title, bi}); cards++; }
       gi++;
     }));
   });
@@ -99,16 +99,16 @@ function tRefresh(){
     more.onclick = () => { flush(); if(window.__rendered < pool.length){ more.textContent = '展开剩余 ' + (pool.length - window.__rendered) + ' 拍'; } else { more.remove(); } };
     L.appendChild(more);
   }
-  if(cnt2) cnt2.innerHTML = '<b>' + cards + '</b> 拍' + (TF.role || TF.slot ? ' · ' + (TF.role || '') + (TF.slot ? '·' + TF.slot : '') : (agg ? ' · 全部书' : ''));
+  if(cnt2) cnt2.innerHTML = '<b>' + cards + '</b> 拍' + (window.TF.role || window.TF.slot ? ' · ' + (window.TF.role || '') + (window.TF.slot ? '·' + window.TF.slot : '') : (agg ? ' · 全部书' : ''));
 }
 const SLOTC = {'动作': '#d97757', '台词': '#e0b25c', '台词·转': '#d4bf8a', '神态': '#9aa3b5', '心理': '#7f8ea8', '画面': '#6f9e6f', '旁白': '#a8a196', '回忆': '#8b7fb8', '预期': '#c58fb0', '群像': '#b5a16f', '信息差': '#5f9ea0', '设定': '#8f9296', '判词': '#d93050', '事件': '#9aa3b5'};
 function bpCard(cd){
   const bt = cd.bt;
-  const flt = m => (!TF.role || m.w === TF.role) && (!TF.slot || m.s === TF.slot) && (!TF.grp || m.g === TF.grp) && (!TF.f || m.f === TF.f);
+  const flt = m => (!window.TF.role || m.w === window.TF.role) && (!window.TF.slot || m.s === window.TF.slot) && (!window.TF.grp || m.g === window.TF.grp) && (!window.TF.f || m.f === window.TF.f);
   const mats = bt.mats.filter(flt);
   const allMats = bt.mats;
   const d = document.createElement('div'); d.className = 'matc bpk serif'; d.dataset.gi = cd.gi;
-  const sel = TF.role || TF.slot || TF.grp;
+  const sel = window.TF.role || window.TF.slot || window.TF.grp;
   const curm = sel ? mats : allMats;
   const slots = [...new Set(curm.map(m => m.s))];
   const grps = [...new Set(curm.map(m => m.g + (m.f ? '·' + m.f : '')))];
@@ -131,14 +131,14 @@ function bpCard(cd){
       + '<div class="bm-t">' + (m.k || m.t || '') + '</div>';
     mm.appendChild(b);
   });
-  const bgi = (IX.beats || []).findIndex(x => x.f === BTF[cd.bi]);   // 分类内bi→全局B册序（标错键与bl键都按全局序）
+  const bgi = (IX.beats || []).findIndex(x => x.f === window.BTF[cd.bi]);   // 分类内bi→全局B册序（标错键与bl键都按全局序）
   const ek = 'mini|' + bgi + '|' + cd.gi;
   if(BErr.get().find(x => x.k === ek)) d.classList.add('errmark');
   d.querySelector('.bpc-err').addEventListener('click', ev => {
     ev.stopPropagation();
     const i = BErr.get().findIndex(x => x.k === ek);
     if(i >= 0){ BErr.del(ek); d.classList.remove('errmark'); }
-    else { BErr.add(ek, {书: (BT[cd.bi] || {}).book || '', 拍: bt.n, 章: cd.ch, 拍名: bt.name}); d.classList.add('errmark'); }
+    else { BErr.add(ek, {书: (window.BT[cd.bi] || {}).book || '', 拍: bt.n, 章: cd.ch, 拍名: bt.name}); d.classList.add('errmark'); }
     const c = document.getElementById('becnt'); if(c) c.textContent = BErr.get().length;
   });
   d.addEventListener('click', () => {
@@ -151,7 +151,7 @@ function bpCard(cd){
   return d;
 }
 function bpExpand(cd){
-  const bt = cd.bt, w = TF.role;
+  const bt = cd.bt, w = window.TF.role;
   let h = '';
   const title = w ? ((bt.by && bt.by[w]) || bt.name) : bt.name;
   h += '<div class="mc-bt">' + title + '</div>';
@@ -159,18 +159,22 @@ function bpExpand(cd){
   if(bt.raw && bt.raw.length){
     h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
   }
-  if(BL){
-    const bgi = (IX.beats || []).findIndex(x => x.f === BTF[cd.bi]);
-    const lk = BL[bgi + '/' + cd.gi] || [];
-    const flk = lk.filter(e => (!TF.role || e.角色 === TF.role) && (!TF.slot || e.大类 === TF.slot));
+  if(window.BL){
+    const bgi = (IX.beats || []).findIndex(x => x.f === window.BTF[cd.bi]);
+    const lk = window.BL[bgi + '/' + cd.gi] || [];
+    const flk = lk.filter(e => (!window.TF.role || e.角色 === window.TF.role) && (!window.TF.slot || e.大类 === window.TF.slot));
     if(flk.length){
-      h += '<div class="bpc-sec">关联标签' + (TF.role ? ' · ' + TF.role + '的' : '') + (TF.slot ? ' · ' + TF.slot + '的' : '') + '</div>';
+      h += '<div class="bpc-sec">关联标签' + (window.TF.role ? ' · ' + window.TF.role + '的' : '') + (window.TF.slot ? ' · ' + window.TF.slot + '的' : '') + '</div>';
       h += '<div class="bpc-lk">' + flk.map(e => '『' + (e.角色 ? e.角色 + '·' : '') + e.大类 + '·' + e.中类 + (e.小类 ? '·' + e.小类 : '') + '』').join(' ') + '</div>';
     }
   }
   return h;
 }
-var BTF = [];   // 当前分类的B册文件名序（bi→全局）
+window.BTF = [];   // 当前分类的B册文件名序（bi→全局）
+/* 12-03 02:05修：本模块被new Function执行=函数作用域——树页内联onclick（window.TF/window.CURB/tRefresh等）需挂window全局，否则筛选交互全死 */
+window.TF = window.TF; window.CURB = window.CURB; window.BT = window.BT; window.BL = window.BL;
+window.BTF = window.BTF; window.tRefresh = tRefresh; window.tReset = tReset;
+window.bpCard = bpCard; window.bpExpand = bpExpand; window.BErr = BErr; window.bookOpen = bookOpen;
 MOD.tree = {
   route(parts, IX){
     if(parts.length && /^\d+$/.test(parts[0])) return this.show(+parts[0]);
@@ -207,8 +211,8 @@ MOD.tree = {
         done = await Promise.all(vols.map(v => decJSON('j/data/beats/' + v.f)));
       }catch(e){ V.innerHTML = '<div class="scan-note">树卷拉取失败</div>'
         + '<div class="endcap serif" onclick="MOD.tree.show(' + ci + ')">〔 重试 〕</div>'; return; }
-      BT = done; BTF = vols.map(v => v.f); CURB = -1; TF = {role: null, slot: null, grp: null, f: null};
-      decJSON('j/data/beats/BL01.enc').then(b => { BL = b; }).catch(() => { BL = null; });   // 关联标签后台懒加载
+      window.BT = done; window.BTF = vols.map(v => v.f); window.CURB = -1; window.TF = {role: null, slot: null, grp: null, f: null};
+      decJSON('j/data/beats/BL01.enc').then(b => { window.BL = b; }).catch(() => { window.BL = null; });   // 关联标签后台懒加载
       const np = vols.reduce((s, v) => s + v.nv, 0);
       const html = ''
         + '<div class="tlayer"><div class="tll">书</div><div class="tchips" id="tbook"></div></div>'
