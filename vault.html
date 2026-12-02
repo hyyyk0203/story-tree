@@ -493,7 +493,7 @@ async function pullAll(){
   try{
     const [scan, cards, lib, tree, tags, lines, beats, bl] = await Promise.all([
       decJSON('data/scan.enc').catch(() => []), decJSON('data/cards.enc').catch(() => []),
-      decJSON('data/libix.enc').catch(() => []), decText('data/tree.enc').catch(() => ''),
+      decJSON('data/libix2.enc').catch(() => []), decText('data/tree.enc').catch(() => ''),
       decJSON('data/tags.enc').catch(() => null), decJSON('data/lines.enc').catch(() => null),
       decJSON('data/beats2.enc').catch(() => null), decJSON('data/beatlinks.enc').catch(() => null)]);
     DATA.scan = scan; DATA.cards = cards; DATA.libix = lib; DATA.tree = tree;
@@ -1179,12 +1179,12 @@ async function bookDetail(n){   // 分册架构：点书按需拉那一册enc（
   if(!DATA._libcache) DATA._libcache = {};
   let b = DATA._libcache[meta.n];
   if(!b){
-    try{ b = await decJSON('data/lib/' + String(meta.n).padStart(4, '0') + '.enc'); DATA._libcache[meta.n] = b; }
+    try{ b = await decJSON('data/b/' + String(meta.n).padStart(4, '0') + '.enc'); DATA._libcache[meta.n] = b; }
     catch(e){ b = null; }
   }
   const L = $('#listview'); L.style.display = 'none';
   const V = $('#viewer'); V.style.display = 'block';
-  if(!b){ V.innerHTML = '<div class="scan-note">正文拉取中…请稍候重试</div><div class="endcap serif"><span onclick="history.back()">〔 合卷 〕</span></div>'; return; }
+  if(!b){ V.innerHTML = '<div class="scan-note">正文拉取失败·CDN冷回源或该册未入藏</div><div class="endcap serif"><span onclick="bookDetail(' + n + ')">〔 重试 〕</span>　<span onclick="history.back()">〔 合卷 〕</span></div>'; return; }
   V.innerHTML = '<h2 class="h2 serif">《' + b.title + '》</h2>'
     + '<div class="scan-note">在线全文 · 约' + b.kchars + '千字</div>' + b.body
     + '<div class="endcap serif"><span onclick="history.back()">〔 合卷 〕</span></div>';
