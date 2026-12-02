@@ -64,6 +64,7 @@ a{color:inherit;text-decoration:none}
 .bpc-x{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
 .bpc-sum{font-size:12px;color:var(--metac);letter-spacing:.5px}
 .bpc-sec{font-size:11px;color:var(--gold2);letter-spacing:2px;margin:10px 0 6px}
+.bpc-note{font-size:10.5px;color:var(--dim);line-height:1.7;margin:12px 0 2px;padding-left:9px;border-left:2px solid rgba(176,141,87,.25)}
 .bpc-raw{background:var(--ogbg);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:13px;line-height:1.85;color:var(--cardtext)}
 .bpc-tagl{font-size:11.5px;color:var(--soft);border:1px solid #4a4a52;border-radius:4px;padding:2px 8px;display:inline-block;margin:0 5px 5px 0}
 .bpc-ent{font-size:12.5px;color:var(--cardtext);border-bottom:1px dashed var(--line);padding:6px 2px}
@@ -939,6 +940,7 @@ function bpCard(cd){
 function bpExpand(cd){
   const bt = cd.bt;   // 12-02用户14:55裁决：展开区=原文+判定注释（标题行/徽章去重——拍名+胶囊已在书流折叠态）
   let h = '';
+  if(bt.nnote) h += '<div class="bpc-note">▸ ' + bt.nnote + '</div>';   // 12-02用户15:40拍板：标题句推导注释——从原文怎么推出来的
   if(bt.raw.length){
     h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
   }
