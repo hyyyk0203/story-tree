@@ -959,12 +959,11 @@ function bpCard(cd){
 // ======== 跨书调度对照（12-02用户19:47拍板实装·19:50版本纪律：回退点=6f06363）========
 function dbtPeers(bi, bn, axis){
   const bk = DATA.beats[bi]; if(!bk) return null;
-  let q = null, arr = [];
-  bk.chapters.forEach(c => c.beats.forEach(bt => { arr.push(bt); if(bt.n === bn) q = bt; }));
-  if(!q) return null;
+  const arr = []; bk.chapters.forEach(c => c.beats.forEach(bt => arr.push(bt)));
+  const q = arr[bn - 1]; if(!q) return null;   // bn=全书连续拍号（1起）——bt.n是章内号不可用
   const qgAll = [...new Set((q.mats || []).map(m => m.g))];
   const qg = axis && axis !== 'all' ? [axis] : qgAll;
-  const qpos = q.n / arr.length, qt = q.ptype;
+  const qpos = bn / arr.length, qt = q.ptype;
   const out = [];
   DATA.beats.forEach((obk, obi) => {
     if(obi === bi) return;
@@ -974,13 +973,13 @@ function dbtPeers(bi, bn, axis){
       n2++;
       const hits = (bt.mats || []).filter(m => qg.includes(m.g));
       if(!hits.length) return;
-      const pos = bt.n / tot;
+      const pos = n2 / tot;
       const score = hits.length + (bt.ptype === qt ? 2 : 0) - Math.abs(pos - qpos) * 3;
-      out.push({obi, book: obk.book, bt, hits, score, pos});
+      out.push({obi, book: obk.book, bt, gn: n2, hits, score, pos});
     }));
   });
   out.sort((a, b) => b.score - a.score);
-  return {q, arr, qgAll, qpos, qt, out};
+  return {q, gn: bn, qgAll, qpos, qt, out};
 }
 function dbtView(bi, bn, axis){
   const r = dbtPeers(bi, bn, axis || 'all'); if(!r){ showSection('对照', () => {}); return; }
@@ -989,7 +988,7 @@ function dbtView(bi, bn, axis){
   showSection('调度对照', () => {
     const L = $('#listview');
     let h = '<div class="dbt-top serif"><div style="font-size:11px;color:var(--dim)">跨书调度对照 · 按「功能组重叠＋拍型＋位置」匹配</div>'
-      + '<div style="font-size:15px;margin-top:6px"><b style="color:var(--gold2)">' + qbk + ' · 拍' + r.q.n + '</b>（全书' + (r.qpos * 100).toFixed(0) + '%处）'
+      + '<div style="font-size:15px;margin-top:6px"><b style="color:var(--gold2)">' + qbk + ' · 拍' + r.gn + '</b>（全书' + (r.qpos * 100).toFixed(0) + '%处）'
       + (r.qt ? ' <i style="font-size:11px;color:' + (PTC[r.qt] || '#888') + '">[' + r.qt + ']</i>' : '')
       + '　' + r.q.name + '</div>'
       + '<div class="dbt-axis"><span style="font-size:11px;color:var(--dim);align-self:center">对照轴：</span>'
@@ -998,7 +997,7 @@ function dbtView(bi, bn, axis){
       + '<div style="font-size:10.5px;color:var(--dim);margin-top:6px">候选 ' + r.out.length + ' 拍 · 只显示重叠素材（对照的是这功能的别家写法）</div></div>';
     r.out.slice(0, 10).forEach(p => {
       const gs = [...new Set(p.hits.map(x => x.g))].join('·');
-      h += '<div class="dbt-cand"><div class="dbt-h"><span class="dbt-bk">' + p.book + ' · 拍' + p.bt.n + '</span>'
+      h += '<div class="dbt-cand"><div class="dbt-h"><span class="dbt-bk">' + p.book + ' · 拍' + p.gn + '</span>'
         + '<span style="font-size:10.5px;color:var(--dim)">' + (p.pos * 100).toFixed(0) + '%处</span>'
         + (p.bt.ptype ? ' <i style="font-size:10.5px;color:' + (PTC[p.bt.ptype] || '#888') + '">[' + p.bt.ptype + ']</i>' : '')
         + '<span style="font-size:13px">' + p.bt.name + '</span></div>'
