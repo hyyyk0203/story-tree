@@ -1,6 +1,8 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--ink:#141417;--card:#1d1d23;--paper:#ece6d9;--dim:#a8a196;--gold:#b08d57;--gold2:#cfae7a;--line:#33332e;
@@ -405,16 +407,6 @@ function verifyLocal(pw){
   const raw = Uint8Array.from(atob(PROBE_B64), c => c.charCodeAt(0));
   return deriveKey(pw).then(k => crypto.subtle.decrypt({name:'AES-GCM', iv:raw.slice(0,12)}, k, raw.slice(12))).then(() => true).catch(() => false);
 }
-const SOURCES = ['https://hyyyk0203.github.io/story-tree/', 'https://cdn.jsdelivr.net/gh/hyyyk0203/story-tree@main/', 'https://gcore.jsdelivr.net/gh/hyyyk0203/story-tree@main/'];   // 12-03多源竞速：用户运营商线路对github.io数据文件拉不动——jsdelivr镜像组兜底（实测三镜像1-2秒全通）
-async function fetchAny(p){
-  const ctl = new AbortController();
-  const one = async b => {
-    const r = await fetch(b + p, {signal: ctl.signal});
-    if(!r.ok) throw new Error('http ' + r.status);
-    return await r.arrayBuffer();
-  };
-  return Promise.any(SOURCES.map(one)).then(buf => { ctl.abort(); return buf; });   // 谁先到用谁，其余作废
-}
 async function decBuf(url){
   // 双段式（12-02用户拍板机制：先亮旧数据+后台对比，变了才换）：
   // ①force-cache：本地有旧缓存=零等待秒回旧版（页面立即亮旧数据，绝不显示"缓存中"）
@@ -422,11 +414,11 @@ async function decBuf(url){
   let buf = null;
   try { buf = await (await fetch(url, {cache:'force-cache'})).arrayBuffer(); } catch(e){}
   if(!buf){
-    const b = await fetchAny(url);   // 多源竞速：主源慢死时jsdelivr秒回   // 首次无缓存：正常下载（etag协商304友好）
+    const b = await (await fetch(url)).arrayBuffer();   // 首次无缓存：正常下载（etag协商304友好）
     return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
   }
   // 有旧缓存：后台对比线上版（默认fetch=etag协商）
-  fetchAny(url).then(b2 => { b2 = b2 || null; return b2; }).then(b2 => {
+  fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(b2 => {
     if(b2 && b2.length !== buf.length){
       window.__dataDirty = (window.__dataDirty || 0) + 1;   // 该库有新版
       if(window.__appOn){ setTimeout(() => location.reload(), 300); }   // 已在站内=静默重载换新
@@ -434,7 +426,7 @@ async function decBuf(url){
   }).catch(()=>{});
   return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(buf,0,12)}, KEY, buf.slice(12));
 }
-const _vq = (location.search.match(/v=(\d+)/) ? '?v=' + location.search.match(/v=(\d+)/)[1] : '?v=40');   // 12-03 v号钉死40：数据更新=新文件名（旧字节永不重写），v号永不再换——刷新=304协商秒过   // 12-02数据缓存穿透：数据URL挂?v联动页面版本——防HTTP缓存max-age=600串旧拍名
+const _vq = (location.search.match(/v=(\d+)/) ? '?v=' + location.search.match(/v=(\d+)/)[1] : '');   // 12-02数据缓存穿透：数据URL挂?v联动页面版本——防HTTP缓存max-age=600串旧拍名
 const decText = async u => new TextDecoder().decode(await decBuf(u + _vq));
 const decJSON = async u => JSON.parse(await decText(u));
 
@@ -482,13 +474,7 @@ function fastStart(){
     DATA._inited = true;
     if(!location.hash) location.replace('#/home');
     window.addEventListener('hashchange', route);
-    window.addEventListener('popstate', () => {   // 12-02修回退闪顶：浏览器回退=恢复该页上次位置
-  window.__fromPop = true;
-  route();
-  let sc = 0; try{ sc = +(sessionStorage.getItem('scy' + location.hash) || 0); }catch(e){}
-  setTimeout(() => window.scrollTo(0, sc), 260);   // 等页面渲染出高度再恢复（同步滚会被clamp到0）
-  setTimeout(() => { window.__fromPop = false; }, 300);
-});
+    window.addEventListener('popstate', () => { route(); });
     document.addEventListener('click', () => {
       const ae = document.activeElement;
       if(ae && ae.tagName === 'IFRAME') ae.blur();
@@ -499,38 +485,15 @@ function fastStart(){
 async function pullAll(){
   if(window.__pulling || DATA._loaded) return; window.__pulling = true;
   try{
-    // 12-03渐进渲染：到货一个亮一个（治'缓存中'干等35秒+——badge秒级逐块变绿，慢库不再拖全站）
-    const safeRoute = () => {   // 只刷等待页：数据没到的块不route()（防滚动位置被拉回顶部）
-      const h = location.hash || '#/home'; const parts = h.replace('#/', '').split('/');
-      const needMap = {tree:'beats', slib:'beats', scan:'scan', cards:'cards', lib:'libix'};
-      const need = needMap[parts[0]];
-      if(need && !((DATA[need] || []).length)) return;
-      route();
-    };
-    const jobs = [
-      ['scan', decJSON('data/scan2.enc').catch(() => [])],
-      ['cards', decJSON('data/cards2.enc').catch(() => [])],
-      ['libix', decJSON('data/libix2.enc').catch(() => [])],
-      ['tree', decText('data/tree2.enc').catch(() => '')],
-      ['tags', decJSON('data/tags2.enc').catch(() => null)],
-      ['lines', decJSON('data/lines.enc').catch(() => null)],
-      ['beats', decJSON('data/beats2.enc').catch(() => null)],
-      ['bl', decJSON('data/beatlinks.enc').catch(() => null)],
-    ];
-    jobs.forEach(([k, p]) => p.then(v => {
-      if(k === 'lines'){ DATA._bklines = v || {}; }
-      else if(k === 'beats'){ DATA.beats = v || []; }
-      else if(k === 'bl'){ DATA.bl = v || {}; }
-      else if(k === 'tree'){ DATA.tree = v; if(v){ TREEURL = URL.createObjectURL(new Blob([v], {type:'text/html'})); } }
-      else { DATA[k] = v; }
-      buildHome(); safeRoute();
-    }));
-    await Promise.all(jobs.map(j => j[1]));
-    const scan = DATA.scan, cards = DATA.cards, lib = DATA.libix, beats = DATA.beats;
+    const [scan, cards, lib, tree, tags, lines, beats, bl] = await Promise.all([
+      decJSON('data/scan.enc').catch(() => []), decJSON('data/cards.enc').catch(() => []),
+      decJSON('data/lib.enc').catch(() => []), decText('data/tree.enc').catch(() => ''),
+      decJSON('data/tags.enc').catch(() => null), decJSON('data/lines.enc').catch(() => null),
+      decJSON('data/beats.enc').catch(() => null), decJSON('data/beatlinks.enc').catch(() => null)]);
+    DATA.scan = scan; DATA.cards = cards; DATA.lib = lib; DATA.tree = tree;
+    DATA.tags = tags; DATA.beats = beats || []; DATA.bl = bl || {}; DATA._bklines = lines || {};
+    if(tree){ TREEURL = URL.createObjectURL(new Blob([tree], {type:'text/html'})); }
     DATA._loaded = !!(scan && scan.length && cards && cards.length && lib && lib.length && beats && beats.length);
-    // 12-02拆库：判定注释+标题句注释=cmt.enc后台拉（主库1.15MB先到先渲染·注释1.65MB不阻塞）——到货回调刷新已展开卡
-    const _cmtLoad = () => Promise.all([decJSON('data/cmtA.enc'), decJSON('data/cmtB.enc')]).then(([a, b]) => { DATA.cmt = {J: a.J.concat(b.J), N: a.N.concat(b.N)}; if(window.__cmtReady){ try{ window.__cmtReady(); }catch(e){} } }).catch(() => setTimeout(_cmtLoad, 45000));
-    _cmtLoad();
     buildHome(); route();
     if(!DATA._loaded) setTimeout(pullAll, 30000);   // 有库没到：30秒后自动补拉直到齐
   }catch(e){ setTimeout(pullAll, 60000); }
@@ -538,10 +501,7 @@ async function pullAll(){
 }
 
 // ---------- hash路由：手机返回键=回上一级 ----------
-function go(h){
-  try{ sessionStorage.setItem('scy' + location.hash, window.scrollY); }catch(e){}   // 12-02修回退闪顶：离开页前存滚动位置
-  if(location.hash === h) route(); else location.hash = h;
-}
+function go(h){ if(location.hash === h) route(); else location.hash = h; }
 function route(){
   const h = location.hash || '#/home';
   const parts = h.replace('#/', '').split('/');
@@ -583,7 +543,7 @@ function route(){
   }
   if(head === 'lib'){
     if(parts.length > 1 && /^\d+$/.test(parts[1])){
-      showSection('原文库', () => bookDetail(+parts[1]));
+      showSection('原文库', () => bookDetail(FLAT()[+parts[1]]));
     } else showSection('原文库', renderLibList);
     return;
   }
@@ -602,7 +562,7 @@ function showSection(name, fill){
   const L = $('#listview'); L.style.display = 'block';
   $('#viewer').style.display = 'none'; $('#viewer').innerHTML = '';
   fill();
-  if(!window.__fromPop) window.scrollTo(0, 0);   // 12-02修回退闪顶：前进=滚顶·回退=恢复位置
+  window.scrollTo(0, 0);
 }
 $('#backbtn').addEventListener('click', () => {
   const h = location.hash || '#/home';
@@ -613,8 +573,8 @@ $('#backbtn').addEventListener('click', () => {
 
 // ---------- 主页 ----------
 function buildHome(){
-  const bkOk = (DATA.beats || []).length > 0, scOk = (DATA.scan || []).length > 0, cdOk = (DATA.cards || []).length > 0, lbOk = (DATA.libix || []).length > 0;
-  const total = lbOk ? DATA.libix.length : 0;
+  const bkOk = (DATA.beats || []).length > 0, scOk = (DATA.scan || []).length > 0, cdOk = (DATA.cards || []).length > 0, lbOk = (DATA.lib || []).length > 0;
+  const total = lbOk ? DATA.lib.reduce((a,g) => a + g.books.length, 0) : 0;
   const nscenes = cdOk ? DATA.cards.reduce((a,b) => a + b.scenes.length, 0) : 0;
   $('#st3').textContent = cdOk ? nscenes : '…';
   $('#st4').textContent = lbOk ? total : '…';
@@ -968,14 +928,12 @@ function bpCard(cd){
   // ◎拍级注释行已删（12-02用户14:55裁决：与书流拍名行重复，judge判定注释更全）
   // 素材小卡阵列
   const mm = d.querySelector('.mc-mats');
-  const bi3 = cd.bi !== undefined ? cd.bi : CURB;
-  mats.forEach((m, mi) => {
+  mats.forEach(m => {
     const col = SLOTC[m.s] || '#b08d57';
     const wcls = ({'高位':'wcol-hi','低位':'wcol-lo','载体':'wcol-ca','支援方':'wcol-su','旁观者':'wcol-by'})[m.w] || 'wcol-lo';
     const b = document.createElement('div'); b.className = 'bmat ' + wcls;
     b.setAttribute('style', 'border-left-color:var(--wc)');
-    const _cm = DATA.cmt;   // 12-02拆库：判定注释在cmt.enc（J[bi][gi][mi]与mats同序）
-    b.title = (_cm && _cm.J && _cm.J[bi3] && _cm.J[bi3][cd.gi] && _cm.J[bi3][cd.gi][mi]) || '';
+    b.title = m.judge || '';   // 悬停即见四层判定注释（12-02用户拍板SOP候选）
     b.innerHTML = '<div class="bm-s" style="color:' + col + '">' + m.s + ' · <b style="color:var(--wc)">' + m.w + '</b> <i class="bm-g">' + (m.g ? m.g + (m.f ? '·' + m.f : '') : '') + '</i></div>'
       + '<div class="bm-t">' + (m.k || m.t || '') + '</div>';
     mm.appendChild(b);
@@ -1001,27 +959,22 @@ function bpCard(cd){
 // ======== 跨书调度对照（12-02用户19:47拍板实装·19:50版本纪律：回退点=6f06363）========
 function dbtPeers(bi, bn, axis){
   const bk = DATA.beats[bi]; if(!bk) return null;
-  const myTree = b => (((b.cat || '').indexOf('新人设') === 0));   // 12-02用户21:59拍板：对标必须同树内跨书（千金跨树对标=无意义·树与树战场不同）
   const arr = []; bk.chapters.forEach(c => c.beats.forEach(bt => arr.push(bt)));
-  const q = arr[bn - 1]; if(!q) return null;   // bn=全书连续拍号（1起）
+  const q = arr[bn - 1]; if(!q) return null;   // bn=全书连续拍号（1起）——bt.n是章内号不可用
   const qgAll = [...new Set((q.mats || []).map(m => m.g))];
   const qg = axis && axis !== 'all' ? [axis] : qgAll;
-  const qgw = new Set((q.mats || []).filter(m => qg.includes(m.g)).map(m => m.g + '|' + m.w));   // 组|位阶复合标签
   const qpos = bn / arr.length, qt = q.ptype;
   const out = [];
   DATA.beats.forEach((obk, obi) => {
     if(obi === bi) return;
-    if(myTree(obk) !== myTree(bk)) return;   // 跨树不入池
     let n2 = 0;
     const tot = obk.chapters.reduce((a, c) => a + c.beats.length, 0);
     obk.chapters.forEach(c => c.beats.forEach(bt => {
       n2++;
-      if(bt.ptype !== qt) return;   // 12-02用户21:54实验拍板A组合：徽章=硬门槛（写加码只对标加码）
-      const hits = (bt.mats || []).filter(m => qgw.has(m.g + '|' + m.w));
+      const hits = (bt.mats || []).filter(m => qg.includes(m.g));
       if(!hits.length) return;
       const pos = n2 / tot;
-      const gOverlap = [...new Set(hits.map(x => x.g))].length;
-      const score = gOverlap * 3 + hits.length + 2 - Math.abs(pos - qpos) * 3;   // 组重叠×3主分+卡数+徽章同分+位置惩罚
+      const score = hits.length + (bt.ptype === qt ? 2 : 0) - Math.abs(pos - qpos) * 3;
       out.push({obi, book: obk.book, bt, gn: n2, hits, score, pos});
     }));
   });
@@ -1042,10 +995,9 @@ function dbtView(bi, bn, axis){
       + r.qgAll.map(g => '<span class="dbt-chip' + ((axis || 'all') === g ? ' on' : '') + '" onclick="go(\'#/dbt/' + bi + '/' + bn + '/' + encodeURIComponent(g) + '\')">' + g + '</span>').join('')
       + '<span class="dbt-chip' + (!axis || axis === 'all' ? ' on' : '') + '" onclick="go(\'#/dbt/' + bi + '/' + bn + '/all\')">全部</span></div>'
       + '<div style="font-size:10.5px;color:var(--dim);margin-top:6px">候选 ' + r.out.length + ' 拍 · 只显示重叠素材（对照的是这功能的别家写法）</div></div>';
-    if(!r.out.length) h += '<div class="serif" style="padding:20px;color:var(--gold2);font-size:14px">本树内没有同徽章+同功能组的拍——本树书少，等同类书进库后这里会自动有结果。</div>';
     r.out.slice(0, 10).forEach(p => {
       const gs = [...new Set(p.hits.map(x => x.g))].join('·');
-      h += '<div class="dbt-cand"><div class="dbt-h"><span class="dbt-bk">' + p.book + ' · 拍' + p.gn + ' ·</span>'
+      h += '<div class="dbt-cand"><div class="dbt-h"><span class="dbt-bk">' + p.book + ' · 拍' + p.gn + '</span>'
         + '<span style="font-size:10.5px;color:var(--dim)">' + (p.pos * 100).toFixed(0) + '%处</span>'
         + (p.bt.ptype ? ' <i style="font-size:10.5px;color:' + (PTC[p.bt.ptype] || '#888') + '">[' + p.bt.ptype + ']</i>' : '')
         + '<span style="font-size:13px">' + p.bt.name + '</span></div>'
@@ -1059,17 +1011,14 @@ function dbtView(bi, bn, axis){
   });
 }
 function bpExpand(cd){
-  const bt = cd.bt;
-  const cbi = cd.bi !== undefined ? cd.bi : CURB;
-  const cm = DATA.cmt, NN = cm && cm.N && cm.N[cbi] ? cm.N[cbi][cd.gi] : null, JG = cm && cm.J && cm.J[cbi] ? cm.J[cbi][cd.gi] : null;
+  const bt = cd.bt;   // 12-02用户14:55裁决：展开区=原文+判定注释（标题行/徽章去重——拍名+胶囊已在书流折叠态）
   let h = '';
-  if(NN) h += '<div class="bpc-note">▸ ' + NN + '</div>';
+  if(bt.nnote) h += '<div class="bpc-note">▸ ' + bt.nnote + '</div>';   // 12-02用户15:40拍板：标题句推导注释——从原文怎么推出来的
   if(bt.raw.length){
     h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
   }
-  const js = JG ? JG.map((j, mi) => j ? '<div class="bpc-judge">▸ ' + (bt.mats[mi].k || bt.mats[mi].t || '').slice(0, 14) + '｜' + bt.mats[mi].w + '·' + bt.mats[mi].s + '·' + bt.mats[mi].g + '·' + bt.mats[mi].f + '<br><span style="color:var(--tx3)">' + j + '</span></div>' : '').filter(x => x) : [];
+  const js = bt.mats.filter(m => m.judge).map(m => '<div class="bpc-judge">▸ ' + (m.k || m.t || '').slice(0, 14) + '｜' + m.w + '·' + m.s + '·' + m.g + '·' + m.f + '<br><span style="color:var(--tx3)">' + m.judge + '</span></div>');
   if(js.length) h += '<div class="bpc-sec">判定注释（' + js.length + '条）</div>' + js.join('');
-  else if(!JG) h += '<div class="bpc-sec" style="color:var(--dim)">判定注释后台加载中…（主数据不受影响）</div>';
   const _dbi = cd.bi !== undefined ? cd.bi : CURB;
   if(DATA.beats && DATA.beats[_dbi]){
     const _pr = dbtPeers(_dbi, bt.n, 'all');
@@ -1174,7 +1123,7 @@ function renderTags(){
 }
 
 let LIBQ = '';
-const FLAT = () => { if(!DATA._flat || !DATA._flat.length){ DATA._flat = DATA.libix || []; } return DATA._flat; };   // 分册架构：索引平铺（空数组不缓存——渐进加载时索引后到，空态被缓存住就永远空）
+const FLAT = () => { if(!DATA._flat){ DATA._flat = (((DATA.lib || [])[0] || {}).books) || []; } return DATA._flat; };
 function renderLibList(){
   $('#sec-title').innerHTML = '原文<em>库</em>';
   const all = FLAT();
@@ -1202,17 +1151,9 @@ function renderLibList(){
   });
   if(!hits.length){ const e = document.createElement('div'); e.className = 'tempty2'; e.textContent = '无命中书目'; L.appendChild(e); }
 }
-async function bookDetail(n){   // 分册架构：点书按需拉那一册enc（12-24KB），拉过即内存缓存
-  const meta = FLAT()[n]; if(!meta) return;
-  if(!DATA._libcache) DATA._libcache = {};
-  let b = DATA._libcache[meta.n];
-  if(!b){
-    try{ b = await decJSON('data/b/' + String(meta.n).padStart(4, '0') + '.enc'); DATA._libcache[meta.n] = b; }
-    catch(e){ b = null; }
-  }
+function bookDetail(b){
   const L = $('#listview'); L.style.display = 'none';
   const V = $('#viewer'); V.style.display = 'block';
-  if(!b){ V.innerHTML = '<div class="scan-note">正文拉取失败·CDN冷回源或该册未入藏</div><div class="endcap serif"><span onclick="bookDetail(' + n + ')">〔 重试 〕</span>　<span onclick="history.back()">〔 合卷 〕</span></div>'; return; }
   V.innerHTML = '<h2 class="h2 serif">《' + b.title + '》</h2>'
     + '<div class="scan-note">在线全文 · 约' + b.kchars + '千字</div>' + b.body
     + '<div class="endcap serif"><span onclick="history.back()">〔 合卷 〕</span></div>';
