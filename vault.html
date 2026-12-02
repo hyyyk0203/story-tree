@@ -960,16 +960,21 @@ function tReset(){ TF = {role:null, slot:null, grp:null, f:null}; tRefresh(); }
 let bookOpen = false;
 function renderCatList(){
   $('#sec-title').innerHTML = '素材<em>库</em>';
-  const nb = (DATA.beats || []).length;
-  const np = nb ? DATA.beats.reduce((s,b) => s + (b.chapters || []).reduce((a,c) => a + c.beats.length, 0), 0) : 0;
-  $('#sec-sub').textContent = '分类入口 · 追妻火葬场系 · 共' + nb + '本 ' + np + '拍';
+  const all = DATA.beats || [];
+  const nb = Math.max(all.length - 1, 0);   // 追妻系=前7本
+  const np = nb ? all.slice(0, 7).reduce((s,b) => s + (b.chapters || []).reduce((a,c) => a + c.beats.length, 0), 0) : 0;
+  const qjB = all.filter(b => (b.cat || '').indexOf('新人设') === 0);   // 新人设系（cat前缀匹配）
+  const qjP = qjB.reduce((s, b) => s + (b.chapters || []).reduce((a,c) => a + c.beats.length, 0), 0);
+  $('#sec-sub').textContent = '分类入口 · 追妻火葬场系 ' + nb + '本 ' + np + '拍 + 新人设系 ' + qjB.length + '本 ' + qjP + '拍';
   const L = $('#listview'); L.innerHTML = '';
-  if(!nb){ L.innerHTML = '<div class="serif" style="padding:18px;color:var(--gold2)">数据还在后台缓存中——到货后自动出现。</div>'; return; }
-  const cats = [['追妻火葬场', '爱意系列全本 · 拍级四层漏斗（发出者→槽→组→式）· 1210拍素材卡', nb + '本 · ' + np + '拍']];
+  if(!all.length){ L.innerHTML = '<div class="serif" style="padding:18px;color:var(--gold2)">数据还在后台缓存中——到货后自动出现。</div>'; return; }
+  const cats = [
+    ['追妻火葬场', '爱意系列全本 · 拍级四层漏斗（发出者→槽→组→式）· 1210拍素材卡', nb + '本 · ' + np + '拍'],
+    ['新人设·虐爽', '千金基底 · 家庭身份战场 · 反击型女主', qjB.length + '本 · ' + qjP + '拍']];
   cats.forEach(c => {
     const d = document.createElement('div'); d.className = 'item serif';
     d.innerHTML = '<div class="dt">『' + c[0] + '』</div><div class="dz">' + c[1] + '</div><div class="go">→</div>';
-    d.onclick = () => go('#/tree');
+    d.onclick = () => go(c[0].indexOf('新人设') === 0 ? '#/tree/' + (all.length - 1) : '#/tree');   // 新人设卡→锁末位书 · 追妻卡→七本聚合
     L.appendChild(d);
   });
 }
