@@ -407,6 +407,16 @@ function verifyLocal(pw){
   const raw = Uint8Array.from(atob(PROBE_B64), c => c.charCodeAt(0));
   return deriveKey(pw).then(k => crypto.subtle.decrypt({name:'AES-GCM', iv:raw.slice(0,12)}, k, raw.slice(12))).then(() => true).catch(() => false);
 }
+const SOURCES = ['https://hyyyk0203.github.io/story-tree/', 'https://cdn.jsdelivr.net/gh/hyyyk0203/story-tree@main/', 'https://gcore.jsdelivr.net/gh/hyyyk0203/story-tree@main/'];   // 12-03多源竞速：用户运营商线路对github.io数据文件拉不动——jsdelivr镜像组兜底（实测三镜像1-2秒全通）
+async function fetchAny(p){
+  const ctl = new AbortController();
+  const one = async b => {
+    const r = await fetch(b + p, {signal: ctl.signal});
+    if(!r.ok) throw new Error('http ' + r.status);
+    return await r.arrayBuffer();
+  };
+  return Promise.any(SOURCES.map(one)).then(buf => { ctl.abort(); return buf; });   // 谁先到用谁，其余作废
+}
 async function decBuf(url){
   // 双段式（12-02用户拍板机制：先亮旧数据+后台对比，变了才换）：
   // ①force-cache：本地有旧缓存=零等待秒回旧版（页面立即亮旧数据，绝不显示"缓存中"）
@@ -414,7 +424,7 @@ async function decBuf(url){
   let buf = null;
   try { buf = await (await fetch(url, {cache:'force-cache'})).arrayBuffer(); } catch(e){}
   if(!buf){
-    const b = await (await fetch(url)).arrayBuffer();   // 首次无缓存：正常下载（etag协商304友好）
+    const b = await fetchAny(url);   // 多源竞速：主源慢死时jsdelivr秒回   // 首次无缓存：正常下载（etag协商304友好）
     return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
   }
   // 有旧缓存：后台对比线上版（默认fetch=etag协商）
