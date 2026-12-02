@@ -30,8 +30,9 @@ MOD.tree = {
       if(!html){
         try{
           const b = await fetchAny('j/data/tree/' + c.f);
-          html = new TextDecoder().decode(b);
-          this.blob = html;                      // 树HTML进内存（会话内秒开）
+          const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));   // 02:01修：树卷是密文必须解密（此前直接当HTML用=全屏乱码——截图没肉眼看的代价）
+          html = new TextDecoder().decode(pt);
+          this.blob = html;                      // 解密后的HTML进内存（会话内秒开）
         }catch(e){ V.innerHTML = '<div class="scan-note">树卷拉取失败</div>'
           + '<div class="endcap serif" onclick="MOD.tree.show(' + i + ')">〔 重试 〕</div>'; return; }
       }
