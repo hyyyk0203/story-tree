@@ -764,9 +764,10 @@ function tChipRow(key, label, el, collapsible){
   }
 }
 // 标错仓库（全局）
-let CURB = 0;   // 当前漏斗书索引
-function libBooks(){   // 12-02用户14:55拍板：素材库分仓隔离——追妻火葬场/新人设·虐爽两入口各进各库，书条+聚合只显本库书（千金cat=新人设·虐爽）
-  const inX = CURB >= 0 && ((DATA.beats[CURB].cat || '').indexOf('新人设') === 0);
+let CURB = 0, CURLIB = 'qz';   // 当前漏斗书索引 + 当前库（qz=追妻七本/xrs=新人设千金）——12-02用户14:55拍板分仓
+function libBooks(){   // 12-02用户14:55拍板：素材库分仓隔离——两入口各进各库。CURLIB记忆库上下文：锁书时按书cat校正；点"全部"后CURB=-1仍保持原库
+  if(CURB >= 0 && DATA.beats[CURB]) CURLIB = ((DATA.beats[CURB].cat || '').indexOf('新人设') === 0) ? 'xrs' : 'qz';
+  const inX = CURLIB === 'xrs';
   return DATA.beats.map((b,i) => i).filter(i => (((DATA.beats[i].cat || '').indexOf('新人设') === 0) === inX));
 }
 const BErr = {
