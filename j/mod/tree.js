@@ -22,6 +22,8 @@ async function ensureVol(bk){                      // V册按需拉（展开态�
   return window.VPOOL[bk];
 }
 window.ensureVol = ensureVol;
+function bookFirstGn(bk){ const b = window.TI.beats.find(x => x.bk === bk); return b ? b.gn : 1; }
+window.bookFirstGn = bookFirstGn;
 function volBeat(bk, gn){                          // gn→V册拍（全书连续号）——12-03 02:32修：VPOOL存的是Promise必须await（此前拿Promise当册读chapters=null→vbt退化TI轻卡=展开区只剩dbt按钮的根因）
   return (async () => {
     const b = await (window.VPOOL[bk] || null); if(!b || !b.chapters) return null;
@@ -160,8 +162,9 @@ window.bpCard = function(cd){
 };
 async function bpExpand(bt){                       // 展开态=V册数据：nnote推导注释+原文+判定注释+跨书对照入口（6cc3a终版标准）
   const vol = await ensureVol(bt.bk);
+  const bgn = bt.gn - bookFirstGn(bt.bk) + 1;   // 跨书全局号→书内拍序（V册单本序——此前直比全局号=书0碰巧对、书1起全MISS的隐性bug）
   let vbt = bt;
-  if(vol && vol.chapters){ let _n = 0; outer: for(const c of vol.chapters){ for(const _b of c.beats){ _n++; if(_n === bt.gn){ vbt = _b; break outer; } } } }
+  if(vol && vol.chapters){ let _n = 0; outer: for(const c of vol.chapters){ for(const _b of c.beats){ _n++; if(_n === bgn){ vbt = _b; break outer; } } } }
   let h = '';
   if(vbt.nnote) h += '<div class="bpc-note">▸ ' + vbt.nnote + '</div>';
   if(vbt.raw && vbt.raw.length) h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + vbt.raw.map(r => r.t).join('<br>') + '</div>';
@@ -194,6 +197,11 @@ function dbtPeers(gn, axis){                        // 跨书匹配引擎（TI�
 }
 window.dbtPeers = dbtPeers;
 window.dbtView = async function(gn, axis){
+  if(!window.TI){                                    // 深链直达（未经树页）：先拉默认树0的TI
+    const c = (IX.beats || [])[0];
+    if(!c){ toast('树未入藏'); return; }
+    try{ window.TI = await decJSON('j/data/' + c.ti); }catch(e){ toast('树卷拉取失败'); return; }
+  }
   const r = dbtPeers(gn, axis || 'all');
   if(!r){ toast('拍号不存在'); return; }
   showSection('调度<em>对照</em>', '跨书调度对照 · 按「功能组重叠＋拍型＋位置」匹配', async (L, V) => {
@@ -212,7 +220,8 @@ window.dbtView = async function(gn, axis){
     for(const p of r.out.slice(0, 10)){
       const gs = [...new Set(p.hits.map(x => x.g))].join('·');
       const _v = await ensureVol(p.p.bk); let vbt = p.p;
-      if(_v && _v.chapters){ let _n = 0; outer2: for(const c of _v.chapters){ for(const _b of c.beats){ _n++; if(_n === p.p.gn){ vbt = _b; break outer2; } } } }
+      const _bgn = p.p.gn - bookFirstGn(p.p.bk) + 1;
+      if(_v && _v.chapters){ let _n = 0; outer2: for(const c of _v.chapters){ for(const _b of c.beats){ _n++; if(_n === _bgn){ vbt = _b; break outer2; } } } }
       h += '<div class="dbt-cand"><div class="dbt-h"><span class="dbt-bk">' + window.TI.vols[p.p.bk].name + ' · 拍' + p.p.gn + '</span>'
         + '<span style="font-size:10.5px;color:var(--dim)">' + (p.pos * 100).toFixed(0) + '%处</span>'
         + (p.p.ptype ? ' <i style="font-size:10.5px;color:' + (PTC[p.p.ptype] || '#888') + '">[' + p.p.ptype + ']</i>' : '')
