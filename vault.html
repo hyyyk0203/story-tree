@@ -1023,7 +1023,7 @@ function bpExpand(cd){
   const _dbi = cd.bi !== undefined ? cd.bi : CURB;
   if(DATA.beats && DATA.beats[_dbi]){
     const _pr = dbtPeers(_dbi, bt.n, 'all');
-    if(_pr && _pr.out.length) h += '<div class="bpc-dbtbtn" onclick="event.stopPropagation();go(\'#/dbt/' + _dbi + '/' + bt.n + '\')">跨书调度对照 ▸ ' + _pr.out.length + ' 拍</div>';
+    if(_pr && _pr.out.length) h += '<div class="bpc-dbtbtn" onclick="event.stopPropagation();go(\'#/dbt/' + _dbi + '/' + (cd.gi + 1) + '\')">跨书调度对照 ▸ ' + _pr.out.length + ' 拍</div>';
   }
   return h;   // 展开=原文+判定注释+跨书对照入口（12-02实装）
 }
