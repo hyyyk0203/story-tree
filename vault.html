@@ -495,7 +495,7 @@ async function pullAll(){
       decJSON('data/scan.enc').catch(() => []), decJSON('data/cards.enc').catch(() => []),
       decJSON('data/lib.enc').catch(() => []), decText('data/tree.enc').catch(() => ''),
       decJSON('data/tags.enc').catch(() => null), decJSON('data/lines.enc').catch(() => null),
-      decJSON('data/beats.enc').catch(() => null), decJSON('data/beatlinks.enc').catch(() => null)]);
+      decJSON('data/beats2.enc').catch(() => null), decJSON('data/beatlinks.enc').catch(() => null)]);
     DATA.scan = scan; DATA.cards = cards; DATA.lib = lib; DATA.tree = tree;
     DATA.tags = tags; DATA.beats = beats || []; DATA.bl = bl || {}; DATA._bklines = lines || {};
     if(tree){ TREEURL = URL.createObjectURL(new Blob([tree], {type:'text/html'})); }
