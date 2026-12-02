@@ -29,6 +29,8 @@ body{background:var(--bg);color:var(--paper);font-family:"Songti SC","STSong","S
 #gate input{background:transparent;border:none;border-bottom:1px solid var(--line);outline:none;
   color:var(--paper);font-size:16px;padding:10px 8px;width:220px;text-align:center;letter-spacing:4px}
 #gate .gerr{display:none;font-size:12px;color:#d06060}
+#gate .gbtn{font-size:15px;letter-spacing:6px;color:var(--gold);border:1px solid var(--line);
+  border-radius:8px;padding:10px 34px;cursor:pointer;margin-top:6px}
 #app{display:none;max-width:760px;margin:0 auto;padding:14px 16px 60px}
 /* ============ 顶栏 ============ */
 .top{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
@@ -85,6 +87,7 @@ footer{margin-top:34px;text-align:center;font-size:11px;color:var(--tx3);letter-
 </style></head><body>
 <div id="gate"><div class="g1">藏</div><div class="g2">写作驾驶舱 · 口令</div>
   <input id="pw" type="password" autocomplete="current-password">
+  <div class="gbtn" onclick="tryPw()">进 站</div>
   <div class="gerr" id="gerr">口令不对</div>
 </div>
 <div id="app">
@@ -118,8 +121,10 @@ const toast = (m) => { const t = $('#toast'); t.textContent = m; t.style.display
 /* ---- 三源竞速拉取：谁先到用谁（慢线路兜底） ---- */
 async function fetchAny(p){
   const ctl = new AbortController();
-  const one = async (b) => { const r = await fetch(b + p, {signal: ctl.signal});
-    if(!r.ok) throw new Error('http' + r.status); return await r.arrayBuffer(); };
+  const one = async (b) => { const t1 = setTimeout(() => ctl.abort(), 8000);   // 12-03修bug2：单源8秒超时（慢源永远pending把页面卡黑屏——根治）
+    try{ const r = await fetch(b + p, {signal: ctl.signal});
+      if(!r.ok) throw new Error('http' + r.status); return await r.arrayBuffer();
+    } finally { clearTimeout(t1); } };
   return Promise.any(SOURCES.map(one)).then((buf) => { ctl.abort(); return buf; });
 }
 async function decJSON(p){                      // 解密JSON数据（AES-GCM）
@@ -195,7 +200,9 @@ async function boot(){
   const stored = localStorage.getItem(PW_KEY);
   if(!stored){ gateShow(); return; }
   KEY = await derive(stored);
-  await loadIndex(); route();
+  $('#gate').style.display = 'none'; $('#app').style.display = 'block';   // 12-03修bug2：先渲染后取数（刷新黑屏根治——渲染永不等网络）
+  buildHome();
+  loadIndex().then(() => { buildHome(); route(); });                      // 索引后台到货再刷badge+补当前路由
 }
 function gateShow(err){
   $('#gate').style.display = 'flex'; $('#app').style.display = 'none';
@@ -220,5 +227,6 @@ async function loadIndex(){                      // 索引3KB：秒到；数据�
   try{ IX = await decJSON('j/data/ix.enc'); }catch(e){ IX = {beats:[], scan:[], cards:[], lib:[]}; }
 }
 window.addEventListener('popstate', () => { window.__pop = true; route(); window.__pop = false; });
+window.addEventListener('hashchange', route);   // 12-03修bug1：点卡改hash必须触发路由（此前只听popstate——用户实测点不进二级页）
 boot();
 </script></body></html>
