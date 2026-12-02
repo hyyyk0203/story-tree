@@ -923,7 +923,8 @@ function bpExpand(cd){
   const bt = cd.bt, w = TF.role;
   let h = '';
   const title = w ? ((bt.by && bt.by[w]) || bt.name) : bt.name;
-  h += '<div class="mc-bt">' + title + '</div>';
+  const ptc = {入账:'#6aa1ff', 加码:'#ff6a7a', 变阵:'#ffa94d', 落词:'#c084fc', 收拍:'#8ce99a'};
+  h += '<div class="mc-bt">' + title + (bt.ptype ? ' <span style="font-size:10.5px;color:' + (ptc[bt.ptype] || '#999') + ';border:1px solid ' + (ptc[bt.ptype] || '#bbb') + ';border-radius:8px;padding:0 6px;vertical-align:middle">' + bt.ptype + '</span>' : '') + '</div>';
   if(bt.raw.length){
     h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + bt.raw.map(r => r.t).join('<br>') + '</div>';
   }
