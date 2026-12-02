@@ -491,14 +491,34 @@ function fastStart(){
 async function pullAll(){
   if(window.__pulling || DATA._loaded) return; window.__pulling = true;
   try{
-    const [scan, cards, lib, tree, tags, lines, beats, bl] = await Promise.all([
-      decJSON('data/scan.enc').catch(() => []), decJSON('data/cards.enc').catch(() => []),
-      decJSON('data/libix2.enc').catch(() => []), decText('data/tree.enc').catch(() => ''),
-      decJSON('data/tags.enc').catch(() => null), decJSON('data/lines.enc').catch(() => null),
-      decJSON('data/beats2.enc').catch(() => null), decJSON('data/beatlinks.enc').catch(() => null)]);
-    DATA.scan = scan; DATA.cards = cards; DATA.libix = lib; DATA.tree = tree;
-    DATA.tags = tags; DATA.beats = beats || []; DATA.bl = bl || {}; DATA._bklines = lines || {};
-    if(tree){ TREEURL = URL.createObjectURL(new Blob([tree], {type:'text/html'})); }
+    // 12-03渐进渲染：到货一个亮一个（治'缓存中'干等35秒+——badge秒级逐块变绿，慢库不再拖全站）
+    const safeRoute = () => {   // 只刷等待页：数据没到的块不route()（防滚动位置被拉回顶部）
+      const h = location.hash || '#/home'; const parts = h.replace('#/', '').split('/');
+      const needMap = {tree:'beats', slib:'beats', scan:'scan', cards:'cards', lib:'libix'};
+      const need = needMap[parts[0]];
+      if(need && !((DATA[need] || []).length)) return;
+      route();
+    };
+    const jobs = [
+      ['scan', decJSON('data/scan2.enc').catch(() => [])],
+      ['cards', decJSON('data/cards2.enc').catch(() => [])],
+      ['libix', decJSON('data/libix2.enc').catch(() => [])],
+      ['tree', decText('data/tree2.enc').catch(() => '')],
+      ['tags', decJSON('data/tags2.enc').catch(() => null)],
+      ['lines', decJSON('data/lines.enc').catch(() => null)],
+      ['beats', decJSON('data/beats2.enc').catch(() => null)],
+      ['bl', decJSON('data/beatlinks.enc').catch(() => null)],
+    ];
+    jobs.forEach(([k, p]) => p.then(v => {
+      if(k === 'lines'){ DATA._bklines = v || {}; }
+      else if(k === 'beats'){ DATA.beats = v || []; }
+      else if(k === 'bl'){ DATA.bl = v || {}; }
+      else if(k === 'tree'){ DATA.tree = v; if(v){ TREEURL = URL.createObjectURL(new Blob([v], {type:'text/html'})); } }
+      else { DATA[k] = v; }
+      buildHome(); safeRoute();
+    }));
+    await Promise.all(jobs.map(j => j[1]));
+    const scan = DATA.scan, cards = DATA.cards, lib = DATA.libix, beats = DATA.beats;
     DATA._loaded = !!(scan && scan.length && cards && cards.length && lib && lib.length && beats && beats.length);
     // 12-02拆库：判定注释+标题句注释=cmt.enc后台拉（主库1.15MB先到先渲染·注释1.65MB不阻塞）——到货回调刷新已展开卡
     const _cmtLoad = () => Promise.all([decJSON('data/cmtA.enc'), decJSON('data/cmtB.enc')]).then(([a, b]) => { DATA.cmt = {J: a.J.concat(b.J), N: a.N.concat(b.N)}; if(window.__cmtReady){ try{ window.__cmtReady(); }catch(e){} } }).catch(() => setTimeout(_cmtLoad, 45000));
