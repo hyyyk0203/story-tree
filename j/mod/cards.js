@@ -41,7 +41,7 @@ MOD.cards = {
   async scene(i, si){
     let b = this.cache['b' + i];
     if(!b){ try{ b = await decJSON('j/data/cards/' + IX.cards[i].f); this.cache['b' + i] = b; }catch(e){ b = null; } }
-    const sc = b && b.s[si]; if(!sc){ toast('场不存在'); return; }
+    const sc = b && b.scenes[si]; if(!sc){ toast('场不存在'); return; }
     showSection('拆文<em>库</em> · ' + (IX.cards[i].name || '') + ' · 场' + String(sc.no).padStart(2, '0'),
       '《' + (sc['题'] || '') + '》 · ' + (sc['规格'] || ''), (L, V) => {
       L.style.display = 'none'; V.style.display = 'block';
