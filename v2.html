@@ -128,11 +128,25 @@ body{background:var(--bg);color:var(--paper);font-family:"Songti SC","STSong","S
 .bpc-raw{background:var(--ogbg);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:13px;line-height:1.85;color:var(--beata)}
 .bpc-judge{font-size:11.5px;line-height:1.6;background:var(--bgsoft);border-left:2px solid var(--line);padding:6px 9px;margin-bottom:4px;border-radius:0 4px 4px 0}
 .bpc-lk{font-size:11px;color:var(--tx3);letter-spacing:.5px;line-height:1.7;margin-top:2px;word-break:break-all}
-/* ============ 节拍树iframe（抄vault：满宽贴边+反色滤镜） ============ */
-iframe.treeframe{width:100%;width:calc(100vw);height:86vh;margin-left:calc(50vw - 50%);border:0;
-  border-top:1px solid var(--line);border-radius:0;background:var(--ink);display:block;
-  filter:invert(.91) hue-rotate(180deg) saturate(.75) brightness(.95)}
-body.light iframe.treeframe{filter:none;background:#fff}
+/* ============ 拍卡终版（6cc3a全套：拍名行/拍型徽章/发出者色/判定注释/dbt对照） ============ */
+.bpc-note{font-size:10.5px;color:var(--dim);line-height:1.7;margin:12px 0 2px;padding-left:9px;border-left:2px solid var(--goldborder2)}
+.wcol-hi{--wc:#e5484d}.wcol-lo{--wc:#9aa0a6}.wcol-ca{--wc:#c084fc}.wcol-su{--wc:#4CAF6E}.wcol-by{--wc:#5b9bd5}
+.mc-name{display:flex;align-items:center;gap:8px;margin-top:5px}
+.mc-nm{font-size:13px;color:var(--gold2);font-weight:600;letter-spacing:1px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-pt{font-size:10.5px;border:1px solid;border-radius:999px;padding:0 8px;white-space:nowrap;flex:none;letter-spacing:1px}
+.bpc-dbtbtn{margin-top:12px;font-size:11.5px;color:var(--gold2);border:1px solid var(--goldborder2);border-radius:4px;padding:6px 10px;cursor:pointer;display:inline-block;letter-spacing:1px}
+.bpc-dbtbtn:hover{background:var(--cardh)}
+.dbt-top{margin:14px 0 6px;padding:12px 14px;background:var(--ogbg);border:1px solid var(--line);border-radius:6px}
+.dbt-axis{margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:6px}
+.dbt-chip{font-size:11px;padding:3px 8px;border-radius:10px;border:1px solid var(--line);color:var(--dim);cursor:pointer}
+.dbt-chip.on{background:var(--gold2);color:var(--bg);border-color:var(--gold2)}
+.dbt-cand{padding:10px 14px;background:var(--ogbg);border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
+.dbt-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dbt-bk{color:var(--gold2);font-size:12px}
+.dbt-gs{font-size:10.5px;color:var(--dim);margin:4px 0}
+.dbt-k{font-size:13px;line-height:1.75;color:var(--beata)}
+.dbt-raw{display:none;font-size:12.5px;line-height:1.85;color:var(--tx3);border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;white-space:pre-wrap}
+.dbt-ro{font-size:11px;color:var(--gold2);cursor:pointer;margin-top:6px;display:inline-block}
 /* ============ 扫榜（照搬旧版vault） ============ */
 .scan-sec{font-size:15px;color:var(--gold2);letter-spacing:2px;margin:26px 0 10px}
 .scan-note{font-size:12px;color:var(--metac);margin:4px 0 10px;line-height:1.7}
