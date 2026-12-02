@@ -478,8 +478,8 @@ function fastStart(){
   window.__fromPop = true;
   route();
   let sc = 0; try{ sc = +(sessionStorage.getItem('scy' + location.hash) || 0); }catch(e){}
-  window.scrollTo(0, sc);
-  window.__fromPop = false;
+  setTimeout(() => window.scrollTo(0, sc), 260);   // 等页面渲染出高度再恢复（同步滚会被clamp到0）
+  setTimeout(() => { window.__fromPop = false; }, 300);
 });
     document.addEventListener('click', () => {
       const ae = document.activeElement;
