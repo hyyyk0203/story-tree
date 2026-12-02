@@ -1,19 +1,42 @@
-/* 节拍树模块（2026-12-03新站v2·第1步骨架——用户改名：剧情树→节拍树）
-   结构：IX.beats = [{f:'B01.enc', book:'爱意离港', nb:159}]——一本一册、旧册永不改
-   功能：四层漏斗（发出者→槽→组→式）+ 节拍卡折叠/展开 + iframe树——第5步充实 */
+/* 节拍树模块（2026-12-03 01:54第5步·两棵树）
+   分类列表：#/tree → 两分类卡（追妻火葬场有树·新人设虐爽空态等拆文树化）
+   树渲染：#/tree/i → iframe嵌树HTML（Blob URL·满宽贴边·夜模式反色滤镜——12-02用户拍板iframe方案） */
 MOD.tree = {
+  blob: null,
   route(parts, IX){
-    const beats = (IX && IX.beats) || [];
-    showSection('节拍<em>树</em>', beats.length + '本 · 发出者→槽→组→式 四层漏斗', (L) => {
-      if(!beats.length){ L.innerHTML = '<div class="tempty">节拍树暂未入藏——拍卡册入藏后此处即现</div>'
-        + '<div class="tempty" style="padding-top:0">（树+漏斗+节拍卡渲染逻辑待第5步数据入藏时充实）</div>'; return; }
-      beats.forEach((b, i) => {
+    if(parts.length && /^\d+$/.test(parts[0])) return this.show(+parts[0]);
+    this.list();
+  },
+  list(){
+    const cats = (IX && IX.beats) || [];
+    showSection('节拍<em>树</em>', '发出者→槽→组→式 四层漏斗 · 按流派分树入藏', (L) => {
+      if(!cats.length){ L.innerHTML = '<div class="tempty">节拍树暂未入藏</div>'; return; }
+      cats.forEach((c, i) => {
         const d = document.createElement('div'); d.className = 'item serif';
-        d.innerHTML = '<div class="dt">' + (b.book || '书') + '</div>'
-          + '<div class="dz">' + (b.nb || 0) + '拍 · 四层漏斗</div><div class="go">→</div>';
-        d.onclick = () => toast('漏斗/树渲染第5步充实');
+        d.innerHTML = '<div class="dt" style="min-width:56px">树' + (i + 1) + '</div>'
+          + '<div class="dz">『' + c.name + '』' + c.d + '</div>'
+          + (c.n ? '<div class="dz" style="flex:0">' + c.n + '条</div><div class="go">进树 →</div>' : '<div class="dz" style="flex:0;color:var(--dim)">待藏</div>');
+        d.onclick = () => { if(c.f) go('#/tree/' + i); else toast('该树暂未入藏——拆文树化后自动现'); };
         L.appendChild(d);
       });
+    });
+  },
+  async show(i){
+    const c = IX.beats[i]; if(!c || !c.f){ toast('该树未入藏'); return; }
+    showSection('节拍<em>树</em> · ' + c.name, c.n + '条素材 · 四层漏斗筛选 · 点条目看原料', async (L, V) => {
+      L.style.display = 'none'; V.style.display = 'block';
+      V.innerHTML = '<div class="scan-note" style="text-align:center;padding:30px 0">树卷取用中…（首开约1-3秒，之后永久缓存）</div>';
+      let html = this.blob;
+      if(!html){
+        try{
+          const b = await fetchAny('j/data/tree/' + c.f);
+          html = new TextDecoder().decode(b);
+          this.blob = html;                      // 树HTML进内存（会话内秒开）
+        }catch(e){ V.innerHTML = '<div class="scan-note">树卷拉取失败</div>'
+          + '<div class="endcap serif" onclick="MOD.tree.show(' + i + ')">〔 重试 〕</div>'; return; }
+      }
+      const url = URL.createObjectURL(new Blob([html], {type: 'text/html'}));
+      V.innerHTML = '<iframe class="treeframe" src="' + url + '"></iframe>';
     });
   }
 };

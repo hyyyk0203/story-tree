@@ -87,6 +87,11 @@ body{background:var(--bg);color:var(--paper);font-family:"Songti SC","STSong","S
 .scan-book{margin-bottom:18px}
 .scan-book .bt{font-size:14.5px;color:var(--paper);margin-bottom:6px}
 .scan-book p{font-size:13.5px;line-height:1.8;color:var(--dim);margin-bottom:4px}
+/* ============ 节拍树iframe（抄vault：满宽贴边+反色滤镜） ============ */
+iframe.treeframe{width:100%;width:calc(100vw);height:86vh;margin-left:calc(50vw - 50%);border:0;
+  border-top:1px solid var(--line);border-radius:0;background:var(--ink);display:block;
+  filter:invert(.91) hue-rotate(180deg) saturate(.75) brightness(.95)}
+body.light iframe.treeframe{filter:none;background:#fff}
 /* ============ 扫榜（照搬旧版vault） ============ */
 .scan-sec{font-size:15px;color:var(--gold2);letter-spacing:2px;margin:26px 0 10px}
 .scan-note{font-size:12px;color:var(--metac);margin:4px 0 10px;line-height:1.7}
