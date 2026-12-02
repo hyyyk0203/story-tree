@@ -406,7 +406,13 @@ async function decBuf(url){
       if(window.__appOn){ setTimeout(() => location.reload(), 300); }   // 已在站内=静默重载换新
     }
   }).catch(()=>{});
-  return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(buf,0,12)}, KEY, buf.slice(12));
+  try{
+    return await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(buf,0,12)}, KEY, buf.slice(12));
+  }catch(e){
+    // 损坏自愈（12-02实锤bug：手机缓存条目损坏force-cache永拿且无自愈→素材库永远缓存中）
+    const b = await (await fetch(url, {cache:'reload'})).arrayBuffer();
+    return crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
+  }
 }
 const decText = async u => new TextDecoder().decode(await decBuf(u));
 const decJSON = async u => JSON.parse(await decText(u));
