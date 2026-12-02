@@ -501,7 +501,7 @@ async function pullAll(){
     if(tree){ TREEURL = URL.createObjectURL(new Blob([tree], {type:'text/html'})); }
     DATA._loaded = !!(scan && scan.length && cards && cards.length && lib && lib.length && beats && beats.length);
     // 12-02拆库：判定注释+标题句注释=cmt.enc后台拉（主库1.15MB先到先渲染·注释1.65MB不阻塞）——到货回调刷新已展开卡
-    const _cmtLoad = () => decJSON('data/cmt2.enc').then(c => { DATA.cmt = c; if(window.__cmtReady){ try{ window.__cmtReady(); }catch(e){} } }).catch(() => setTimeout(_cmtLoad, 45000));
+    const _cmtLoad = () => Promise.all([decJSON('data/cmtA.enc'), decJSON('data/cmtB.enc')]).then(([a, b]) => { DATA.cmt = {J: a.J.concat(b.J), N: a.N.concat(b.N)}; if(window.__cmtReady){ try{ window.__cmtReady(); }catch(e){} } }).catch(() => setTimeout(_cmtLoad, 45000));
     _cmtLoad();
     buildHome(); route();
     if(!DATA._loaded) setTimeout(pullAll, 30000);   // 有库没到：30秒后自动补拉直到齐
