@@ -224,10 +224,10 @@ const toast = (m) => { const t = $('#toast'); t.textContent = m; t.style.display
   clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 2200); };
 
 /* ---- 三源竞速拉取：谁先到用谁（慢线路兜底） ---- */
-async function fetchAny(p){
+async function fetchAny(p, nostore){
   const ctl = new AbortController();
   const one = async (b) => { const t1 = setTimeout(() => ctl.abort(), 8000);   // 12-03修bug2：单源8秒超时（慢源永远pending把页面卡黑屏——根治）
-    try{ const r = await fetch(b + p, {signal: ctl.signal});
+    try{ const r = await fetch(b + p, {signal: ctl.signal, cache: nostore ? 'no-store' : 'default'});   // 12-03 02:32修：模块js必须no-store（http缓存锁旧版模块=多轮改模块同?v键撞缓存——展开区永远旧代码的根因）
       if(!r.ok) throw new Error('http' + r.status); return await r.arrayBuffer();
     } finally { clearTimeout(t1); } };
   return Promise.any(SOURCES.map(one)).then((buf) => { ctl.abort(); return buf; });
@@ -248,14 +248,14 @@ async function decMain(p){                      // 12-03第2步抓到架构级bu
 const MODTXT = {};                               // 模块文本内存缓存（进站预热放这——弱网点卡零等待）
 async function warmMods(){                      // 12-03 01:46修：TA实测0.1KB/s网络下script单源加载超时断——三源竞速后台预热进内存
   for(const n of ['tree','scan','cards','lib']){
-    fetchAny('j/mod/' + n + '.js?v=' + VER).then((b) => { MODTXT[n] = new TextDecoder().decode(b); }).catch(() => {});
+    fetchAny('j/mod/' + n + '.js?v=' + VER, true).then((b) => { MODTXT[n] = new TextDecoder().decode(b); }).catch(() => {});   // 模块no-store：每次真拉最新
   }
 }
 async function loadMod(name){                   // 模块加载：预热内存→三源竞速拉→Function执行（不再用script标签——弱网根治）
   if(MOD[name]) return MOD[name];
   let txt = MODTXT[name];
   if(!txt){
-    const b = await fetchAny('j/mod/' + name + '.js?v=' + VER);   // 三源竞速：CDN谁快走谁
+    const b = await fetchAny('j/mod/' + name + '.js?v=' + VER, true);   // 三源竞速+no-store：CDN谁快走谁+永远最新版
     txt = new TextDecoder().decode(b);
   }
   (new Function(txt))();                        // 模块自身往MOD挂载
@@ -277,6 +277,7 @@ async function route(){
   const parts = (location.hash || '#/home').replace('#/', '').split('/');
   const head = parts[0] || 'home';
   if(head === 'home'){ showHome(); return; }
+  if(head === 'dbt'){ if(!MOD.tree){ try{ await loadMod('tree'); }catch(e){ return; } } if(MOD.tree && MOD.tree.route) MOD.tree.route(parts, IX); return; }   // 12-03 02:32修：#/dbt跨书对照路由归tree模块（对照按钮在树内——head当独立模块找j/mod/dbt.js=模块加载失败）
   if(!MOD[head]){ try{ await loadMod(head); }catch(e){ toast('模块加载失败：' + head); return; } }
   if(MOD[head] && MOD[head].route) MOD[head].route(parts.slice(1), IX);
 }

@@ -22,11 +22,13 @@ async function ensureVol(bk){                      // V册按需拉（展开态�
   return window.VPOOL[bk];
 }
 window.ensureVol = ensureVol;
-function volBeat(bk, gn){                          // gn→V册拍（全书连续号）
-  const b = window.VPOOL[bk]; if(!b || !b.chapters) return null;
-  let n = 0;
-  for(const c of b.chapters){ for(const bt of c.beats){ n++; if(n === gn) return bt; } }
-  return null;
+function volBeat(bk, gn){                          // gn→V册拍（全书连续号）——12-03 02:32修：VPOOL存的是Promise必须await（此前拿Promise当册读chapters=null→vbt退化TI轻卡=展开区只剩dbt按钮的根因）
+  return (async () => {
+    const b = await (window.VPOOL[bk] || null); if(!b || !b.chapters) return null;
+    let n = 0;
+    for(const c of b.chapters){ for(const bt of c.beats){ n++; if(n === gn) return bt; } }
+    return null;
+  })();
 }
 window.tRefresh = function(){
   const agg = window.CURB < 0;
@@ -158,7 +160,8 @@ window.bpCard = function(cd){
 };
 async function bpExpand(bt){                       // 展开态=V册数据：nnote推导注释+原文+判定注释+跨书对照入口（6cc3a终版标准）
   const vol = await ensureVol(bt.bk);
-  const vbt = vol ? (volBeat(bt.bk, bt.gn) || bt) : bt;
+  let vbt = bt;
+  if(vol && vol.chapters){ let _n = 0; outer: for(const c of vol.chapters){ for(const _b of c.beats){ _n++; if(_n === bt.gn){ vbt = _b; break outer; } } } }
   let h = '';
   if(vbt.nnote) h += '<div class="bpc-note">▸ ' + vbt.nnote + '</div>';
   if(vbt.raw && vbt.raw.length) h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + vbt.raw.map(r => r.t).join('<br>') + '</div>';
@@ -206,9 +209,10 @@ window.dbtView = async function(gn, axis){
       + '<div style="font-size:10.5px;color:var(--dim);margin-top:6px">候选 ' + r.out.length + ' 拍 · 只显示重叠素材（对照的是这功能的别家写法）</div></div>';
     const need = [...new Set(r.out.slice(0, 10).map(p => p.p.bk))];
     await Promise.all(need.map(bk => ensureVol(bk)));          // 候选相关V册并行按需拉
-    r.out.slice(0, 10).forEach(p => {
+    for(const p of r.out.slice(0, 10)){
       const gs = [...new Set(p.hits.map(x => x.g))].join('·');
-      const vbt = volBeat(p.p.bk, p.p.gn) || p.p;
+      const _v = await ensureVol(p.p.bk); let vbt = p.p;
+      if(_v && _v.chapters){ let _n = 0; outer2: for(const c of _v.chapters){ for(const _b of c.beats){ _n++; if(_n === p.p.gn){ vbt = _b; break outer2; } } } }
       h += '<div class="dbt-cand"><div class="dbt-h"><span class="dbt-bk">' + window.TI.vols[p.p.bk].name + ' · 拍' + p.p.gn + '</span>'
         + '<span style="font-size:10.5px;color:var(--dim)">' + (p.pos * 100).toFixed(0) + '%处</span>'
         + (p.p.ptype ? ' <i style="font-size:10.5px;color:' + (PTC[p.p.ptype] || '#888') + '">[' + p.p.ptype + ']</i>' : '')
@@ -217,7 +221,7 @@ window.dbtView = async function(gn, axis){
         + p.hits.slice(0, 4).map(x => '<div class="dbt-k">· ' + (x.k || '') + '</div>').join('')
         + (vbt.raw && vbt.raw.length ? '<span class="dbt-ro" onclick="var e=this.nextElementSibling;e.style.display=e.style.display===\'block\'?\'none\':\'block\'">▸ 展开原文</span><div class="dbt-raw">' + vbt.raw.map(x => x.t).join('\n') + '</div>' : '')
         + '</div>';
-    });
+    }
     V.innerHTML = h + '<div class="endcap serif" onclick="history.back()">〔 合卷 〕</div>';
   });
 };
