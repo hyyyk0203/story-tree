@@ -15,11 +15,17 @@
   --bg:#15130f; --paper:#e8dcc2; --ink:#141210; --dim:#9a8f78; --gold:#c9a961;
   --gold2:#b08d57; --tx3:#6d6353; --wc:#c58fb0; --line:rgba(201,169,97,.18);
   --card:rgba(232,220,194,.045); --cardh:rgba(232,220,194,.085);
+  --ogbg:#1a1712; --ogborder:rgba(201,169,97,.16); --ogtext:#e8dcc2; --ogla:#9a8f78; --ogta:#c9a961;
+  --goldborder:rgba(201,169,97,.3); --goldborder2:rgba(201,169,97,.2); --lvlbg:rgba(232,220,194,.04); --beata:#e8dcc2; --lvlv:#e8dcc2;
+  --metac:#9a8f78; --scanp:#d0c5ad; --readp:#e8dcc2;
 }
-body.light{     /* 12-03用户拍板：昼模式太黄→极简灰白亮色 */
-  --bg:#f7f7f5; --paper:#33322f; --ink:#fff; --dim:#8a8886; --gold:#6b6b68;
-  --gold2:#8b8b87; --tx3:#aaa8a4; --wc:#a05c86; --line:rgba(60,60,60,.14);
-  --card:rgba(60,60,60,.035); --cardh:rgba(60,60,60,.065);
+body.light{     /* 12-03 01:38用户拍板：找回旧版昼色调（白底+深蓝灰字#2c3e50——"信息看着不费劲"那套） */
+  --bg:#f5f6f4; --paper:#2c3e50; --ink:#fff; --dim:#7d8894; --gold:#8a6d3b;
+  --gold2:#a08244; --tx3:#96a0aa; --wc:#a05c86; --line:#dde2e6;
+  --card:#ffffff; --cardh:#f2f3f1;
+  --ogbg:#fdfdfc; --ogborder:#e6e9ec; --ogtext:#2c3e50; --ogla:#7d8894; --ogta:#8a6d3b;
+  --goldborder:#d8c9a8; --goldborder2:#d8c9a8; --lvlbg:#f7f8f6; --beata:#3b4854; --lvlv:#3b4854;
+  --metac:#96a0aa; --scanp:#57646f; --readp:#2c3e50;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -85,6 +91,34 @@ body{background:var(--bg);color:var(--paper);font-family:"Songti SC","STSong","S
 .scan-book{margin-bottom:18px}
 .scan-book .bt{font-size:14.5px;color:var(--paper);margin-bottom:6px}
 .scan-book p{font-size:13.5px;line-height:1.8;color:var(--dim);margin-bottom:4px}
+/* ============ 场卡（照搬旧版vault——用户认证舒服那套） ============ */
+.scenehead{margin:8px 0 4px}
+.scenehead .st{font-size:19px;font-weight:600;letter-spacing:2px;color:var(--paper)}
+.scenehead .sm{font-size:12px;color:var(--metac);letter-spacing:1.5px;margin-top:5px;line-height:1.7}
+.rule{height:1px;background:var(--line);border:0}
+.og-title{font-size:14px;color:var(--gold);letter-spacing:4px;margin:6px 0 14px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.og-row{padding:11px 14px 10px;border:1px solid var(--ogborder);border-radius:4px;margin:9px 0;background:var(--ogbg)}
+.og-meta{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+.og-no{font-size:12px;color:var(--gold);letter-spacing:1px;border:1px solid var(--goldborder);border-radius:3px;padding:1px 7px}
+.og-type{font-size:11px;color:var(--metac);letter-spacing:2px}
+.og-text{font-size:15.5px;line-height:1.9;color:var(--ogtext);letter-spacing:.4px}
+.og-la{font-size:12.5px;line-height:1.75;color:var(--ogla);margin-top:7px;border-left:2px solid var(--goldborder);padding-left:10px}
+.og-ta{font-size:12.5px;line-height:1.75;color:var(--ogta);margin-top:5px;border-left:2px solid var(--goldborder2);padding-left:10px}
+.beat{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:20px 24px 16px;margin:16px 0}
+.beat .bh{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.beat .bn{font-size:19px;color:var(--gold);letter-spacing:2px}
+.beat .by{font-size:11.5px;color:var(--metac);letter-spacing:1px}
+.beat .bt2{font-size:14px;color:var(--gold2);letter-spacing:1px;font-weight:600}
+.slot{display:flex;gap:10px;margin:7px 0;align-items:baseline}
+.slot .sk{flex:none;font-size:11px;color:var(--gold);letter-spacing:2px;border:1px solid var(--goldborder);border-radius:3px;padding:1px 8px}
+.slot .sv{flex:1;font-size:14px;line-height:1.9;color:var(--beata);letter-spacing:.3px}
+.slot .sv b{color:var(--gold2);font-weight:600}
+.lvl{background:var(--lvlbg);border:1px solid var(--goldborder);border-left:3px solid var(--gold);border-radius:4px;padding:18px 22px 14px;margin:26px 0 8px}
+.lvl .lt2{font-size:14px;color:var(--gold);letter-spacing:3px;margin-bottom:10px}
+.lvl .kv{display:flex;gap:10px;margin:6px 0;align-items:baseline}
+.lvl .kk{flex:none;font-size:12px;color:var(--gold2);letter-spacing:1.5px;min-width:76px}
+.lvl .vv{flex:1;font-size:13.5px;line-height:1.9;color:var(--lvlv)}
+.endcap span{color:var(--gold);font-size:13px;letter-spacing:3px;cursor:pointer}
 /* ============ 通用 ============ */
 #section{display:none}
 #toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--cardh);
@@ -218,7 +252,7 @@ async function boot(){
   KEY = await derive(stored);
   $('#gate').style.display = 'none'; $('#app').style.display = 'block';   // 12-03修bug2：先渲染后取数（刷新黑屏根治——渲染永不等网络）
   buildHome();
-  loadIndex().then(() => { buildHome(); route(); });                      // 索引后台到货再刷badge+补当前路由
+  loadIndex().then(() => { buildHome(); route(); checkVer(); });           // 索引秒回渲染→后台查ver戳（新数据自动现·原链接永久有效）
 }
 function gateShow(err){
   $('#gate').style.display = 'flex'; $('#app').style.display = 'none';
@@ -244,6 +278,20 @@ async function loadIndex(){                      // 索引3KB：秒到；数据�
     const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
     IX = JSON.parse(new TextDecoder().decode(pt)); }
   catch(e){ IX = {beats:[], scan:[], cards:[], lib:[]}; }
+}
+async function checkVer(){                       // 12-03 ver戳：后台协商数据版本——变了自动拉新索引刷新（原链接永久有效·用户铁律）
+  try{
+    const r = await fetch(SOURCES[0] + 'j/ver.txt?ts=' + Date.now(), {cache: 'no-store'});
+    const v = (await r.text()).trim();
+    if(v && v !== VER){
+      VER = v; localStorage.setItem('v2ver', v);
+      const b = await decMain('j/data/ix.enc?v=' + v);
+      const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
+      IX = JSON.parse(new TextDecoder().decode(pt));
+      buildHome(); if(location.hash !== '#/home' && location.hash !== '') route();
+      toast('数据已更新');
+    }
+  }catch(e){}
 }
 window.addEventListener('hashchange', () => route());   // 单一路由入口（12-03修）：右滑/返回键的back同样触发hashchange——此前popstate+hashchange双挂=一次右滑跑两遍route（卡顿+右滑失灵的根）。箭头包装=永远调用防抖后的route
 let _lastRoute = '';
