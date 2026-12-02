@@ -157,7 +157,8 @@ const SOURCES = ['https://hyyyk0203.github.io/story-tree/',
                  'https://cdn.jsdelivr.net/gh/hyyyk0203/story-tree@main/',
                  'https://gcore.jsdelivr.net/gh/hyyyk0203/story-tree@main/'];
 let KEY = null, IX = null;                     // IX=总索引（ix.enc，唯一小文件，更新数据才重写它）
-const IXQ = (location.search.match(/v=(\d+)/) ? '?v=' + location.search.match(/v=(\d+)/)[1] : '');   // 索引缓存键跟随页面v号（12-03第2步实测抓到：ix.enc更新后旧缓存锁住空索引——页面换键=索引换缓存键）
+let VER = localStorage.getItem('v2ver') || '6';     // 12-03 01:38用户铁律落地：数据版本号（j/ver.txt）驱动一切缓存键——原链接永久有效（12-03 01:46修：此声明此前遗失=warmMods/loadMod里VER未定义→"模块加载失败"的真凶）
+const IXQ = '?v=' + VER;   // 索引键=ver号（ver变=新数据自动穿缓存）
 const MOD = {};                                // 模块注册表（各j/mod/*.js往里挂）
 const toast = (m) => { const t = $('#toast'); t.textContent = m; t.style.display = 'block';
   clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 2200); };
