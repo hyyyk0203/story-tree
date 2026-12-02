@@ -94,8 +94,8 @@ a{color:inherit;text-decoration:none}
 .mc-ann{font-size:12px;color:var(--soft);letter-spacing:.5px;margin-top:4px;padding-left:2px}
 /* 书流模式（四层筛选全空）·拍名行+拍型徽章+左色轨——12-02用户拍板：节奏脉络彩蛋 */
 .mc-name{display:flex;align-items:center;gap:8px;margin-top:5px}
-.mc-nm{font-size:13.5px;color:var(--cardtext);font-weight:600;font-family:'Noto Serif SC',serif;letter-spacing:.5px;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mc-pt{font-size:10.5px;color:#fff;border-radius:999px;padding:1px 10px;white-space:nowrap;flex:none;letter-spacing:1px}
+.mc-nm{font-size:13px;color:var(--gold2);font-weight:600;font-family:'Noto Serif SC',serif;letter-spacing:1px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-pt{font-size:10.5px;border:1px solid;border-radius:999px;padding:0 8px;white-space:nowrap;flex:none;letter-spacing:1px}
 .bpc-lk{font-size:11px;color:var(--metac);letter-spacing:.5px;line-height:1.7;margin-top:2px;word-break:break-all}
 .thint{font-size:11px;color:var(--metac);opacity:.6;padding:3px 0}
 .matc .bpc-err{position:absolute;right:10px;bottom:8px}
@@ -502,7 +502,7 @@ function route(){
   if(head === 'home'){ showHome(); return; }
   if(head === 'tree'){
     if(parts.length > 1 && /^\d+$/.test(parts[1])){ CURB = +parts[1]; TF = {role:null, slot:null, grp:null, f:null}; showSection('素材库', renderTags); }   // URL锁书=清筛选（书条切换同款）
-    else { CURB = -1; showSection('素材库', renderTags); }   // 无参=直接树·默认全部聚合
+    else { CURB = -1; CURLIB = 'qz'; showSection('素材库', renderTags); }   // 无参=追妻库聚合——CURLIB强制重置（用户15:13报跳仓bug根因：从新人设库返回后残留xrs）
     return;
   }
   if(head === 'slib'){ showSection('素材库', renderCatList); return; }   // 二级：分类列表页
@@ -781,14 +781,21 @@ function tRefresh(){
   // 层0书标签条：全部 + 省略号展开每本书
   const bc = document.getElementById('tbook');
   if(bc){
-    let h = '<span class="tchip' + (agg ? ' on' : '') + '" onclick="CURB=-1;TF={role:null,slot:null,grp:null,f:null};renderTags()">全部</span>';
-    libBooks().forEach(bi => {
-      const b = DATA.beats[bi];
-      const n = (b.chapters||[]).reduce((a,c)=>a+c.beats.length,0);
-      h += '<span class="tchip' + (CURB === bi ? ' on' : '') + (window.__bkw ? '' : ' bkh') + '" onclick="CURB=' + bi + ';TF={role:null,slot:null,grp:null,f:null};renderTags()">' + (b.book || '书'+(bi+1)) + ' ' + n + '</span>';
-    });
-    h += '<span class="tchip" onclick="window.__bkw=!window.__bkw;tRefresh()">' + (window.__bkw ? '…收' : '…') + '</span>';
-    bc.innerHTML = h;
+    const _lb = libBooks();
+    if(_lb.length === 1){   // 单书库：只渲染书名chip——无"全部"无"…"（单库切换无意义——12-02用户15:13拍板）
+      CURB = _lb[0];
+      const b = DATA.beats[_lb[0]];
+      bc.innerHTML = '<span class="tchip on">' + (b.book || '书') + ' ' + (b.chapters||[]).reduce((a,c)=>a+c.beats.length,0) + '</span>';
+    } else {
+      let h = '<span class="tchip' + (agg ? ' on' : '') + '" onclick="CURB=-1;TF={role:null,slot:null,grp:null,f:null};renderTags()">全部</span>';
+      _lb.forEach(bi => {
+        const b = DATA.beats[bi];
+        const n = (b.chapters||[]).reduce((a,c)=>a+c.beats.length,0);
+        h += '<span class="tchip' + (CURB === bi ? ' on' : '') + (window.__bkw ? '' : ' bkh') + '" onclick="CURB=' + bi + ';TF={role:null,slot:null,grp:null,f:null};renderTags()">' + (b.book || '书'+(bi+1)) + ' ' + n + '</span>';
+      });
+      h += '<span class="tchip" onclick="window.__bkw=!window.__bkw;tRefresh()">' + (window.__bkw ? '…收' : '…') + '</span>';
+      bc.innerHTML = h;
+    }
   }
   const btAll = agg ? {chapters: libBooks().flatMap(bi => (DATA.beats[bi].chapters||[]).map(c=>({_t:c.title, _bk:DATA.beats[bi].book||('书'+(bi+1)), beats:c.beats, mats:null})))} : (DATA.beats[CURB] || DATA.beats[0]);   // 库隔离：聚合只含本库
   // 层1发出者 + 层2槽 chips（12-02 02:06用户拍板终版：四层数字=拍级统计——chip数字=点击后列表出现的拍数，与底部拍数100%一致；计数0隐藏）
@@ -892,7 +899,7 @@ function bpCard(cd){
     + '<span class="mc-loc2">' + slots.map(s => '<i style="color:' + (SLOTC[s] || '#b08d57') + '">' + s + '</i>').join(' ') + '</span>'
     + '<span class="mc-loc3">' + grps.map(g => '<i>' + g + '</i>').join(' ') + '</span>'
     + (bt.cut && bt.cut.length ? '<span class="bpc-cut">' + bt.cut.join('/') + '</span>' : '') + '</div>'
-    + (FLOW ? '<div class="mc-name"><span class="mc-nm">' + bt.name + '</span>' + (bt.ptype ? '<span class="mc-pt" style="background:' + (PTC[bt.ptype] || '#888') + '">' + bt.ptype + '</span>' : '') + '</div>' : '')
+    + (FLOW ? '<div class="mc-name"><span class="mc-nm">' + bt.name + '</span>' + (bt.ptype ? '<span class="mc-pt" style="color:' + (PTC[bt.ptype] || '#888') + ';border-color:' + (PTC[bt.ptype] || '#888') + '">' + bt.ptype + '</span>' : '') + '</div>' : '')
 
     + '<div class="mc-mats"></div>'
     + '<button class="bpc-err">标错</button>'
