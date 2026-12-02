@@ -1146,7 +1146,7 @@ function renderTags(){
 }
 
 let LIBQ = '';
-const FLAT = () => { if(!DATA._flat){ DATA._flat = DATA.libix || []; } return DATA._flat; };   // 分册架构：索引平铺
+const FLAT = () => { if(!DATA._flat || !DATA._flat.length){ DATA._flat = DATA.libix || []; } return DATA._flat; };   // 分册架构：索引平铺（空数组不缓存——渐进加载时索引后到，空态被缓存住就永远空）
 function renderLibList(){
   $('#sec-title').innerHTML = '原文<em>库</em>';
   const all = FLAT();
