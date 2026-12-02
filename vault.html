@@ -474,7 +474,13 @@ function fastStart(){
     DATA._inited = true;
     if(!location.hash) location.replace('#/home');
     window.addEventListener('hashchange', route);
-    window.addEventListener('popstate', () => { route(); });
+    window.addEventListener('popstate', () => {   // 12-02修回退闪顶：浏览器回退=恢复该页上次位置
+  window.__fromPop = true;
+  route();
+  let sc = 0; try{ sc = +(sessionStorage.getItem('scy' + location.hash) || 0); }catch(e){}
+  window.scrollTo(0, sc);
+  window.__fromPop = false;
+});
     document.addEventListener('click', () => {
       const ae = document.activeElement;
       if(ae && ae.tagName === 'IFRAME') ae.blur();
@@ -501,7 +507,10 @@ async function pullAll(){
 }
 
 // ---------- hash路由：手机返回键=回上一级 ----------
-function go(h){ if(location.hash === h) route(); else location.hash = h; }
+function go(h){
+  try{ sessionStorage.setItem('scy' + location.hash, window.scrollY); }catch(e){}   // 12-02修回退闪顶：离开页前存滚动位置
+  if(location.hash === h) route(); else location.hash = h;
+}
 function route(){
   const h = location.hash || '#/home';
   const parts = h.replace('#/', '').split('/');
@@ -562,7 +571,7 @@ function showSection(name, fill){
   const L = $('#listview'); L.style.display = 'block';
   $('#viewer').style.display = 'none'; $('#viewer').innerHTML = '';
   fill();
-  window.scrollTo(0, 0);
+  if(!window.__fromPop) window.scrollTo(0, 0);   // 12-02修回退闪顶：前进=滚顶·回退=恢复位置
 }
 $('#backbtn').addEventListener('click', () => {
   const h = location.hash || '#/home';
