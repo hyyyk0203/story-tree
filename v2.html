@@ -185,7 +185,7 @@ async function decMain(p){                      // 12-03第2步抓到架构级bu
 async function loadMod(name){                   // 模块js按需加载（明文js，改哪个模块只失效哪个文件缓存）
   if(MOD[name]) return MOD[name];
   await new Promise((ok, no) => { const s = document.createElement('script');
-    s.src = 'j/mod/' + name + '.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    s.src = 'j/mod/' + name + '.js?v=' + VER; s.onload = ok; s.onerror = no; document.head.appendChild(s); });   // 模块js挂ver键（12-03：改模块=ver+1自动穿浏览器缓存）
   return MOD[name];
 }
 
