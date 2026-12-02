@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>写作驾驶舱</title>
+<style>
+/* ============ 新站v2·干净主壳（2026-12-03用户拍板重写） ============
+   纪律：①架构纯代码不轻改 ②数据一册一扔旧文件永不改 ③模块化j/mod/*.js各管各的
+   昼夜双主题·系统宋体栈（零Google依赖）·三源竞速·渐进渲染 */
+:root{
+  --bg:#15130f; --paper:#e8dcc2; --ink:#141210; --dim:#9a8f78; --gold:#c9a961;
+  --gold2:#b08d57; --tx3:#6d6353; --wc:#c58fb0; --line:rgba(201,169,97,.18);
+  --card:rgba(232,220,194,.045); --cardh:rgba(232,220,194,.085);
+}
+body.light{
+  --bg:#f4efe6; --paper:#2a2118; --ink:#f9f5ec; --dim:#7c6f5a; --gold:#8a6d3b;
+  --gold2:#9c7a45; --tx3:#a09480; --wc:#a05c86; --line:rgba(138,109,59,.22);
+  --card:rgba(42,33,24,.04); --cardh:rgba(42,33,24,.075);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--paper);font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;
+  min-height:100vh;transition:background .3s,color .3s}
+.serif{font-family:inherit}
+#gate{display:none;position:fixed;inset:0;background:var(--bg);z-index:99;
+  flex-direction:column;align-items:center;justify-content:center;gap:22px}
+#gate .g1{font-size:34px;letter-spacing:10px;color:var(--gold)}
+#gate .g2{font-size:12px;color:var(--dim);letter-spacing:2px}
+#gate input{background:transparent;border:none;border-bottom:1px solid var(--line);outline:none;
+  color:var(--paper);font-size:16px;padding:10px 8px;width:220px;text-align:center;letter-spacing:4px}
+#gate .gerr{display:none;font-size:12px;color:#d06060}
+#app{display:none;max-width:760px;margin:0 auto;padding:14px 16px 60px}
+/* ============ 顶栏 ============ */
+.top{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
+.top .brand{font-size:19px;letter-spacing:4px;color:var(--gold);cursor:pointer}
+.top .daynight{margin-left:auto;font-size:13px;color:var(--dim);cursor:pointer;
+  border:1px solid var(--line);border-radius:6px;padding:5px 12px}
+.top .relock{font-size:13px;color:var(--dim);cursor:pointer}
+/* ============ 首页四卡 ============ */
+.hero{text-align:center;padding:26px 0 22px}
+.hero .h1{font-size:30px;letter-spacing:8px;color:var(--gold)}
+.hero .h1 em{font-style:normal;color:var(--paper)}
+.hero .sub{font-size:12px;color:var(--dim);letter-spacing:2px;margin-top:12px}
+#cards .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:20px 18px;margin-bottom:14px;cursor:pointer;transition:background .2s}
+#cards .card:active{background:var(--cardh)}
+#cards .no{position:absolute;right:16px;top:12px;font-size:12px;color:var(--tx3);letter-spacing:2px}
+#cards .t{font-size:18px;letter-spacing:3px;color:var(--paper)}
+#cards .t em{font-style:normal;color:var(--gold)}
+#cards .t .badge{font-size:11px;color:var(--gold2);margin-left:10px;letter-spacing:1px}
+#cards .d{font-size:12.5px;color:var(--dim);margin-top:9px;line-height:1.7}
+#cards .arrow{font-size:13px;color:var(--gold2);margin-top:11px}
+/* ============ 二级页 ============ */
+#backbtn{display:none;font-size:14px;color:var(--gold2);cursor:pointer;padding:2px 0 12px}
+.sec-head{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.sec-title{font-size:22px;letter-spacing:4px;color:var(--paper)}
+.sec-title em{font-style:normal;color:var(--gold)}
+.sec-sub{font-size:12px;color:var(--dim);margin-top:7px;letter-spacing:1px}
+.item{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--card);
+  border:1px solid var(--line);border-radius:8px;margin-bottom:10px;cursor:pointer}
+.item:active{background:var(--cardh)}
+.item .dt{font-size:14px;color:var(--gold);min-width:52px}
+.item .dz{font-size:13px;color:var(--paper);flex:1;line-height:1.6}
+.item .go{color:var(--gold2);font-size:13px}
+.tempty{padding:30px;text-align:center;color:var(--dim);font-size:13px;letter-spacing:2px}
+.libsearch input{width:100%;background:transparent;border:1px solid var(--line);border-radius:8px;
+  color:var(--paper);font-size:14px;padding:11px 14px;outline:none;margin-bottom:12px}
+.viewer{padding-bottom:30px}
+.viewer h2{font-size:19px;letter-spacing:2px;color:var(--gold);margin:8px 0 6px}
+.vmeta{font-size:11.5px;color:var(--dim);margin-bottom:16px;letter-spacing:1px}
+.viewer p{font-size:14.5px;line-height:1.95;color:var(--paper);margin-bottom:12px;letter-spacing:.5px}
+.viewer .chap{color:var(--gold);margin:20px 0 10px;letter-spacing:2px}
+.endcap{text-align:center;padding:26px 0 8px;font-size:13px;color:var(--gold2);cursor:pointer}
+.scan-sec{color:var(--gold);font-size:16px;letter-spacing:3px;margin:24px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+.scan-note{font-size:11.5px;color:var(--dim);margin-bottom:10px}
+.scan-book{margin-bottom:18px}
+.scan-book .bt{font-size:14.5px;color:var(--paper);margin-bottom:6px}
+.scan-book p{font-size:13.5px;line-height:1.8;color:var(--dim);margin-bottom:4px}
+/* ============ 通用 ============ */
+#section{display:none}
+#toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--cardh);
+  border:1px solid var(--line);color:var(--paper);font-size:13px;padding:9px 18px;border-radius:8px;
+  z-index:50;display:none;letter-spacing:1px}
+footer{margin-top:34px;text-align:center;font-size:11px;color:var(--tx3);letter-spacing:2px}
+</style></head><body>
+<div id="gate"><div class="g1">藏</div><div class="g2">写作驾驶舱 · 口令</div>
+  <input id="pw" type="password" autocomplete="current-password">
+  <div class="gerr" id="gerr">口令不对</div>
+</div>
+<div id="app">
+  <div class="top"><span class="brand serif" onclick="go('#/home')">写作驾驶舱</span>
+    <span class="daynight" id="dn" onclick="toggleDayNight()">昼</span>
+    <span class="relock" onclick="localStorage.removeItem('v2pw');location.reload()">换口令</span></div>
+  <div id="home">
+    <div class="hero"><div class="h1">写作<em>驾驶舱</em></div>
+      <div class="sub">节拍树 · 每日扫榜 · 拆文库 · 原文库 —— 每次写文，一拉便知</div></div>
+    <div id="cards"></div>
+    <footer>新站v2 · 架构纯代码 · 数据一册一扔</footer>
+  </div>
+  <div id="section"><div id="backbtn" onclick="backHome()">〔 返回 〕</div>
+    <div class="sec-head"><div class="sec-title serif" id="sec-title"></div>
+      <div class="sec-sub" id="sec-sub"></div></div>
+    <div id="listview"></div><div id="viewer" style="display:none"></div></div>
+</div>
+<div id="toast"></div>
+<script>
+/* ============ v2核心壳：加载器/解密/三源竞速/路由/主题 ============ */
+const $ = s => document.querySelector(s);
+const PW_KEY = 'v2pw', SALT = 'story-tree-salt-20261130', ITER = 100000;
+const SOURCES = ['https://hyyyk0203.github.io/story-tree/',
+                 'https://cdn.jsdelivr.net/gh/hyyyk0203/story-tree@main/',
+                 'https://gcore.jsdelivr.net/gh/hyyyk0203/story-tree@main/'];
+let KEY = null, IX = null;                     // IX=总索引（ix.enc，唯一小文件，更新数据才重写它）
+const MOD = {};                                // 模块注册表（各j/mod/*.js往里挂）
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 2200); };
+
+/* ---- 三源竞速拉取：谁先到用谁（慢线路兜底） ---- */
+async function fetchAny(p){
+  const ctl = new AbortController();
+  const one = async (b) => { const r = await fetch(b + p, {signal: ctl.signal});
+    if(!r.ok) throw new Error('http' + r.status); return await r.arrayBuffer(); };
+  return Promise.any(SOURCES.map(one)).then((buf) => { ctl.abort(); return buf; });
+}
+async function decJSON(p){                      // 解密JSON数据（AES-GCM）
+  const b = await fetchAny(p);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function loadMod(name){                   // 模块js按需加载（明文js，改哪个模块只失效哪个文件缓存）
+  if(MOD[name]) return MOD[name];
+  await new Promise((ok, no) => { const s = document.createElement('script');
+    s.src = 'j/mod/' + name + '.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  return MOD[name];
+}
+
+/* ---- 昼夜主题 ---- */
+function toggleDayNight(){
+  const light = document.body.classList.toggle('light');
+  $('#dn').textContent = light ? '夜' : '昼';
+  localStorage.setItem('v2dn', light ? '1' : '0');
+}
+
+/* ---- 路由（#hash，模块各自渲染二级页） ---- */
+function go(h){ if(location.hash === h) route(); else location.hash = h; }
+function backHome(){ if(history.length > 1) history.back(); else go('#/home'); }
+async function route(){
+  const parts = (location.hash || '#/home').replace('#/', '').split('/');
+  const head = parts[0] || 'home';
+  if(head === 'home'){ showHome(); return; }
+  if(!MOD[head]){ try{ await loadMod(head); }catch(e){ toast('模块加载失败：' + head); return; } }
+  if(MOD[head] && MOD[head].route) MOD[head].route(parts.slice(1), IX);
+}
+function showHome(){
+  $('#home').style.display = 'block'; $('#section').style.display = 'none';
+  document.title = '写作驾驶舱'; window.scrollTo(0, 0);
+  buildHome();
+}
+function showSection(title, sub, fill){         // 二级页统一入口（全带标题——用户拍板）
+  $('#home').style.display = 'none'; $('#section').style.display = 'block';
+  $('#backbtn').style.display = 'block';
+  $('#sec-title').innerHTML = title; $('#sec-sub').textContent = sub || '';
+  const L = $('#listview'), V = $('#viewer');
+  L.style.display = 'block'; L.innerHTML = ''; V.style.display = 'none'; V.innerHTML = '';
+  fill(L, V);
+  if(!window.__pop) window.scrollTo(0, 0);
+}
+function buildHome(){                          // 首页四卡（badge=IX计数，索引到货即亮）
+  const n = (k) => (IX && IX[k] && IX[k].length) || 0;
+  const C = [
+    ['01','节拍<em>树</em>','发出者→槽→组→式 四层漏斗 · 节拍卡 · 剧情树',
+      n('beats') ? n('beats') + '本 · ' + (IX.bp || 0) + '拍' : '等待入藏', 'tree'],
+    ['02','每日<em>扫榜</em>','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新',
+      n('scan') ? n('scan') + '晚存档' : '等待入藏', 'scan'],
+    ['03','拆文<em>库</em>','V32拍卡在线研读 · 拍级四槽 × 场级升维',
+      n('cards') ? (IX.cv || 0) + '场' : '等待入藏', 'cards'],
+    ['04','原文<em>库</em>','按入库时间归档 · 书名搜索 · 全文在线可读',
+      n('lib') ? n('lib') + '本' : '等待入藏', 'lib'],
+  ];
+  $('#cards').innerHTML = C.map((c) =>
+    '<div class="card serif" onclick="go(\'#/' + c[4] + '\')"><div class="no">' + c[0] + '</div>'
+    + '<div class="t">' + c[1] + '<span class="badge">' + c[3] + '</span></div>'
+    + '<div class="d">' + c[2] + '</div><div class="arrow">进入 →</div></div>').join('');
+}
+
+/* ---- 启动：口令→KEY→索引→渲染 ---- */
+async function derive(pw){
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(pw),
+    'PBKDF2', false, ['deriveKey']).then((km) =>
+    crypto.subtle.deriveKey({name:'PBKDF2', salt:new TextEncoder().encode(SALT), iterations:ITER},
+      km, {name:'AES-GCM', length:256}, false, ['decrypt']));
+}
+async function boot(){
+  if(localStorage.getItem('v2dn') === '1'){ document.body.classList.add('light'); $('#dn').textContent = '夜'; }
+  const stored = localStorage.getItem(PW_KEY);
+  if(!stored){ gateShow(); return; }
+  KEY = await derive(stored);
+  await loadIndex(); route();
+}
+function gateShow(err){
+  $('#gate').style.display = 'flex'; $('#app').style.display = 'none';
+  if(err) $('#gerr').style.display = 'block';
+  $('#pw').value = ''; $('#pw').focus();
+}
+async function tryPw(){
+  const pw = $('#pw').value; if(!pw) return;
+  const k = await derive(pw);
+  try{                                                    // 口令验证=解得开ix.enc即对
+    KEY = k;
+    const b = await fetchAny('j/data/ix.enc');
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, k, b.slice(12));
+    IX = JSON.parse(new TextDecoder().decode(pt));
+    localStorage.setItem(PW_KEY, pw);
+    $('#gate').style.display = 'none'; $('#app').style.display = 'block';
+    buildHome(); route();
+  }catch(e){ gateShow(true); }
+}
+$('#pw').addEventListener('keydown', (e) => { if(e.key === 'Enter') tryPw(); });
+async function loadIndex(){                      // 索引3KB：秒到；数据更新=只重写此文件
+  try{ IX = await decJSON('j/data/ix.enc'); }catch(e){ IX = {beats:[], scan:[], cards:[], lib:[]}; }
+}
+window.addEventListener('popstate', () => { window.__pop = true; route(); window.__pop = false; });
+boot();
+</script></body></html>
