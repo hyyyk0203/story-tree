@@ -493,10 +493,10 @@ async function pullAll(){
   try{
     const [scan, cards, lib, tree, tags, lines, beats, bl] = await Promise.all([
       decJSON('data/scan.enc').catch(() => []), decJSON('data/cards.enc').catch(() => []),
-      decJSON('data/lib.enc').catch(() => []), decText('data/tree.enc').catch(() => ''),
+      decJSON('data/libix.enc').catch(() => []), decText('data/tree.enc').catch(() => ''),
       decJSON('data/tags.enc').catch(() => null), decJSON('data/lines.enc').catch(() => null),
       decJSON('data/beats2.enc').catch(() => null), decJSON('data/beatlinks.enc').catch(() => null)]);
-    DATA.scan = scan; DATA.cards = cards; DATA.lib = lib; DATA.tree = tree;
+    DATA.scan = scan; DATA.cards = cards; DATA.libix = lib; DATA.tree = tree;
     DATA.tags = tags; DATA.beats = beats || []; DATA.bl = bl || {}; DATA._bklines = lines || {};
     if(tree){ TREEURL = URL.createObjectURL(new Blob([tree], {type:'text/html'})); }
     DATA._loaded = !!(scan && scan.length && cards && cards.length && lib && lib.length && beats && beats.length);
@@ -555,7 +555,7 @@ function route(){
   }
   if(head === 'lib'){
     if(parts.length > 1 && /^\d+$/.test(parts[1])){
-      showSection('原文库', () => bookDetail(FLAT()[+parts[1]]));
+      showSection('原文库', () => bookDetail(+parts[1]));
     } else showSection('原文库', renderLibList);
     return;
   }
@@ -585,8 +585,8 @@ $('#backbtn').addEventListener('click', () => {
 
 // ---------- 主页 ----------
 function buildHome(){
-  const bkOk = (DATA.beats || []).length > 0, scOk = (DATA.scan || []).length > 0, cdOk = (DATA.cards || []).length > 0, lbOk = (DATA.lib || []).length > 0;
-  const total = lbOk ? DATA.lib.reduce((a,g) => a + g.books.length, 0) : 0;
+  const bkOk = (DATA.beats || []).length > 0, scOk = (DATA.scan || []).length > 0, cdOk = (DATA.cards || []).length > 0, lbOk = (DATA.libix || []).length > 0;
+  const total = lbOk ? DATA.libix.length : 0;
   const nscenes = cdOk ? DATA.cards.reduce((a,b) => a + b.scenes.length, 0) : 0;
   $('#st3').textContent = cdOk ? nscenes : '…';
   $('#st4').textContent = lbOk ? total : '…';
@@ -1146,7 +1146,7 @@ function renderTags(){
 }
 
 let LIBQ = '';
-const FLAT = () => { if(!DATA._flat){ DATA._flat = (((DATA.lib || [])[0] || {}).books) || []; } return DATA._flat; };
+const FLAT = () => { if(!DATA._flat){ DATA._flat = DATA.libix || []; } return DATA._flat; };   // 分册架构：索引平铺
 function renderLibList(){
   $('#sec-title').innerHTML = '原文<em>库</em>';
   const all = FLAT();
@@ -1174,9 +1174,17 @@ function renderLibList(){
   });
   if(!hits.length){ const e = document.createElement('div'); e.className = 'tempty2'; e.textContent = '无命中书目'; L.appendChild(e); }
 }
-function bookDetail(b){
+async function bookDetail(n){   // 分册架构：点书按需拉那一册enc（12-24KB），拉过即内存缓存
+  const meta = FLAT()[n]; if(!meta) return;
+  if(!DATA._libcache) DATA._libcache = {};
+  let b = DATA._libcache[meta.n];
+  if(!b){
+    try{ b = await decJSON('data/lib/' + String(meta.n).padStart(4, '0') + '.enc'); DATA._libcache[meta.n] = b; }
+    catch(e){ b = null; }
+  }
   const L = $('#listview'); L.style.display = 'none';
   const V = $('#viewer'); V.style.display = 'block';
+  if(!b){ V.innerHTML = '<div class="scan-note">正文拉取中…请稍候重试</div><div class="endcap serif"><span onclick="history.back()">〔 合卷 〕</span></div>'; return; }
   V.innerHTML = '<h2 class="h2 serif">《' + b.title + '》</h2>'
     + '<div class="scan-note">在线全文 · 约' + b.kchars + '千字</div>' + b.body
     + '<div class="endcap serif"><span onclick="history.back()">〔 合卷 〕</span></div>';
