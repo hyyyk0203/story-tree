@@ -292,7 +292,7 @@ MOD.grid = {
   },
   list(){                                                       // [清单8] 两棵树分类卡
     const beats = (IX && IX.beats) || [];
-    showSection('节拍<em>树</em>', '两棵树 · 四层漏斗（发出者→槽→组→式）· 拍卡流', (L) => {
+    showSection('节拍<em>树</em>', '两树+预期循环库 · 四层漏斗（发出者→槽→组→式）· 拍卡流', (L) => {
       if(!beats.length){ L.innerHTML = '<div class="tempty">节拍树暂未入藏</div>'; return; }
       beats.forEach((c, ci) => {
         const d = document.createElement('div'); d.className = 'item serif';
@@ -302,6 +302,12 @@ MOD.grid = {
         d.onclick = () => go('#/tree/' + ci);
         L.appendChild(d);
       });
+      const y = document.createElement('div'); y.className = 'item serif';   // 12-03 13:09第三类：预期循环库（#/yq→j/mod/yq.js·分片YQ01.enc）
+      y.innerHTML = '<div class="dt" style="min-width:76px">『预期循环』</div>'
+        + '<div class="dz">信息差八型 · 每轮他觉得vs真实对抗卡 · 点开看原文怎么构建预期循环</div>'
+        + '<div class="dz" style="flex:0">20轮</div><div class="go">进库 →</div>';
+      y.onclick = () => go('#/yq');
+      L.appendChild(y);
     });
   },
   async show(ci){                                               // [清单6/7] 树页：TI索引驱动（秒开·内存缓存挂ver键）+V册按需
