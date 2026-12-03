@@ -67,15 +67,21 @@ MOD.yq7 = {
       const pool0 = [];
       bks.forEach(b => b.d.cards.forEach(r => pool0.push({b, r})));
       // ===== 书筛选条 =====
-      const bkBar = document.createElement('div'); bkBar.style.cssText = 'display:flex;gap:8px;margin:2px 0 8px;flex-wrap:wrap';
+      const bkBar = document.createElement('div'); bkBar.style.cssText = 'display:flex;gap:8px;margin:2px 0 8px;flex-wrap:wrap;align-items:center';
       const mkBkChip = (txt, v) => {
         const c = document.createElement('span'); c.className = 'tchip'; c.textContent = txt;
         c.style.cssText = 'flex:none;padding:5px 14px;border-radius:15px;font-size:13px;letter-spacing:1px';
         c.onclick = () => { V.bk = v; V.band = ''; V.pur = ''; V.fc = ''; V.fam = ''; render(); };
         return c;
       };
-      const allBk = mkBkChip('全部书', ''); allBk.classList.add('on'); bkBar.appendChild(allBk);
-      bks.forEach(b => bkBar.appendChild(mkBkChip(b.d.book || b.name, String(b.i))));
+      const allBk = mkBkChip('全部书', '');
+      const bkWrap = document.createElement('span'); bkWrap.style.cssText = 'display:none;gap:8px;flex-wrap:wrap';
+      bks.forEach(b => { const cc = mkBkChip(b.d.book || b.name, String(b.i)); cc.onclick = () => { V.bk = String(b.i); V.band = ''; V.pur = ''; V.fc = ''; V.fam = ''; render(); }; bkWrap.appendChild(cc); });
+      const bkTgl = document.createElement('span'); bkTgl.className = 'tchip tmore';
+      bkTgl.style.cssText = 'flex:none;padding:5px 10px;font-size:13px';
+      bkTgl.textContent = '⋯';
+      bkTgl.onclick = () => { bkWrap.style.display = bkWrap.style.display === 'flex' ? 'none' : 'flex'; };
+      bkBar.appendChild(allBk); bkBar.appendChild(bkWrap); bkBar.appendChild(bkTgl);
       L.appendChild(bkBar);
       // ===== 三入口 =====
       const bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:8px;margin:2px 0 10px;flex-wrap:wrap';
@@ -150,21 +156,25 @@ MOD.yq7 = {
         const a1 = mk('全部', 0, () => { V.band = ''; V.pur = ''; V.fc = ''; V.fam = ''; render(); }); a1.classList.add('on'); b1.appendChild(a1);
         BANDS.forEach(k => b1.appendChild(mk(k, bandPool[k] || 0, () => { V.band = V.band === k ? '' : k; V.pur = ''; V.fc = ''; V.fam = ''; render(); })));
         if(V.band){ const t = Array.from(b1.children).find(x => x.textContent.indexOf(V.band) > -1); if(t) t.classList.add('on'); }
+        if(V.band && b1.firstChild) b1.firstChild.classList.remove('on');
         const purPool = {};
         P.forEach(({r}) => { const bd = BAND[r.purpose] || '未落带'; if(!V.band || bd === V.band) purPool[r.purpose] = (purPool[r.purpose] || 0) + 1; });
         const a2 = mk('全部', 0, () => { V.pur = ''; V.fc = ''; V.fam = ''; render(); }); a2.classList.add('on'); b2.appendChild(a2);
         Object.entries(purPool).sort((x, y) => y[1] - x[1]).forEach(([k, n]) => b2.appendChild(mk(k, n, () => { V.pur = V.pur === k ? '' : k; V.fc = ''; V.fam = ''; render(); })));
         if(V.pur){ const t = Array.from(b2.children).find(x => x.textContent.indexOf(V.pur) > -1); if(t) t.classList.add('on'); }
+        if(V.pur && b2.firstChild) b2.firstChild.classList.remove('on');
         const fcPool = {};
         P.forEach(({r}) => { const bd = BAND[r.purpose] || '未落带'; if((!V.band || bd === V.band) && (!V.pur || r.purpose === V.pur)) fcPool[r.fc] = (fcPool[r.fc] || 0) + 1; });
         const a3 = mk('全部', 0, () => { V.fc = ''; V.fam = ''; render(); }); a3.classList.add('on'); b3.appendChild(a3);
         Object.entries(fcPool).sort((x, y) => y[1] - x[1]).forEach(([k, n]) => b3.appendChild(mk(k, n, () => { V.fc = V.fc === k ? '' : k; V.fam = ''; render(); })));
         if(V.fc){ const t = Array.from(b3.children).find(x => x.textContent.indexOf(V.fc) > -1); if(t) t.classList.add('on'); }
+        if(V.fc && b3.firstChild) b3.firstChild.classList.remove('on');
         const famPool = {};
         P.forEach(({r}) => { const bd = BAND[r.purpose] || '未落带'; if((!V.band || bd === V.band) && (!V.pur || r.purpose === V.pur) && (!V.fc || r.fc === V.fc)) famPool[r.fam] = (famPool[r.fam] || 0) + 1; });
         const a4 = mk('全部', 0, () => { V.fam = ''; render(); }); a4.classList.add('on'); b4.appendChild(a4);
         Object.entries(famPool).sort((x, y) => y[1] - x[1]).forEach(([k, n]) => b4.appendChild(mk(k, n, () => { V.fam = V.fam === k ? '' : k; render(); })));
         if(V.fam){ const t = Array.from(b4.children).find(x => x.textContent.indexOf(V.fam) > -1); if(t) t.classList.add('on'); }
+        if(V.fam && b4.firstChild) b4.firstChild.classList.remove('on');
         const sel = P.filter(({r}) => (!V.band || (BAND[r.purpose] || '未落带') === V.band) && (!V.pur || r.purpose === V.pur) && (!V.fc || r.fc === V.fc) && (!V.fam || r.fam === V.fam));
         cnt.innerHTML = '筛选出 <b>' + sel.length + '</b> / ' + P.length + ' 卡'
           + (V.bk === '' ? ' · 七本合并' : ' · ' + (window.YQD[V.bk] || {}).book)
@@ -195,17 +205,20 @@ MOD.yq7 = {
         const a1 = mk('全部', 0, () => { V.xl = ''; V.dw = ''; V.aw = ''; render(); }); a1.classList.add('on'); b1.appendChild(a1);
         ['离开线', '幸福线'].forEach(k => b1.appendChild(mk(k, segPool[k] || 0, () => { V.xl = V.xl === k ? '' : k; V.dw = ''; V.aw = ''; render(); })));
         if(V.xl){ const t = Array.from(b1.children).find(x => x.textContent.indexOf(V.xl) > -1); if(t) t.classList.add('on'); }
+        if(V.xl && b1.firstChild) b1.firstChild.classList.remove('on');
         const dwList = V.xl ? xmap[V.xl] : DW;
         const dwPool = {};
         anch.forEach(({a}) => { if(!V.xl || xmap[V.xl].indexOf(a.t) > -1) dwPool[a.t] = (dwPool[a.t] || 0) + 1; });
         const a2 = mk('全部', 0, () => { V.dw = ''; V.aw = ''; render(); }); a2.classList.add('on'); b2.appendChild(a2);
         dwList.forEach(k => b2.appendChild(mk(k, dwPool[k] || 0, () => { V.dw = V.dw === k ? '' : k; V.aw = ''; render(); })));
         if(V.dw){ const t = Array.from(b2.children).find(x => x.textContent.indexOf(V.dw) > -1); if(t) t.classList.add('on'); }
+        if(V.dw && b2.firstChild) b2.firstChild.classList.remove('on');
         const awPool = {};
         anch.forEach(({a}) => { const hit = (!V.xl || ((XF.indexOf(a.t) > -1 ? '幸福线' : '离开线') === V.xl)) && (!V.dw || a.t === V.dw); if(hit) awPool[a.w || '动作锚'] = (awPool[a.w || '动作锚'] || 0) + 1; });
         const a3 = mk('全部', 0, () => { V.aw = ''; render(); }); a3.classList.add('on'); b3.appendChild(a3);
         ['动作锚', '宣言锚', '反应锚', '仪式锚', '交易锚'].forEach(k => b3.appendChild(mk(k, awPool[k] || 0, () => { V.aw = V.aw === k ? '' : k; render(); })));
         if(V.aw){ const t = Array.from(b3.children).find(x => x.textContent.indexOf(V.aw) > -1); if(t) t.classList.add('on'); }
+        if(V.aw && b3.firstChild) b3.firstChild.classList.remove('on');
         const sel = anch.filter(({a}) => (!V.xl || ((XF.indexOf(a.t) > -1 ? '幸福线' : '离开线') === V.xl)) && (!V.dw || a.t === V.dw) && (!V.aw || (a.w || '动作锚') === V.aw));
         cnt.innerHTML = '锚点句 <b>' + sel.length + '</b> / ' + anch.length + ' 条（七本合并·每条带步骤号）'
           + (V.xl ? ' · ' + V.xl : '') + (V.dw ? ' · ' + V.dw : '') + (V.aw ? ' · ' + V.aw : '');
@@ -231,16 +244,19 @@ MOD.yq7 = {
         const a1 = mk('全部', 0, () => { V.pcB = ''; V.pre = ''; V.pw = ''; render(); }); a1.classList.add('on'); b1.appendChild(a1);
         BANDS.forEach(k => b1.appendChild(mk(k, bdPool[k] || 0, () => { V.pcB = V.pcB === k ? '' : k; V.pre = ''; V.pw = ''; render(); })));
         if(V.pcB){ const t = Array.from(b1.children).find(x => x.textContent.indexOf(V.pcB) > -1); if(t) t.classList.add('on'); }
+        if(V.pcB && b1.firstChild) b1.firstChild.classList.remove('on');
         const pcPool = {};
         pres.forEach(({r, p}) => { const bd = BAND[r.purpose] || '未落带'; if(!V.pcB || bd === V.pcB) pcPool[p.pc || p.c] = (pcPool[p.pc || p.c] || 0) + 1; });
         const a2 = mk('全部', 0, () => { V.pre = ''; V.pw = ''; render(); }); a2.classList.add('on'); b2.appendChild(a2);
         Object.entries(pcPool).sort((x, y) => y[1] - x[1]).forEach(([k, n]) => b2.appendChild(mk(k, n, () => { V.pre = V.pre === k ? '' : k; V.pw = ''; render(); })));
         if(V.pre){ const t = Array.from(b2.children).find(x => x.textContent.indexOf(V.pre) > -1); if(t) t.classList.add('on'); }
+        if(V.pre && b2.firstChild) b2.firstChild.classList.remove('on');
         const pwPool = {};
         pres.forEach(({r, p}) => { const bd = BAND[r.purpose] || '未落带'; if((!V.pcB || bd === V.pcB) && (!V.pre || (p.pc || p.c) === V.pre)) pwPool[p.pw || '场景前置'] = (pwPool[p.pw || '场景前置'] || 0) + 1; });
         const a3 = mk('全部', 0, () => { V.pw = ''; render(); }); a3.classList.add('on'); b3.appendChild(a3);
         Object.entries(pwPool).sort((x, y) => y[1] - x[1]).forEach(([k, n]) => b3.appendChild(mk(k, n, () => { V.pw = V.pw === k ? '' : k; render(); })));
         if(V.pw){ const t = Array.from(b3.children).find(x => x.textContent.indexOf(V.pw) > -1); if(t) t.classList.add('on'); }
+        if(V.pw && b3.firstChild) b3.firstChild.classList.remove('on');
         const sel = pres.filter(({r, p}) => {
           const bd = BAND[r.purpose] || '未落带';
           return (!V.pcB || bd === V.pcB) && (!V.pre || (p.pc || p.c) === V.pre) && (!V.pw || (p.pw || '场景前置') === V.pw);
@@ -276,7 +292,6 @@ function yqCard(b, r){
     + '<span class="mc-loc3"><i style="color:var(--gold2)">' + (r.type || '') + '</i></span>'
     + '<span class="mc-loc3"><i style="color:' + lc + '">' + (r.line && r.line !== '—' ? r.line : '') + '</i></span>'
     + '<span class="mc-loc3"><i style="color:var(--tx3)">' + (b.d.book || b.name) + '·' + (r.chT || '') + '</i></span>'
-    + '<span class="mc-loc3" style="cursor:pointer;margin-left:6px;padding:1px 7px;border:1px solid #e06c9f;border-radius:9px;color:' + (marked ? '#fff' : '#e06c9f') + ';background:' + (marked ? '#e06c9f' : 'transparent') + '" data-err="' + ek + '">✗标错</span>'
   + '</div>';
   const mm = document.createElement('div'); mm.className = 'mc-mats';
   if(r.core && r.core.length){
@@ -293,9 +308,14 @@ function yqCard(b, r){
     mm.appendChild(bx);
   }
   d.appendChild(mm);
+  const errWrap = document.createElement('div'); errWrap.style.cssText = 'text-align:right;margin-top:4px';
+  const errBtn = document.createElement('span');
+  errBtn.style.cssText = 'cursor:pointer;font-size:10px;letter-spacing:1px;padding:1px 6px;border:1px solid rgba(224,108,159,.55);border-radius:8px;color:' + (marked ? '#fff' : 'rgba(224,108,159,.9)') + ';background:' + (marked ? '#e06c9f' : 'transparent') + ';opacity:' + (marked ? '1' : '.65') + '"';
+  errBtn.textContent = '✗';
+  errWrap.appendChild(errBtn);
+  d.appendChild(errWrap);
   const x = document.createElement('div'); x.className = 'bpc-x'; x.style.display = 'none';
   d.addEventListener('click', async (ev) => {
-    if(ev.target && ev.target.dataset && ev.target.dataset.err){ return; }
     if(x.style.display === 'none'){
       x.style.display = 'block'; d.classList.add('open');
       x.innerHTML = yqExpand(r);
@@ -308,7 +328,6 @@ function yqCard(b, r){
     } else { x.style.display = 'none'; d.classList.remove('open'); }
   });
   d.appendChild(x);
-  const errBtn = d.querySelector('[data-err]');
   errBtn.onclick = (ev) => {
     ev.stopPropagation();
     const o = errsGet();
@@ -335,10 +354,24 @@ function renderHP(fam, out){
   });
   out.innerHTML = h;
 }
+function attachHP(x, r){
+  const hb = document.createElement('div'); hb.style.cssText = 'margin:8px 0 2px';
+  const btn = document.createElement('span'); btn.className = 'bt-tb'; btn.textContent = '〔 同手法横评 · 七本对比 〕';
+  const out = document.createElement('div');
+  btn.onclick = (e2) => { e2.stopPropagation(); renderHP(r.fam, out); };
+  hb.appendChild(btn); hb.appendChild(out);
+  x.appendChild(hb);
+}
 function ancCard(b, r, a, t){
   const step = DWO.indexOf(t || a.t || '') + 1;
   const d = document.createElement('div'); d.className = 'matc bpk serif';
   d.style.borderLeft = '3px solid #e06c9f';
+  d.style.cursor = 'pointer';
+  const xx = document.createElement('div'); xx.className = 'bpc-x'; xx.style.display = 'none';
+  d.addEventListener('click', () => {
+    if(xx.style.display === 'none'){ xx.style.display = 'block'; d.classList.add('open'); xx.innerHTML = yqExpand(r); attachHP(xx, r); }
+    else { xx.style.display = 'none'; d.classList.remove('open'); }
+  });
   d.innerHTML = '<div class="mc-top">'
     + '<span class="mc-loc" style="color:var(--gold2);font-size:15px">' + String(r.n).padStart(3, '0') + '</span>'
     + (step > 0 ? '<span class="mc-loc3"><i style="color:#d4a017;font-weight:700">第' + step + '步</i></span>' : '')
@@ -350,12 +383,19 @@ function ancCard(b, r, a, t){
   + '<div class="bm-t" style="color:var(--tx)">' + a.x + '</div>'
   + '<div class="bm-t" style="color:var(--tx3);font-size:12px;margin-top:4px">所属：' + (r.type || '') + ' · ' + (r.fam || '') + ' · ' + (b.d.book || b.name) + '</div>'
   + '</div></div>';
+  d.appendChild(xx);
   return d;
 }
 function preCard(b, r, p){
   const bd = BAND[r.purpose] || '未落带';
   const d = document.createElement('div'); d.className = 'matc bpk serif';
   d.style.borderLeft = '3px solid #c58fb0';
+  d.style.cursor = 'pointer';
+  const xx = document.createElement('div'); xx.className = 'bpc-x'; xx.style.display = 'none';
+  d.addEventListener('click', () => {
+    if(xx.style.display === 'none'){ xx.style.display = 'block'; d.classList.add('open'); xx.innerHTML = yqExpand(r); attachHP(xx, r); }
+    else { xx.style.display = 'none'; d.classList.remove('open'); }
+  });
   d.innerHTML = '<div class="mc-top">'
     + '<span class="mc-loc" style="color:var(--gold2);font-size:15px">' + String(r.n).padStart(3, '0') + '</span>'
     + '<span class="mc-loc3"><i style="color:' + (BANDC[bd] || '#888') + '">' + bd + '</i></span>'
@@ -367,6 +407,7 @@ function preCard(b, r, p){
   + '<div class="bm-t" style="color:var(--tx)">' + p.x + '</div>'
   + '<div class="bm-t" style="color:var(--tx3);font-size:12px;margin-top:4px">所属：' + (r.type || '') + ' · ' + (r.fam || '') + ' · ' + (b.d.book || b.name) + '</div>'
   + '</div></div>';
+  d.appendChild(xx);
   return d;
 }
 function yqExpand(r){
