@@ -248,16 +248,22 @@ window.dbtView = async function(gn, axis){
         + '<span style="font-size:13px">' + p.p.name + '</span>'
         + '<span style="font-size:10.5px;color:var(--dim)">得' + p.score.toFixed(1) + '</span></div>'
         + '<div class="dbt-gs">重叠复合：' + gs + '｜位置差' + (p.dpos * 100).toFixed(0) + '%' + (p.dpos > 0.5 ? '（重惩罚）' : '') + '</div>'
-        + p.hits.slice(0, 4).map(x => '<div class="dbt-k">· ' + (x.k || '') + '</div>').join('')
-        + (vbt.raw && vbt.raw.length ? '<span class="dbt-ro" onclick="var e=this.nextElementSibling;e.style.display=e.style.display===\'block\'?\'none\':\'block\'">▸ 展开原文</span><div class="dbt-raw">' + vbt.raw.map(x => x.t).join('\n') + '</div>' : '')
+        + '<div class="mc-mats">' + p.hits.slice(0, 6).map(x => {                 // 09:41用户裁决：候选卡上放筛出的素材卡（挑选该换的选项——bmat同款槽色+发出者色+复合标签）下面才原文
+          const col = SLOTC[x.s] || '#b08d57';
+          const wcls = ({'高位': 'wcol-hi', '低位': 'wcol-lo', '载体': 'wcol-ca', '支援方': 'wcol-su', '旁观者': 'wcol-by'})[x.w] || 'wcol-lo';
+          return '<div class="bmat ' + wcls + '" style="border-left-color:var(--wc)"><div class="bm-s" style="color:' + col + '">' + x.s + ' · <b style="color:var(--wc)">' + x.w + '</b> <i class="bm-g">' + x.g + (x.f ? '·' + x.f : '') + '</i></div><div class="bm-t">' + (x.k || '') + '</div></div>';
+        }).join('') + '</div>'
+        + (vbt.raw && vbt.raw.length ? '<div class="dbt-ro" style="display:block">原文<div class="dbt-raw" style="display:block">' + vbt.raw.map(x => x.t).join('\n') + '</div></div>' : '')
         + '</div>';
     }
     V.innerHTML = h + '<div class="endcap serif" onclick="history.back()">〔 合卷 〕</div>';
   });
 };
-MOD.tree = {
+MOD.grid = {
   route(parts, IX){                                             // [清单5] 路由分发：#/dbt对照·#/tree/N树页·分类列表
     if(parts[0] === 'dbt' && parts.length >= 2) return dbtView(+parts[1], parts[2] || 'all');
+    if(parts[0] === 'tree' && parts[1] && /^\d+$/.test(parts[1])) return this.show(+parts[1]);   // 12-03 09:41换名分发：主壳传全parts（#/tree/N）
+    if(parts[0] === 'tree') return this.list();
     if(parts.length && /^\d+$/.test(parts[0])) return this.show(+parts[0]);
     this.list();
   },
@@ -285,7 +291,7 @@ MOD.tree = {
       else{
         try{ ti = await decJSON('j/data/' + c.ti + '?v=' + VER); window.TI = ti; window._tiver = VER; }
         catch(e){ V.innerHTML = '<div class="scan-note">树卷拉取失败</div>'
-          + '<div class="endcap serif" onclick="MOD.tree.show(' + ci + ')">〔 重试 〕</div>'; return; }
+          + '<div class="endcap serif" onclick="MOD.grid.show(' + ci + ')">〔 重试 〕</div>'; return; }
       }
       window.CURB = -1; window.TF = {role: null, slot: null, grp: null, f: null};   // VPOOL不清：返回树页V册缓存保留（VER变由checkVer统一清）
       const html = ''

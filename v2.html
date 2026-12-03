@@ -275,11 +275,12 @@ function go(h){ if(location.hash === h) route(); else location.hash = h; }
 function backHome(){ if(history.length > 1) history.back(); else go('#/home'); }
 async function route(){
   const parts = (location.hash || '#/home').replace('#/', '').split('/');
-  const head = parts[0] || 'home';
+  let head = parts[0] || 'home';   // 12-03 09:41修：let（grid换名重赋——const版=Assignment to constant variable炸全路由=dbt/树全不渲的真根）
   if(head === 'home'){ showHome(); return; }
-  if(head === 'dbt'){ if(!MOD.tree){ try{ await loadMod('tree'); }catch(e){ return; } } if(MOD.tree && MOD.tree.route) MOD.tree.route(parts, IX); return; }   // 12-03 02:32修：#/dbt跨书对照路由归tree模块（对照按钮在树内——head当独立模块找j/mod/dbt.js=模块加载失败）
+  if(head === 'dbt' || head === 'tree'){ head = 'grid'; }   // 12-03 09:41用户换名方案：#/tree与#/dbt全走grid新模块（全新URL=浏览器零缓存——同名tree.js被旧?v键缓存串线的根治）   // 12-03 02:32修：#/dbt跨书对照路由归tree模块（对照按钮在树内——head当独立模块找j/mod/dbt.js=模块加载失败）
   if(!MOD[head]){ try{ await loadMod(head); }catch(e){ toast('模块加载失败：' + head); return; } }
-  if(MOD[head] && MOD[head].route) MOD[head].route(parts.slice(1), IX);
+  if(head === 'grid'){ if(MOD.grid && MOD.grid.route) await MOD.grid.route(parts, IX); } else if(MOD[head] && MOD[head].route) await MOD[head].route(parts.slice(1), IX);   // 12-03 09:41修闪根：await渲染完成——route返回时渲染已毕，回位scroll与渲染同帧paint（无先顶再闪跳）
+  if(window.__sc !== null && window.__sc !== undefined){ scrollTo(0, window.__sc); window.__sc = null; }   // 渲染完同帧回原位（用户报'返回先顶再闪'的真根=渲染完才延时跳）
 }
 function showHome(){
   $('#home').style.display = 'block'; $('#section').style.display = 'none';
@@ -377,10 +378,8 @@ const SCPOS = {};                                  // 12-03 08:52修（用户报
 const _go = go;
 go = function(h){ SCPOS[location.hash] = scrollY; return _go(h); };
 window.addEventListener('hashchange', () => {
-  Promise.resolve(route()).then(() => {        // 12-03 09:12修（用户报'先顶再闪跳'）：渲染完成即回位（同帧内——旧400ms延时=先渲顶再闪跳的根源）
-    const y = SCPOS[location.hash];
-    if(y !== undefined) scrollTo(0, y);
-  });
+  window.__sc = SCPOS[location.hash];          // 12-03 09:41修闪终版：离开前存的位置→route渲染完成时route内部同帧回位（渲顶与scroll同帧paint=无闪跳——旧延时版=先顶再闪的真根）
+  route();
 });   // 单一路由入口（12-03修）：右滑/返回键的back同样触发hashchange——此前popstate+hashchange双挂=一次右滑跑两遍route（卡顿+右滑失灵的根）
 let _lastRoute = '';
 const _route = route;   // 防抖：同hash 30ms内不重跑（双事件兜底去重）
