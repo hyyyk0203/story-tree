@@ -7,7 +7,7 @@ async function ensureYQ(){
   return window.YQD;
 }
 const YQLC = {'离开线': '#7fb8c9', '还爱线': '#e8a0a4', '无法挽回线': '#b7bec4', '审判线': '#d93050', '新关系线': '#8ce99a'};
-MOD.yq4 = {
+MOD.yq5 = {
   route(parts, IX){
     if(parts[0] && /^\d+$/.test(parts[0])) return this.book(+parts[0]);
     this.list();
