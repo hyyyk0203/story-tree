@@ -117,6 +117,7 @@ MOD.yq7 = {
         ch.onclick = fn; return ch;
       };
       function paintErr(){ const n = Object.keys(errsGet()).length; errCnt.innerHTML = '已标错 <b style="color:#e06c9f">' + n + '</b> 处'; }
+      window.__yqPaintErr = paintErr;
       function paintBk(){
         bkBar.querySelectorAll('.tchip').forEach(x => {
           x.classList.remove('on');
@@ -314,6 +315,7 @@ function yqCard(b, r){
     if(o[ek]){ delete o[ek]; d.style.border = '1px solid var(--line)'; d.style.borderLeft = '3px solid ' + (b.prepSet.has(r.n) ? '#d4a017' : lc); errBtn.style.background = 'transparent'; errBtn.style.color = '#e06c9f'; }
     else { o[ek] = {bk: b.d.book || b.name, n: r.n, fam: r.fam || '', note: (BAND[r.purpose] || '') + '·' + (r.fc || '')}; d.style.border = '1px solid #e06c9f'; d.style.borderLeft = '3px solid #e06c9f'; errBtn.style.background = '#e06c9f'; errBtn.style.color = '#fff'; }
     errsSave(o);
+    if(window.__yqPaintErr) window.__yqPaintErr();
     toast('标错已记录（' + Object.keys(errsGet()).length + '处）——底部可导出重审单');
   };
   return d;
