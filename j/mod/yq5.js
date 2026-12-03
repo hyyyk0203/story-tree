@@ -3,7 +3,7 @@
 window.YQD = null;
 async function ensureYQ(){
   if(window.YQD) return window.YQD;
-  try{ window.YQD = await decJSON('j/data/yq/YQ05.enc?v=24'); }catch(e){ window.YQD = null; }
+  try{ window.YQD = await decJSON('j/data/yq/YQ06.enc?v=25'); }catch(e){ window.YQD = null; }
   return window.YQD;
 }
 const YQLC = {'离开线': '#7fb8c9', '还爱线': '#e8a0a4', '无法挽回线': '#b7bec4', '审判线': '#d93050', '新关系线': '#8ce99a'};
@@ -28,22 +28,59 @@ MOD.yq5 = {
     });
   },
   book(bi){
-    showSection('预期<em>循环</em> · 爱意离港', '102卡句级全覆盖 · 点卡展开：注释→锚点句→前置位→原文全量', async (L) => {
+    showSection('预期<em>循环</em> · 爱意离港', '三层筛选：预期族→锚点句型→前置位类（组合交集）· 点卡展开：注释→锚点句→前置位→原文全量', async (L) => {
       L.innerHTML = '<div class="tempty">载入中…</div>';
       const d = await ensureYQ();
-      if(!d || !d.cards){ L.innerHTML = '<div class="tempty">YQ04 数据尚未入藏</div>'; return; }
+      if(!d || !d.cards){ L.innerHTML = '<div class="tempty">YQ06 数据尚未入藏</div>'; return; }
       L.innerHTML = '';
-      let curCh = -1;
-      d.cards.forEach(r => {
-        if(r.ch !== curCh){
-          curCh = r.ch;
-          const hd = document.createElement('div'); hd.className = 'scan-note';
-          hd.style.cssText = 'margin:18px 0 8px;font-size:13px;letter-spacing:2px;color:var(--gold2);border-bottom:1px solid var(--line);padding-bottom:4px';
-          hd.textContent = '〔 ' + (r.chT || ('第' + (r.ch+1) + '章')) + ' 〕';
-          L.appendChild(hd);
-        }
-        L.appendChild(yqCard(r));
-      });
+      // ---- 三层筛选区（17:33用户令实装·同树页四层chips样式）----
+      const F = {fam: '', at: '', pre: ''};
+      const mkChips = (id, label, items, key) => {
+        const layer = document.createElement('div'); layer.className = 'tlayer';
+        layer.innerHTML = '<div class="tll">' + label + '</div><div class="tchips" id="' + id + '"></div>';
+        const box = layer.querySelector('.tchips');
+        const mk = (txt, val, cnt) => {
+          const ch = document.createElement('span'); ch.className = 'tchip'; ch.textContent = txt;
+          if(cnt) ch.innerHTML = txt + '<span class="tn">' + cnt + '</span>';
+          ch.onclick = () => {
+            if(F[key] === val){ F[key] = ''; }
+            else { F[key] = val; }
+            box.querySelectorAll('.tchip').forEach(x => x.classList.remove('on'));
+            if(F[key]) ch.classList.add('on');
+            renderFlow();
+          };
+          return ch;
+        };
+        box.appendChild(mk('全部', ''));
+        items.forEach(([k, cnt]) => box.appendChild(mk(k, k, cnt)));
+        L.appendChild(layer);
+      };
+      mkChips('yqfam', '预期族', d.famCnt || [], 'fam');
+      mkChips('yqat', '锚点句型', d.anchorCnt || [], 'at');
+      mkChips('yqpre', '前置位', d.preCnt || [], 'pre');
+      const cnt = document.createElement('div'); cnt.className = 'tcount'; cnt.id = 'yqcnt'; L.appendChild(cnt);
+      const flow = document.createElement('div'); flow.id = 'yqflow'; L.appendChild(flow);
+      const pass = r => (!F.fam || r.fam === F.fam)
+        && (!F.at || (r.anchors || []).some(a => a.t === F.at))
+        && (!F.pre || (r.pre || []).some(p => p.pc === F.pre));
+      function renderFlow(){
+        flow.innerHTML = '';
+        const sel = d.cards.filter(pass);
+        cnt.innerHTML = '筛选出 <b>' + sel.length + '</b> / ' + d.cards.length + ' 卡'
+          + (F.fam ? ' · 预期族=' + F.fam : '') + (F.at ? ' · 锚点句=' + F.at : '') + (F.pre ? ' · 前置位=' + F.pre : '');
+        let curCh = -1;
+        sel.forEach(r => {
+          if(r.ch !== curCh){
+            curCh = r.ch;
+            const hd = document.createElement('div'); hd.className = 'scan-note';
+            hd.style.cssText = 'margin:18px 0 8px;font-size:13px;letter-spacing:2px;color:var(--gold2);border-bottom:1px solid var(--line);padding-bottom:4px';
+            hd.textContent = '〔 ' + (r.chT || ('第' + (r.ch+1) + '章')) + ' 〕';
+            flow.appendChild(hd);
+          }
+          flow.appendChild(yqCard(r));
+        });
+      }
+      renderFlow();
     });
   }
 };
@@ -55,6 +92,7 @@ function yqCard(r){                                 // 大卡：左色轨=功能
   d.style.cursor = 'pointer';
   d.innerHTML = '<div class="mc-top">'
     + '<span class="mc-loc" style="color:var(--gold2);font-size:15px">' + String(r.n).padStart(3, '0') + '</span>'
+    + (r.fam ? '<span class="mc-loc3"><i style="color:#c9a86a">' + r.fam + '</i></span>' : '')
     + '<span class="mc-loc3"><i style="color:var(--gold2)">' + (r.type || '') + '</i></span>'
     + '<span class="mc-loc3"><i style="color:' + lc + '">' + (r.line && r.line !== '—' ? r.line : '') + '</i></span>'
     + '<span class="mc-loc3"><i style="color:var(--tx3)">' + (r.chT || '') + '</i></span>'
