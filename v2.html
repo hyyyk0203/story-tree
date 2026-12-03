@@ -236,7 +236,12 @@ async function decJSON(p){                      // 解密JSON数据（AES-GCM）
   // 12-03 16:18修bug：刷新重走加载——解密结果存sessionStorage（刷新保留·key含路径与ver键——ver变自动失效）
   const sk = 'dk:' + p;
   try{ const hit = sessionStorage.getItem(sk); if(hit) return JSON.parse(hit); }catch(e){}
-  const b = await fetchAny(p);
+  let b;                                     // 12-03 20:10修：数据文件改主源优先（jsdelivr竞速旧版YQ11.enc赢=已空38卡旧数据的根因——主源no-store必新，超时才镜像兜底）
+  try{
+    const ctl = new AbortController(); const t1 = setTimeout(() => ctl.abort(), 10000);
+    const r = await fetch(SOURCES[0] + p, {signal: ctl.signal, cache: 'no-store'});
+    clearTimeout(t1); if(!r.ok) throw new Error('http' + r.status); b = await r.arrayBuffer();
+  }catch(e){ b = await fetchAny(p); }
   const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
   const d = JSON.parse(new TextDecoder().decode(pt));
   try{ sessionStorage.setItem(sk, JSON.stringify(d)); }catch(e){    // 容量满：清本站旧项再试
