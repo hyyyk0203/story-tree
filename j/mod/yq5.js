@@ -21,7 +21,7 @@ MOD.yq5 = {
       L.innerHTML = '';
       const it = document.createElement('div'); it.className = 'item serif';
       it.innerHTML = '<div class="dt" style="min-width:76px">' + d.book + '</div>'
-        + '<div class="dz">' + d.n + '卡 · 功能线：' + lc + ' · 点开卡流</div>'
+        + '<div class="dz">' + d.n + '卡 · 锚点句' + (d.anchorN || 0) + '条 · 功能线：' + lc + ' · 点开卡流</div>'
         + '<div class="go">卡流 →</div>';
       it.onclick = () => go('#/yq/0');
       L.appendChild(it);
