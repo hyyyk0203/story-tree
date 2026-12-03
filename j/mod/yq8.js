@@ -37,7 +37,7 @@ async function copyTxt(t){
     document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('重审单已复制——粘贴给小影即可');
   }
 }
-MOD.yq7 = {
+MOD.yq8 = {
   route(parts, IX){
     if(parts[0] === 't') return this.tree();
     this.list();
