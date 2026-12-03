@@ -3,7 +3,7 @@
 window.YQD = {};                                          // 两本书数据池 {0:离港, 1:尽失}
 async function ensureYQ(bi){
   if(window.YQD[bi]) return window.YQD[bi];
-  const p = bi === 1 ? 'j/data/yq/YQ08.enc?v=26' : 'j/data/yq/YQ07.enc?v=26';
+  const p = bi === 1 ? 'j/data/yq/YQ10.enc?v=27' : 'j/data/yq/YQ09.enc?v=27';
   try{ window.YQD[bi] = await decJSON(p); }catch(e){ window.YQD[bi] = null; }
   return window.YQD[bi];
 }
@@ -109,15 +109,61 @@ MOD.yq5 = {
             flow.appendChild(preCard(r, p));
           });
         } else {
-          sec.textContent = '预期卡 = 事实 + 错误认知 · 一卡一预期循环';
-          mkChips(d.famCnt || [], 'fam');
-          const sel = d.cards.filter(r => !V.fam || r.fam === V.fam);
-          cnt.innerHTML = '筛选出 <b>' + sel.length + '</b> / ' + d.cards.length + ' 卡' + (V.fam ? ' · 族=' + V.fam : '');
-          let curCh = -1;
-          sel.forEach(r => {
-            if(r.ch !== curCh){ curCh = r.ch; flow.appendChild(chHd(r.chT)); }
-            flow.appendChild(yqCard(r));
-          });
+          sec.textContent = '预期卡 = 事实 + 错误认知 · 三级漏斗：目的→技巧族→手法';
+          // 三级漏斗：目的chips → 技巧族chips → 手法chips
+          const layer1 = document.createElement('div'); layer1.className = 'tlayer';
+          layer1.innerHTML = '<div class="tll">目的</div><div class="tchips" id="yqpur"></div>';
+          const layer2 = document.createElement('div'); layer2.className = 'tlayer';
+          layer2.innerHTML = '<div class="tll">技巧族</div><div class="tchips" id="yqfc"></div>';
+          const layer3 = document.createElement('div'); layer3.className = 'tlayer';
+          layer3.innerHTML = '<div class="tll">手法</div><div class="tchips" id="yqfm"></div>';
+          chips.appendChild(layer1); chips.appendChild(layer2); chips.appendChild(layer3);
+          const b1 = layer1.querySelector('.tchips'), b2 = layer2.querySelector('.tchips'), b3 = layer3.querySelector('.tchips');
+          const mk = (box, txt, val, cc, fn) => {
+            const ch = document.createElement('span'); ch.className = 'tchip'; ch.textContent = txt;
+            if(cc) ch.innerHTML = txt + '<span class="tn">' + cc + '</span>';
+            ch.onclick = fn; return ch;
+          };
+          const all1 = mk(b1, '全部', '', 0, () => { V.pur=''; V.fc=''; V.fam=''; paint(); });
+          all1.classList.add('on'); b1.appendChild(all1);
+          (d.purCnt || []).forEach(([k, n2]) => b1.appendChild(mk(b1, k, k, n2, () => { V.pur = V.pur === k ? '' : k; V.fc=''; V.fam=''; paint(); })));
+          const all2 = mk(b2, '全部', '', 0, () => { V.fc=''; V.fam=''; paint(); });
+          all2.classList.add('on'); b2.appendChild(all2);
+          const all3 = mk(b3, '全部', '', 0, () => { V.fam=''; paint(); });
+          all3.classList.add('on'); b3.appendChild(all3);
+          function paint(){
+            b1.querySelectorAll('.tchip').forEach(x => x.classList.remove('on'));
+            b2.querySelectorAll('.tchip').forEach(x => x.classList.remove('on'));
+            b3.querySelectorAll('.tchip').forEach(x => x.classList.remove('on'));
+            (V.pur ? Array.from(b1.children).find(x => x.textContent.indexOf(V.pur) > -1) : b1.firstChild) && ((V.pur ? Array.from(b1.children).find(x => x.textContent.indexOf(V.pur) > -1) : b1.firstChild).classList.add('on'));
+            b2.querySelectorAll('.tchip').forEach(x => x.remove());
+            b3.querySelectorAll('.tchip').forEach(x => x.remove());
+            const pool = d.cards.filter(r => (!V.pur || r.purpose === V.pur) && (!V.fc || r.fc === V.fc) && (!V.fam || r.fam === V.fam));
+            // 族chips（当前目的+族池）
+            const fcs = {};
+            d.cards.filter(r => !V.pur || r.purpose === V.pur).forEach(r => { fcs[r.fc] = (fcs[r.fc] || 0) + (V.pur ? 1 : 0); });
+            const fcAll = mk(b2, '全部', '', 0, () => { V.fc=''; V.fam=''; paint(); });
+            fcAll.classList.add('on'); b2.appendChild(fcAll);
+            Object.keys(fcs).forEach(fk => b2.appendChild(mk(b2, fk, fk, 0, () => { V.fc = V.fc === fk ? '' : fk; V.fam=''; paint(); })));
+            const fams = {};
+            d.cards.filter(r => (!V.pur || r.purpose === V.pur) && (!V.fc || r.fc === V.fc)).forEach(r => { fams[r.fam] = (fams[r.fam] || 0) + 1; });
+            const famAll = mk(b3, '全部', '', 0, () => { V.fam=''; paint(); });
+            famAll.classList.add('on'); b3.appendChild(famAll);
+            Object.entries(fams).sort((a, b) => b[1] - a[1]).forEach(([fk, n3]) => b3.appendChild(mk(b3, fk, fk, n3, () => { V.fam = V.fam === fk ? '' : fk; paint(); })));
+            if(V.fc){ const t = Array.from(b2.children).find(x => x.textContent.indexOf(V.fc) > -1); if(t) t.classList.add('on'); }
+            if(V.fam){ const t = Array.from(b3.children).find(x => x.textContent.indexOf(V.fam) > -1); if(t) t.classList.add('on'); }
+            // 卡流
+            const sel = pool;
+            cnt.innerHTML = '筛选出 <b>' + sel.length + '</b> / ' + d.cards.length + ' 卡'
+              + (V.pur ? ' · 目的=' + V.pur : '') + (V.fc ? ' · 技巧族=' + V.fc : '') + (V.fam ? ' · 手法=' + V.fam : '');
+            flow.innerHTML = '';
+            let curCh = -1;
+            sel.forEach(r => {
+              if(r.ch !== curCh){ curCh = r.ch; flow.appendChild(chHd(r.chT)); }
+              flow.appendChild(yqCard(r));
+            });
+          }
+          V.pur = ''; V.fc = ''; paint();
         }
       }
       render();
