@@ -1,5 +1,5 @@
-/* 预期循环库 v6（yq5新文件名——gcore对@main分支缓存清不掉+旧版竞速闪的根治：变更模块换新名）（12-03 16:18用户裁决：废除锚点卡概念——锚点=句子归卡属性；卡面=预期原文+事实错认；展开区=注释→锚点句→前置位→原文全量）
-   数据：YQ04.enc?v=23 */
+/* 预期循环库 v9（12-03 17:51用户令·三模式单卡筛选：筛预期族→预期卡流；筛锚点句型→锚点句单卡；筛前置位类→前置句单卡——层间互斥，选一层清三层）
+   数据：YQ06.enc?v=25 */
 window.YQD = null;
 async function ensureYQ(){
   if(window.YQD) return window.YQD;
@@ -16,7 +16,7 @@ MOD.yq5 = {
     showSection('预期<em>循环库</em>', '句级全覆盖 · 一卡=事实+错认 · 展开看注释+锚点句+前置位+原文', async (L) => {
       L.innerHTML = '<div class="tempty">载入中…</div>';
       const d = await ensureYQ();
-      if(!d || !d.cards){ L.innerHTML = '<div class="tempty">YQ04 数据尚未入藏</div>'; return; }
+      if(!d || !d.cards){ L.innerHTML = '<div class="tempty">YQ06 数据尚未入藏</div>'; return; }
       const lc = (d.lineCnt || []).map(x => x[0] + ' ' + x[1]).join(' · ');
       L.innerHTML = '';
       const it = document.createElement('div'); it.className = 'item serif';
@@ -28,31 +28,32 @@ MOD.yq5 = {
     });
   },
   book(bi){
-    showSection('预期<em>循环</em> · 爱意离港', '三层筛选：预期族→锚点句型→前置位类（组合交集）· 点卡展开：注释→锚点句→前置位→原文全量', async (L) => {
+    showSection('预期<em>循环</em> · 爱意离港', '筛预期族→预期卡 · 筛锚点句型→锚点句单卡 · 筛前置位类→前置句单卡', async (L) => {
       L.innerHTML = '<div class="tempty">载入中…</div>';
       const d = await ensureYQ();
       if(!d || !d.cards){ L.innerHTML = '<div class="tempty">YQ06 数据尚未入藏</div>'; return; }
       L.innerHTML = '';
-      // ---- 三层筛选区（17:33用户令实装·同树页四层chips样式）----
       const F = {fam: '', at: '', pre: ''};
+      const chipsBox = {};
       const mkChips = (id, label, items, key) => {
         const layer = document.createElement('div'); layer.className = 'tlayer';
         layer.innerHTML = '<div class="tll">' + label + '</div><div class="tchips" id="' + id + '"></div>';
-        const box = layer.querySelector('.tchips');
-        const mk = (txt, val, cnt) => {
+        const box = layer.querySelector('.tchips'); chipsBox[key] = {box, all: null};
+        const mk = (txt, val, cc) => {
           const ch = document.createElement('span'); ch.className = 'tchip'; ch.textContent = txt;
-          if(cnt) ch.innerHTML = txt + '<span class="tn">' + cnt + '</span>';
+          if(cc) ch.innerHTML = txt + '<span class="tn">' + cc + '</span>';
           ch.onclick = () => {
-            if(F[key] === val){ F[key] = ''; }
-            else { F[key] = val; }
-            box.querySelectorAll('.tchip').forEach(x => x.classList.remove('on'));
-            if(F[key]) ch.classList.add('on');
+            for(const k in F) F[k] = '';
+            for(const k in chipsBox) chipsBox[k].box.querySelectorAll('.tchip').forEach(x => x.classList.remove('on'));
+            if(val){ F[key] = val; ch.classList.add('on'); }
+            else { chipsBox[key].all.classList.add('on'); }
             renderFlow();
           };
           return ch;
         };
-        box.appendChild(mk('全部', ''));
-        items.forEach(([k, cnt]) => box.appendChild(mk(k, k, cnt)));
+        const all = mk('全部', ''); all.classList.add('on'); chipsBox[key].all = all;
+        box.appendChild(all);
+        items.forEach(([k, cc]) => box.appendChild(mk(k, k, cc)));
         L.appendChild(layer);
       };
       mkChips('yqfam', '预期族', d.famCnt || [], 'fam');
@@ -60,31 +61,66 @@ MOD.yq5 = {
       mkChips('yqpre', '前置位', d.preCnt || [], 'pre');
       const cnt = document.createElement('div'); cnt.className = 'tcount'; cnt.id = 'yqcnt'; L.appendChild(cnt);
       const flow = document.createElement('div'); flow.id = 'yqflow'; L.appendChild(flow);
-      const pass = r => (!F.fam || r.fam === F.fam)
-        && (!F.at || (r.anchors || []).some(a => a.t === F.at))
-        && (!F.pre || (r.pre || []).some(p => p.pc === F.pre));
+      const chHd = chT => { const hd = document.createElement('div'); hd.className = 'scan-note';
+        hd.style.cssText = 'margin:18px 0 8px;font-size:13px;letter-spacing:2px;color:var(--gold2);border-bottom:1px solid var(--line);padding-bottom:4px';
+        hd.textContent = '〔 ' + (chT || '') + ' 〕'; return hd; };
       function renderFlow(){
         flow.innerHTML = '';
-        const sel = d.cards.filter(pass);
-        cnt.innerHTML = '筛选出 <b>' + sel.length + '</b> / ' + d.cards.length + ' 卡'
-          + (F.fam ? ' · 预期族=' + F.fam : '') + (F.at ? ' · 锚点句=' + F.at : '') + (F.pre ? ' · 前置位=' + F.pre : '');
-        let curCh = -1;
-        sel.forEach(r => {
-          if(r.ch !== curCh){
-            curCh = r.ch;
-            const hd = document.createElement('div'); hd.className = 'scan-note';
-            hd.style.cssText = 'margin:18px 0 8px;font-size:13px;letter-spacing:2px;color:var(--gold2);border-bottom:1px solid var(--line);padding-bottom:4px';
-            hd.textContent = '〔 ' + (r.chT || ('第' + (r.ch+1) + '章')) + ' 〕';
-            flow.appendChild(hd);
-          }
-          flow.appendChild(yqCard(r));
-        });
+        if(F.at){
+          const sel = [];
+          d.cards.forEach(r => (r.anchors || []).forEach(a => { if(a.t === F.at) sel.push({r, a}); }));
+          cnt.innerHTML = '筛选出 <b>' + sel.length + '</b> 条锚点句（' + F.at + '）';
+          let curCh = -1;
+          sel.forEach(({r, a}) => {
+            if(r.ch !== curCh){ curCh = r.ch; flow.appendChild(chHd(r.chT)); }
+            const d2 = document.createElement('div'); d2.className = 'matc bpk serif';
+            d2.style.borderLeft = '3px solid #e06c9f';
+            d2.innerHTML = '<div class="mc-top">'
+              + '<span class="mc-loc" style="color:var(--gold2);font-size:15px">' + String(r.n).padStart(3, '0') + '</span>'
+              + '<span class="mc-loc3"><i style="color:#e06c9f">' + (a.t || '') + '</i></span>'
+              + '<span class="mc-loc3"><i style="color:var(--tx3)">' + (r.chT || '') + '·卡' + r.n + '</i></span>'
+            + '</div><div class="mc-mats"><div class="bmat" style="border-left-color:#e06c9f">'
+            + '<div class="bm-s" style="color:#e06c9f"><b>锚点句</b>（女主主动行为·主线确认）</div>'
+            + '<div class="bm-t" style="color:var(--tx)">' + a.x + '</div>'
+            + '<div class="bm-t" style="color:var(--tx3);font-size:12px;margin-top:4px">所属：' + (r.type || '') + ' · ' + (r.fam || '') + '</div>'
+            + '</div></div>';
+            flow.appendChild(d2);
+          });
+        } else if(F.pre){
+          const sel = [];
+          d.cards.forEach(r => (r.pre || []).forEach(p => { if(p.pc === F.pre) sel.push({r, p}); }));
+          cnt.innerHTML = '筛选出 <b>' + sel.length + '</b> 条前置位（' + F.pre + '）';
+          let curCh = -1;
+          sel.forEach(({r, p}) => {
+            if(r.ch !== curCh){ curCh = r.ch; flow.appendChild(chHd(r.chT)); }
+            const d2 = document.createElement('div'); d2.className = 'matc bpk serif';
+            d2.style.borderLeft = '3px solid #c58fb0';
+            d2.innerHTML = '<div class="mc-top">'
+              + '<span class="mc-loc" style="color:var(--gold2);font-size:15px">' + String(r.n).padStart(3, '0') + '</span>'
+              + '<span class="mc-loc3"><i style="color:#c58fb0">' + (p.pc || p.c || '') + '</i></span>'
+              + '<span class="mc-loc3"><i style="color:var(--tx3)">' + (r.chT || '') + '·卡' + r.n + '</i></span>'
+            + '</div><div class="mc-mats"><div class="bmat" style="border-left-color:#c58fb0">'
+            + '<div class="bm-s" style="color:#c58fb0"><b>前置位</b>（' + (p.c || '') + '）</div>'
+            + '<div class="bm-t" style="color:var(--tx)">' + p.x + '</div>'
+            + '<div class="bm-t" style="color:var(--tx3);font-size:12px;margin-top:4px">所属：' + (r.type || '') + ' · ' + (r.fam || '') + '</div>'
+            + '</div></div>';
+            flow.appendChild(d2);
+          });
+        } else {
+          const sel = d.cards.filter(r => !F.fam || r.fam === F.fam);
+          cnt.innerHTML = '筛选出 <b>' + sel.length + '</b> / ' + d.cards.length + ' 卡' + (F.fam ? ' · 预期族=' + F.fam : '');
+          let curCh = -1;
+          sel.forEach(r => {
+            if(r.ch !== curCh){ curCh = r.ch; flow.appendChild(chHd(r.chT)); }
+            flow.appendChild(yqCard(r));
+          });
+        }
       }
       renderFlow();
     });
   }
 };
-function yqCard(r){                                 // 大卡：左色轨=功能线色+卡头（型+线）+小卡1预期原文+小卡2事实错认（无kind徽章）
+function yqCard(r){
   const ln = (r.line || '').split('×')[0];
   const lc = YQLC[ln] || '#b08d57';
   const d = document.createElement('div'); d.className = 'matc bpk serif';
@@ -98,13 +134,13 @@ function yqCard(r){                                 // 大卡：左色轨=功能
     + '<span class="mc-loc3"><i style="color:var(--tx3)">' + (r.chT || '') + '</i></span>'
   + '</div>';
   const mm = document.createElement('div'); mm.className = 'mc-mats';
-  if(r.core && r.core.length){                     // 小卡1：预期原文（本体·排好版）
+  if(r.core && r.core.length){
     const b = document.createElement('div'); b.className = 'bmat'; b.setAttribute('style', 'border-left-color:' + lc);
     let h = '<div class="bm-s" style="color:var(--gold2)"><b>预期原文</b></div><div style="display:flex;flex-direction:column;gap:2px;margin-top:4px">';
     r.core.forEach(x => { h += '<div class="bm-t" style="color:var(--tx)">' + x + '</div>'; });
     b.innerHTML = h + '</div>'; mm.appendChild(b);
   }
-  if(r.fact){                                       // 小卡2：事实+错误认知
+  if(r.fact){
     const b = document.createElement('div'); b.className = 'bmat'; b.setAttribute('style', 'border-left-color:#7fb8c9');
     b.innerHTML = '<div class="bm-s" style="color:#7fb8c9"><b>事实</b></div>'
       + '<div class="bm-t" style="color:var(--tx)">' + r.fact + '</div>'
@@ -122,19 +158,19 @@ function yqCard(r){                                 // 大卡：左色轨=功能
   d.appendChild(x);
   return d;
 }
-function yqExpand(r){                               // 展开区（16:18用户定顺序）：注释→锚点句（如有）→前置位→原文全量
+function yqExpand(r){
   let h = '';
   if(r.note) h += '<div class="bpc-note">▸ ' + r.note + '</div>';
-  if(r.anchors && r.anchors.length){               // 锚点句块（17:21重定义：女主主动行为=拉回主线的句子·多条·每条带类型标签）
+  if(r.anchors && r.anchors.length){
     h += '<div class="bpc-sec">锚点句（' + r.anchors.length + '条·女主主动行为——主线确认）</div>'
       + r.anchors.map(a =>
         '<div class="bpc-judge" style="border:0;padding:2px 0"><i style="color:#e06c9f">' + (a.t || '') + '</i>　' + a.x + '</div>').join('');
   }
-  if(r.pre && r.pre.length){                        // 前置位块
+  if(r.pre && r.pre.length){
     h += '<div class="bpc-sec">前置位</div>' + r.pre.map(p =>
       '<div class="bpc-judge" style="border:0;padding:2px 0"><i style="color:#c58fb0">' + (p.c || '') + '</i>　' + p.x + '</div>').join('');
   }
-  if(r.full && r.full.length){                     // 原文全量
+  if(r.full && r.full.length){
     h += '<div class="bpc-sec">原文全量（前置位+卡内·零省略）</div>'
       + '<div class="bpc-raw">' + r.full.map(t => t).join('<br>') + '</div>';
   }
