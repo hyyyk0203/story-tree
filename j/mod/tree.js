@@ -7,6 +7,7 @@ window.TF = {role: null, slot: null, grp: null, f: null};      // 四层漏斗�
 window.CURB = -1;                                               // -1=本树全部书聚合
 window.TI = null; window._tiver = '';                           // TI聚合索引+其版本戳（内存缓存·ver变才重拉）
 window.VPOOL = {};                                              // V册缓存池（按需拉·checkVer的VER变时统一清）
+window.TB = {};                                                 // 12-03 10:01分片架构：TB书片池（懒拉流式渲染——新书=新TB片，旧片永不重写）
 window.BL = null;                                               // BL02关联标签册（展开态懒拉）
 window.BErr = {                                                 // 标错仓库（localStorage持久
   get(){ try{ return JSON.parse(localStorage.getItem('cockpit_berrs') || '[]'); }catch(e){ return []; } },
@@ -36,13 +37,26 @@ async function ensureBL(){                                      // BL02关联标
   return window.BL;
 }
 window.ensureBL = ensureBL;
+function ensureTB(bk){                                        // TB书片懒拉（片到即渲该书——流式；片拍打bk书号戳供dbt/展开定位）
+  if(window.TB[bk]) return window.TB[bk];
+  const v = window.TI.vols[bk];
+  window.TB[bk] = decJSON('j/data/' + v.tb + '?v=' + VER).then(tb => { if(tb && tb.beats) tb.beats.forEach(bt => bt.bk = bk); return tb; }).catch(() => null);
+  return window.TB[bk];
+}
+window.ensureTB = ensureTB;
 function compTags(bt){                                          // 拍的复合标签集合（角色w×功能g——用户裁决：复合才算有效重叠）
   const set = new Set();
   (bt.mats || []).forEach(m => { if(m.w && m.g) set.add(m.w + '·' + m.g); });
   return [...set];
 }
 window.compTags = compTags;
-window.tRefresh = function(){
+function bookChips(bk){                                        // 锁书chips（片内实算）
+  const tb = window.TB[bk]; const role = {}, slot = {};
+  tb.beats.forEach(bt => bt.mats.forEach(m => { role[m.w] = (role[m.w] || 0) + 1; slot[m.s] = (slot[m.s] || 0) + 1; }));
+  return {role, slot, grp: {}};
+}
+window.bookChips = bookChips;
+window.tRefresh = function(){ const __ps = [];   // 流式渲染Promise收集——树show await全片渲完（返回回位scroll要等height真实）
   const agg = window.CURB < 0;
   const bc = document.getElementById('tbook');                  // [清单9] 层0书签条
   if(bc){
@@ -53,7 +67,13 @@ window.tRefresh = function(){
     h += '<span class="tchip" onclick="window.__bkw=!window.__bkw;tRefresh()">' + (window.__bkw ? '…收' : '…') + '</span>';
     bc.innerHTML = h;
   }
-  const pool0 = window.TI.beats.filter(bt => (window.CURB < 0 || bt.bk === window.CURB));   // [清单10] 四层漏斗（计数联动——层间空时各值全列）
+  const chips = (window.CURB >= 0 && window.TB[window.CURB]) ? bookChips(window.CURB) : window.TI.chips;   // chips：锁书用该片实算·全树用TI预聚
+  const pool0 = []; const _seen = [];
+  for(let bk = 0; bk < window.TI.vols.length; bk++){
+    if(window.CURB >= 0 && bk !== window.CURB) continue;
+    const tb = window.TB[bk];
+    if(tb && tb.beats) tb.beats.forEach(bt => pool0.push(bt));
+  }
   const roleCnt = {}, slotCnt = {};
   pool0.forEach(bt => bt.mats.forEach(m => {
     roleCnt[m.w] = (roleCnt[m.w] || 0) + 1;
@@ -100,38 +120,39 @@ window.tRefresh = function(){
       fc.innerHTML = h; fc.style.display = '';
     } else { fc.innerHTML = '<span class="thint">→ 选功能组后出式</span>'; fc.style.display = ''; }
   }
+  const flt = m => (!window.TF.role || m.w === window.TF.role) && (!window.TF.slot || m.s === window.TF.slot) && (!window.TF.grp || m.g === window.TF.grp) && (!window.TF.f || m.f === window.TF.f);
   const cnt2 = document.getElementById('tcount');
   const L = document.getElementById('tlist'); L.innerHTML = '';
-  let cards = 0; window.__rendered = 0; const pool = [];
-  window.TI.beats.forEach((bt, ti2) => {                         // [清单11] 拍卡流（分批200——流式渲染防长列表卡顿）
-    if(window.CURB >= 0 && bt.bk !== window.CURB) return;
-    const ok = bt.mats.some(m => (!window.TF.role || m.w === window.TF.role) && (!window.TF.slot || m.s === window.TF.slot) && (!window.TF.grp || m.g === window.TF.grp) && (!window.TF.f || m.f === window.TF.f));
-    if(ok){ pool.push({ti: ti2, bt, ch: (window.CURB < 0 ? (window.TI.vols[bt.bk].name + '·') : '') + bt.ch}); cards++; }
-  });
-  const BATCH = 200;
-  const more = document.createElement('button'); more.className = 'bt-tb'; more.style.cssText = 'display:block;margin:14px auto;padding:8px 20px';
-  const flush = () => {
-    const n = Math.min(BATCH, pool.length - window.__rendered);
-    for(let i = 0; i < n; i++){ L.appendChild(bpCard(pool[window.__rendered + i])); }
-    window.__rendered += n;
+  window.__cards = 0;
+  const fltBt = bt => bt.mats.some(flt);
+  const renderBook = async (ph, bk) => {                     // 片到填充（书序保序+书内直渲——TB池存的是Promise必须await）
+    const tb = await window.TB[bk]; if(!tb || !tb.beats){ ph.remove(); return; }
+    const bts = tb.beats.filter(fltBt);
+    window.__cards += bts.length;
+    const frag = document.createDocumentFragment();
+    bts.forEach(bt => frag.appendChild(bpCard(bt, bk)));
+    ph.replaceWith(frag);
+    const c = document.getElementById('tcount');
+    if(c) c.innerHTML = '<b>' + window.__cards + '</b> 拍' + (window.TF.role || window.TF.slot ? ' · ' + (window.TF.role || '') + (window.TF.slot ? '·' + window.TF.slot : '') : (window.CURB < 0 ? ' · 全部书' : ''));
   };
-  flush();
-  if(window.__rendered < pool.length){
-    more.textContent = '展开剩余 ' + (pool.length - window.__rendered) + ' 拍';
-    more.onclick = () => { flush(); if(window.__rendered < pool.length){ more.textContent = '展开剩余 ' + (pool.length - window.__rendered) + ' 拍'; } else { more.remove(); } };
-    L.appendChild(more);
+  for(let bk = 0; bk < window.TI.vols.length; bk++){            // 书序流式：每书占位→TB片到即填充（先有片同步渲·无片后台拉）
+    if(window.CURB >= 0 && bk !== window.CURB) continue;
+    const ph = document.createElement('div'); ph.className = 'scan-note'; ph.style.cssText = 'text-align:center;padding:10px 0';
+    ph.textContent = window.TI.vols[bk].name + ' 卷取用中…';
+    L.appendChild(ph);
+    if(window.TB[bk]){ __ps.push(renderBook(ph, bk)); continue; }
+    __ps.push(ensureTB(bk).then(() => renderBook(ph, bk)));
   }
-  if(cnt2) cnt2.innerHTML = '<b>' + cards + '</b> 拍' + (window.TF.role || window.TF.slot ? ' · ' + (window.TF.role || '') + (window.TF.slot ? '·' + window.TF.slot : '') : (agg ? ' · 全部书' : ''));
+  return Promise.all(__ps);                                      // 渲染真完信号（树show await）
 };
-window.bpCard = function(cd){                                   // [清单12-15] 拍卡：头行+书流拍名行徽章色轨+素材小卡+标错
-  const bt = cd.bt;
+window.bpCard = function(bt, bk){                              // [清单12-15] 拍卡（分片版：bt=片拍·bk=书号）:头行+书流拍名行徽章色轨+素材小卡+标错
   const FLOW = !window.TF.role && !window.TF.slot && !window.TF.grp && !window.TF.f;   // 书流模式（四层全开——拍名行/徽章/色轨仅此模式）
   const flt = m => (!window.TF.role || m.w === window.TF.role) && (!window.TF.slot || m.s === window.TF.slot) && (!window.TF.grp || m.g === window.TF.grp) && (!window.TF.f || m.f === window.TF.f);
   const mats = bt.mats.filter(flt);
   const d = document.createElement('div'); d.className = 'matc bpk serif'; d.dataset.gi = bt.gn;
   const slots = [...new Set(mats.map(m => m.s))];
   const grps = [...new Set(mats.map(m => m.g))];
-  d.innerHTML = '<div class="mc-top"><span class="mc-loc">' + cd.ch + ' · 拍' + bt.n + '</span>'
+  d.innerHTML = '<div class="mc-top"><span class="mc-loc">' + (window.CURB < 0 ? window.TI.vols[bk].name + '·' : '') + bt.ch + ' · 拍' + bt.n + '</span>'
     + '<span class="mc-loc2">' + slots.map(s => '<i style="color:' + (SLOTC[s] || '#b08d57') + '">' + s + '</i>').join(' ') + '</span>'
     + '<span class="mc-loc3">' + grps.map(g => '<i>' + g + '</i>').join(' ') + '</span>'
     + (bt.cut && bt.cut.length ? '<span class="bpc-cut">' + bt.cut.join('/') + '</span>' : '') + '</div>'
@@ -156,25 +177,26 @@ window.bpCard = function(cd){                                   // [清单12-15]
     ev.stopPropagation();
     const i = window.BErr.get().findIndex(x => x.k === ek);
     if(i >= 0){ window.BErr.del(ek); d.classList.remove('errmark'); }
-    else { window.BErr.add(ek, {书: window.TI.vols[bt.bk].name, 拍: bt.n, 章: cd.ch, 拍名: bt.name}); d.classList.add('errmark'); }
+    else { window.BErr.add(ek, {书: window.TI.vols[bk].name, 拍: bt.n, 章: bt.ch, 拍名: bt.name}); d.classList.add('errmark'); }
     const c = document.getElementById('becnt'); if(c) c.textContent = window.BErr.get().length;
   });
   d.addEventListener('click', async () => {
     const x = d.querySelector('.bpc-x');
     if(x.style.display === 'none'){
       x.innerHTML = '<div class="scan-note" style="padding:6px 0">展开取用中…</div>'; x.style.display = 'block'; d.classList.add('open');
-      x.innerHTML = await bpExpand(bt);
+      x.innerHTML = await bpExpand(bt, bk);
     } else { x.style.display = 'none'; d.classList.remove('open'); }
   });
   return d;
 };
-async function bpExpand(bt){                                    // [清单16] 展开态（V册按需）：nnote+原文（右侧对照按钮）+判定注释+关联标签
-  const vol = await ensureVol(bt.bk);
-  const bgn = bt.gn - bookFirstGn(bt.bk) + 1;                  // 跨书全局号→书内拍序（V册单本序）
+async function bpExpand(bt, bk){                                 // [清单16] 展开态（V册按需）：nnote+原文（右侧对照按钮）+判定注释+关联标签
+  const vol = await ensureVol(bk);
+  const g0 = window.TI.vols[bk].g0;
+  const bgn = bt.gn - g0 + 1;                                   // 全局号→书内序（g0=该书首拍全局号——分片版）
   let vbt = bt;
   if(vol && vol.chapters){ let _n = 0; outer: for(const c of vol.chapters){ for(const _b of c.beats){ _n++; if(_n === bgn){ vbt = _b; break outer; } } } }
   let h = '';
-  const cands = dbtPeers(bt.gn, 'all');
+  const cands = await dbtPeers(bt.gn, 'all');
   const dbtBtn = (cands && cands.out.length) ? '<span class="bpc-dbtbtn" style="margin:0 0 0 auto" onclick="event.stopPropagation();go(\'#/dbt/' + bt.gn + '/all\')">调度对照 ▸ ' + cands.out.length + ' 拍</span>' : '';   // 对照按钮与「原文」标题并列右侧顶格（用户拍板位置）
   if(vbt.nnote) h += '<div class="bpc-note">▸ ' + vbt.nnote + '</div>';
   if(vbt.raw && vbt.raw.length) h += '<div class="bpc-sec" style="display:flex;align-items:center;justify-content:space-between"><span>原文</span>' + dbtBtn + '</div><div class="bpc-raw">' + vbt.raw.map(r => r.t).join('<br>') + '</div>';
@@ -182,7 +204,7 @@ async function bpExpand(bt){                                    // [清单16] �
   const js = (vbt.mats || []).filter(m => m.judge).map(m => '<div class="bpc-judge">▸ ' + (m.k || m.t || '').slice(0, 14) + '｜' + m.w + '·' + m.s + '·' + m.g + '·' + (m.f || '') + '<br><span style="color:var(--tx3)">' + m.judge + '</span></div>');
   if(js.length) h += '<div class="bpc-sec">判定注释（' + js.length + '条）</div>' + js.join('');
   const bl = await ensureBL();                                  // BL02关联标签（拍→四维标签条目）
-  const blk = bt.bk + '/' + bgn;
+  const blk = bk + '/' + bgn;
   if(bl && bl[blk] && bl[blk].length){
     h += '<div class="bpc-sec">关联标签（' + bl[blk].length + '条）</div>' + bl[blk].map(e =>
       '<div class="bpc-judge" style="border:0;padding:2px 0">▸ ' + e.角色 + ' · ' + e.大类 + ' → ' + e.中类 + ' → ' + e.小类 + '</div>').join('');
@@ -190,8 +212,9 @@ async function bpExpand(bt){                                    // [清单16] �
   return h;
 }
 window.bpExpand = bpExpand;
-function dbtPeers(gn, axis){                                    // [清单17] 调度匹配引擎·用户09:30裁决版：候选池含本书+ptype必要条件+复合标签计分+两档位置惩罚
-  const arr = window.TI.beats;
+async function dbtPeers(gn, axis){                              // [清单17] 调度匹配引擎·用户09:30裁决版（分片版：TB池是Promise必须await）
+  let arr = [];
+  for(let bk = 0; bk < window.TI.vols.length; bk++){ const t = await window.TB[bk]; if(t && t.beats) arr = arr.concat(t.beats); }
   const q = arr.find(x => x.gn === gn); if(!q) return null;
   const qcAll = compTags(q);                                    // 查询拍的复合标签全集（角色w×功能g）
   const qc = axis && axis !== 'all' ? [axis] : qcAll;           // 对照轴=单复合标签（轴上=只对照这个复合标签的别的写法）
@@ -202,9 +225,8 @@ function dbtPeers(gn, axis){                                    // [清单17] �
     if(!q.ptype || p.ptype !== q.ptype) return;                  // ①必要条件：节拍功能（ptype）不同=一票否决——写落阵的对写转正的不是一个事儿
     const hits = (p.mats || []).filter(m => qc.includes(m.w + '·' + m.g));   // ②主体：复合标签（角色×功能）命中——单功能对上不算
     if(!hits.length) return;
-    const tot = window.TI.vols[p.bk].nv;
-    const first = bookFirstGn(p.bk);
-    const pos = (p.gn - first + 1) / tot;                        // 候选在自己书里的进度位置
+    const v = window.TI.vols[p.bk];
+    const pos = (p.gn - v.g0 + 1) / v.nv;                        // 候选在自己书里的进度位置（g0片版）
     const dpos = Math.abs(pos - qpos);                           // ③位置两档惩罚（用户裁决）
     let pen;
     if(dpos <= 0.5) pen = dpos * 0.4;                           // ≤50%轻惩罚（封顶0.2——排序级：同分时近的排前）
@@ -222,7 +244,8 @@ window.dbtView = async function(gn, axis){
     if(!c){ toast('树未入藏'); return; }
     try{ window.TI = await decJSON('j/data/' + c.ti + '?v=' + VER); window._tiver = VER; }catch(e){ toast('树卷拉取失败'); return; }
   }
-  const r = dbtPeers(gn, axis || 'all');
+  for(let bk = 0; bk < window.TI.vols.length; bk++){ await ensureTB(bk); }
+  const r = await dbtPeers(gn, axis || 'all');
   if(!r){ toast('拍号不存在'); return; }
   showSection('调度<em>对照</em>', '同节拍功能 · 复合标签（角色×功能）对照 · 含本书', async (L, V) => {
     L.style.display = 'none'; V.style.display = 'block';
@@ -239,7 +262,7 @@ window.dbtView = async function(gn, axis){
     await Promise.all(need.map(bk => ensureVol(bk)));           // 候选相关V册并行预拉（展开原文零等待）
     for(const p of r.out.slice(0, 10)){
       const _v = await ensureVol(p.p.bk); let vbt = p.p;
-      const _bgn = p.p.gn - bookFirstGn(p.p.bk) + 1;
+      const _bgn = p.p.gn - window.TI.vols[p.p.bk].g0 + 1;
       if(_v && _v.chapters){ let _n = 0; outer2: for(const c of _v.chapters){ for(const _b of c.beats){ _n++; if(_n === _bgn){ vbt = _b; break outer2; } } } }
       const gs = [...new Set(p.hits.map(x => x.w + '·' + x.g))].join('·');
       h += '<div class="dbt-cand"><div class="dbt-h"><span class="dbt-bk">' + window.TI.vols[p.p.bk].name + ' · 拍' + p.p.gn + '</span>'
@@ -274,7 +297,7 @@ MOD.grid = {
       beats.forEach((c, ci) => {
         const d = document.createElement('div'); d.className = 'item serif';
         d.innerHTML = '<div class="dt" style="min-width:76px">『' + c.cat + '』</div>'
-          + '<div class="dz">' + c.vols.length + '本 · ' + c.np + '拍 · ' + c.vols.map(v => v.name).join(' / ') + '</div>'
+          + '<div class="dz">' + c.vols.length + '本 · ' + c.np + '拍 · ' + (c.desc || '') + '</div>'   // 12-03 10:01用户裁决：不列书名（500本不可列且会列错）——N本·M拍+分类说明
           + '<div class="dz" style="flex:0">' + c.np + '拍</div><div class="go">进树 →</div>';
         d.onclick = () => go('#/tree/' + ci);
         L.appendChild(d);
@@ -284,7 +307,7 @@ MOD.grid = {
   async show(ci){                                               // [清单6/7] 树页：TI索引驱动（秒开·内存缓存挂ver键）+V册按需
     const c = (IX.beats || [])[ci];
     if(!c){ toast('树号不存在'); return; }
-    showSection('节拍<em>树</em> · ' + c.cat, c.vols.length + '本 · ' + c.np + '拍 · 四层漏斗：发出者→槽→组→式 · 点拍卡展开原文', async (L, V) => {
+    showSection('节拍<em>树</em> · ' + c.cat, c.vols.length + '本 · ' + c.np + '拍 · ' + (c.desc || '') + ' · 四层漏斗：发出者→槽→组→式', async (L, V) => {
       L.style.display = 'none'; V.style.display = 'block';
       let ti;
       if(window.TI && window.TI.cat === c.cat && window._tiver === VER){ ti = window.TI; }
@@ -321,7 +344,7 @@ MOD.grid = {
       };
       const cl = document.getElementById('beclear');
       if(cl) cl.onclick = () => { if(confirm('清空全部标错标记？')){ window.BErr.save([]); tRefresh(); } };
-      tRefresh();
+      await tRefresh();                                          // 流式渲染全片渲完才返回（route层返回回位的scroll要等height真实——流式版回位根修）
     });
   }
 };
