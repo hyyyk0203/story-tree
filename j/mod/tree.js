@@ -56,7 +56,7 @@ function bookChips(bk){                                        // 锁书chips（
   return {role, slot, grp: {}};
 }
 window.bookChips = bookChips;
-window.tRefresh = function(){ const __ps = [];   // 流式渲染Promise收集——树show await全片渲完（返回回位scroll要等height真实）
+window.tRefresh = async function(){ const __ps = [];   // 12-03 10:14修（用户报'分类标签没了'）：async化——TB池存Promise必须await，此前pool0拿Promise当片读beats=undefined全跳过=四层chips只剩'全部'空壳的真根
   const agg = window.CURB < 0;
   const bc = document.getElementById('tbook');                  // [清单9] 层0书签条
   if(bc){
@@ -71,7 +71,7 @@ window.tRefresh = function(){ const __ps = [];   // 流式渲染Promise收集—
   const pool0 = []; const _seen = [];
   for(let bk = 0; bk < window.TI.vols.length; bk++){
     if(window.CURB >= 0 && bk !== window.CURB) continue;
-    const tb = window.TB[bk];
+    const tb = await (window.TB[bk] || ensureTB(bk));   // 12-03 10:14修2：TB池未拉时现场ensureTB——TI缓存路径下pool0读undefined全跳=chips空壳（二次进树必现）
     if(tb && tb.beats) tb.beats.forEach(bt => pool0.push(bt));
   }
   const roleCnt = {}, slotCnt = {};
