@@ -1,9 +1,10 @@
 /* 预期循环库 v10（12-03 18:47用户令·三入口版：顶栏三切换按钮【预期族】【锚点句】【前置位】——一次研究一类；两本书=离港YQ07+尽失YQ08）
    锚点句标准（18:43终版）：真主动（自己发起非被推动）+主线节点（进度条跳格） */
 window.YQD = {};                                          // 两本书数据池 {0:离港, 1:尽失}
+const YQMAP = {0:'YQ09',1:'YQ10',2:'YQ11',3:'YQ12',4:'YQ13',5:'YQ14',6:'YQ15'};
 async function ensureYQ(bi){
   if(window.YQD[bi]) return window.YQD[bi];
-  const p = bi === 1 ? 'j/data/yq/YQ10.enc?v=27' : 'j/data/yq/YQ09.enc?v=27';
+  const p = 'j/data/yq/' + (YQMAP[bi] || 'YQ09') + '.enc?v=29';
   try{ window.YQD[bi] = await decJSON(p); }catch(e){ window.YQD[bi] = null; }
   return window.YQD[bi];
 }
