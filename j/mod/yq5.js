@@ -85,29 +85,130 @@ MOD.yq5 = {
       function render(){
         flow.innerHTML = '';
         if(V.mode === 'anc'){
-          sec.textContent = '锚点句 = 女主主动发起 + 主线节点（进度条跳格）· ' + (d.anchorN || 0) + '条';
-          chips.innerHTML = '';
-          const grp = {};
-          d.cards.forEach(r => (r.anchors || []).forEach(a => { (grp[a.t] = grp[a.t] || []).push({r, a}); }));
+          sec.textContent = '锚点句 = 女主主动发起 + 主线节点 · 三级漏斗：主线→段位→写法 · ' + (d.anchorN || 0) + '条';
+          // 三级漏斗：主线 → 段位 → 写法
+          const layer1 = document.createElement('div'); layer1.className = 'tlayer';
+          layer1.innerHTML = '<div class="tll">主线</div><div class="tchips" id="yqxl"></div>';
+          const layer2 = document.createElement('div'); layer2.className = 'tlayer';
+          layer2.innerHTML = '<div class="tll">段位</div><div class="tchips" id="yqdw"></div>';
+          const layer3 = document.createElement('div'); layer3.className = 'tlayer';
+          layer3.innerHTML = '<div class="tll">写法</div><div class="tchips" id="yqaw"></div>';
+          chips.appendChild(layer1); chips.appendChild(layer2); chips.appendChild(layer3);
+          const b1 = layer1.querySelector('.tchips'), b2 = layer2.querySelector('.tchips'), b3 = layer3.querySelector('.tchips');
+          const mk = (box, txt, cc, fn) => {
+            const ch = document.createElement('span'); ch.className = 'tchip'; ch.textContent = txt;
+            if(cc) ch.innerHTML = txt + '<span class="tn">' + cc + '</span>';
+            ch.onclick = fn; return ch;
+          };
           const LQ = ['起程型', '复走型', '执行型', '登程型', '切断型', '终格宣言型'];
           const XF = ['新生活开摆型', '幸福大节点型', '幸福终格型'];
-          cnt.innerHTML = '锚点句 <b>' + (d.anchorN || 0) + '</b> 条（离开线' + LQ.reduce((s, t) => s + (grp[t] ? grp[t].length : 0), 0) + ' + 幸福线' + XF.reduce((s, t) => s + (grp[t] ? grp[t].length : 0), 0) + '）';
-          flow.appendChild(chHd('离开线节点'));
-          LQ.forEach(t => (grp[t] || []).forEach(({r, a}) => flow.appendChild(ancCard(r, a, t))));
-          flow.appendChild(chHd('幸福线节点'));
-          XF.forEach(t => (grp[t] || []).forEach(({r, a}) => flow.appendChild(ancCard(r, a, t))));
-          if(!(d.anchorN)) cnt.textContent = '本书锚点句待补';
+          const DW = LQ.concat(XF);
+          const xl = { '离开线': LQ, '幸福线': XF };
+          const mkRow = (box, list, pool, fn, withCnt) => {
+            box.innerHTML = '';
+            const all = mk(box, '全部', 0, () => { if(fn === 'xl'){ V.xl=''; V.dw=''; V.aw=''; } else if(fn === 'dw'){ V.dw=''; V.aw=''; } else { V.aw=''; } paint(); });
+            all.classList.add('on'); box.appendChild(all);
+            list.forEach(k => {
+              const cc = withCnt ? (pool ? (pool[k] || 0) : 0) : 0;
+              box.appendChild(mk(box, k, cc, () => {
+                if(fn === 'xl'){ V.xl = V.xl === k ? '' : k; V.dw=''; V.aw=''; }
+                else if(fn === 'dw'){ V.dw = V.dw === k ? '' : k; V.aw=''; }
+                else { V.aw = V.aw === k ? '' : k; }
+                paint();
+              }));
+            });
+          };
+          function paint(){
+            mkRow(b1, ['离开线', '幸福线'], null, 'xl', true);
+            const segPool = {};
+            d.cards.forEach(r => (r.anchors || []).forEach(a => {
+              const seg = XF.indexOf(a.t) > -1 ? '幸福线' : '离开线';
+              segPool[seg] = (segPool[seg] || 0) + 1;
+            }));
+            b1.querySelectorAll('.tchip').forEach(x => {
+              const k = x.textContent.replace(/\d+/g, '');
+              if(segPool[k]) x.innerHTML = k + '<span class="tn">' + segPool[k] + '</span>';
+              if(V.xl === k) x.classList.add('on');
+            });
+            // 段位层（当前主线的段位池）
+            const dwList = V.xl ? xl[V.xl] : DW;
+            const dwPool = {};
+            d.cards.forEach(r => (r.anchors || []).forEach(a => {
+              if(V.xl){ if(xl[V.xl].indexOf(a.t) > -1) dwPool[a.t] = (dwPool[a.t] || 0) + 1; }
+              else dwPool[a.t] = (dwPool[a.t] || 0) + 1;
+            }));
+            mkRow(b2, dwList, dwPool, 'dw', true);
+            // 写法层（当前段位池）
+            const awPool = {};
+            d.cards.forEach(r => (r.anchors || []).forEach(a => {
+              const hit = (!V.xl || ((XF.indexOf(a.t) > -1 ? '幸福线' : '离开线') === V.xl)) && (!V.dw || a.t === V.dw);
+              if(hit) awPool[a.w || '动作锚'] = (awPool[a.w || '动作锚'] || 0) + 1;
+            }));
+            mkRow(b3, ['动作锚', '宣言锚', '反应锚', '仪式锚', '交易锚'], awPool, 'aw', true);
+            if(V.aw){ const t = Array.from(b3.children).find(x => x.textContent.indexOf(V.aw) > -1); if(t) t.classList.add('on'); }
+            // 卡流
+            const sel = [];
+            d.cards.forEach(r => (r.anchors || []).forEach(a => {
+              const seg = XF.indexOf(a.t) > -1 ? '幸福线' : '离开线';
+              if((!V.xl || seg === V.xl) && (!V.dw || a.t === V.dw) && (!V.aw || (a.w || '动作锚') === V.aw)) sel.push({r, a});
+            }));
+            cnt.innerHTML = '锚点句 <b>' + sel.length + '</b> / ' + (d.anchorN || 0) + ' 条'
+              + (V.xl ? ' · ' + V.xl : '') + (V.dw ? ' · ' + V.dw : '') + (V.aw ? ' · ' + V.aw : '');
+            flow.innerHTML = '';
+            let curSeg = '';
+            sel.forEach(({r, a}) => {
+              const seg = XF.indexOf(a.t) > -1 ? '幸福线' : '离开线';
+              if(seg !== curSeg){ curSeg = seg; flow.appendChild(chHd(seg + '节点')); }
+              flow.appendChild(ancCard(r, a, a.t));
+            });
+          }
+          V.xl = ''; V.dw = ''; V.aw = ''; paint();
         } else if(V.mode === 'pre'){
-          sec.textContent = '前置位 = 事实与错认之前的供给句 · 6类';
-          mkChips(d.preCnt || [], 'pre');
-          const sel = [];
-          d.cards.forEach(r => (r.pre || []).forEach(p => { if(!V.pre || p.pc === V.pre) sel.push({r, p}); }));
-          cnt.innerHTML = '前置位 <b>' + sel.length + '</b> 条' + (V.pre ? '（' + V.pre + '）' : '');
-          let curCh = -1;
-          sel.forEach(({r, p}) => {
-            if(r.ch !== curCh){ curCh = r.ch; flow.appendChild(chHd(r.chT)); }
-            flow.appendChild(preCard(r, p));
-          });
+          sec.textContent = '前置位 = 事实与错认之前的供给句 · 两级漏斗：目的类→写法';
+          const layer1 = document.createElement('div'); layer1.className = 'tlayer';
+          layer1.innerHTML = '<div class="tll">目的类</div><div class="tchips" id="yqpc"></div>';
+          const layer2 = document.createElement('div'); layer2.className = 'tlayer';
+          layer2.innerHTML = '<div class="tll">写法</div><div class="tchips" id="yqpw"></div>';
+          chips.innerHTML = ''; chips.appendChild(layer1); chips.appendChild(layer2);
+          const b1 = layer1.querySelector('.tchips'), b2 = layer2.querySelector('.tchips');
+          const mk = (box, txt, cc, fn) => {
+            const ch = document.createElement('span'); ch.className = 'tchip'; ch.textContent = txt;
+            if(cc) ch.innerHTML = txt + '<span class="tn">' + cc + '</span>';
+            ch.onclick = fn; return ch;
+          };
+          function paint(){
+            b1.innerHTML = '';
+            const all1 = mk(b1, '全部', 0, () => { V.pre=''; V.pw=''; paint(); });
+            all1.classList.add('on'); b1.appendChild(all1);
+            const pcPool = {};
+            d.cards.forEach(r => (r.pre || []).forEach(p => { pcPool[p.pc || p.c] = (pcPool[p.pc || p.c] || 0) + 1; }));
+            Object.entries(pcPool).sort((a, b) => b[1] - a[1]).forEach(([k, n2]) =>
+              b1.appendChild(mk(b1, k, n2, () => { V.pre = V.pre === k ? '' : k; V.pw=''; paint(); })));
+            if(V.pre){ const t = Array.from(b1.children).find(x => x.textContent.indexOf(V.pre) > -1); if(t) t.classList.add('on'); }
+            b2.innerHTML = '';
+            const all2 = mk(b2, '全部', 0, () => { V.pw=''; paint(); });
+            all2.classList.add('on'); b2.appendChild(all2);
+            const pwPool = {};
+            d.cards.forEach(r => (r.pre || []).forEach(p => {
+              if(!V.pre || (p.pc || p.c) === V.pre) pwPool[p.pw || '场景前置'] = (pwPool[p.pw || '场景前置'] || 0) + 1;
+            }));
+            Object.entries(pwPool).sort((a, b) => b[1] - a[1]).forEach(([k, n3]) =>
+              b2.appendChild(mk(b2, k, n3, () => { V.pw = V.pw === k ? '' : k; paint(); })));
+            if(V.pw){ const t = Array.from(b2.children).find(x => x.textContent.indexOf(V.pw) > -1); if(t) t.classList.add('on'); }
+            const sel = [];
+            d.cards.forEach(r => (r.pre || []).forEach(p => {
+              const pc = p.pc || p.c, pw = p.pw || '场景前置';
+              if((!V.pre || pc === V.pre) && (!V.pw || pw === V.pw)) sel.push({r, p});
+            }));
+            cnt.innerHTML = '前置位 <b>' + sel.length + '</b> 条' + (V.pre ? ' · ' + V.pre : '') + (V.pw ? ' · ' + V.pw : '');
+            flow.innerHTML = '';
+            let curCh = -1;
+            sel.forEach(({r, p}) => {
+              if(r.ch !== curCh){ curCh = r.ch; flow.appendChild(chHd(r.chT)); }
+              flow.appendChild(preCard(r, p));
+            });
+          }
+          V.pw = ''; paint();
         } else {
           sec.textContent = '预期卡 = 事实 + 错误认知 · 三级漏斗：目的→技巧族→手法';
           // 三级漏斗：目的chips → 技巧族chips → 手法chips
@@ -176,6 +277,7 @@ function ancCard(r, a, t){
   d.innerHTML = '<div class="mc-top">'
     + '<span class="mc-loc" style="color:var(--gold2);font-size:15px">' + String(r.n).padStart(3, '0') + '</span>'
     + '<span class="mc-loc3"><i style="color:#e06c9f">' + (t || a.t || '') + '</i></span>'
+    + '<span class="mc-loc3"><i style="color:#f0a0c0">' + (a.w || '动作锚') + '</i></span>'
     + '<span class="mc-loc3"><i style="color:var(--tx3)">' + (r.chT || '') + '·卡' + r.n + '</i></span>'
   + '</div><div class="mc-mats"><div class="bmat" style="border-left-color:#e06c9f">'
   + '<div class="bm-s" style="color:#e06c9f"><b>锚点句</b>（女主主动发起·主线节点）</div>'
@@ -190,6 +292,7 @@ function preCard(r, p){
   d.innerHTML = '<div class="mc-top">'
     + '<span class="mc-loc" style="color:var(--gold2);font-size:15px">' + String(r.n).padStart(3, '0') + '</span>'
     + '<span class="mc-loc3"><i style="color:#c58fb0">' + (p.pc || p.c || '') + '</i></span>'
+    + '<span class="mc-loc3"><i style="color:#d8a8c0">' + (p.pw || '场景前置') + '</i></span>'
     + '<span class="mc-loc3"><i style="color:var(--tx3)">' + (r.chT || '') + '·卡' + r.n + '</i></span>'
   + '</div><div class="mc-mats"><div class="bmat" style="border-left-color:#c58fb0">'
   + '<div class="bm-s" style="color:#c58fb0"><b>前置位</b>（' + (p.c || '') + '）</div>'
