@@ -1062,10 +1062,10 @@ function renderCatList(){
   $('#sec-title').innerHTML = '素材<em>库</em>';
   // 13:23轮空测试版：用户令——素材库轮空+标注（看到这行字=推送正常）
   $('#sec-sub').textContent = '推送检验测试版';
-  const L = $('#listview'); L.innerHTML = '';
-  const d = document.createElement('div'); d.className = 'item serif';
-  d.innerHTML = '<div class="dt">【轮空测试】</div><div class="dz">你看到这行字 = 我这次推送是正常的（素材库暂轮空·其他功能不变·看到后告诉我，我立刻恢复全量）</div><div class="go">✓</div>';
-  L.appendChild(d); return;
+  const Lq = $('#listview'); Lq.innerHTML = '';
+  const dq = document.createElement('div'); dq.className = 'item serif';
+  dq.innerHTML = '<div class="dt">【轮空测试】</div><div class="dz">你看到这行字 = 我这次推送是正常的（素材库暂轮空·其他功能不变·看到后告诉我，我立刻恢复全量）</div><div class="go">✓</div>';
+  Lq.appendChild(dq); return;
   const all = DATA.beats || [];
   const nb = Math.max(all.length - 1, 0);   // 追妻系=前7本
   const np = nb ? all.slice(0, 7).reduce((s,b) => s + (b.chapters || []).reduce((a,c) => a + c.beats.length, 0), 0) : 0;
