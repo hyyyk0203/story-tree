@@ -166,13 +166,14 @@ async function bpExpand(bt){                       // 展开态=V册数据：nno
   let vbt = bt;
   if(vol && vol.chapters){ let _n = 0; outer: for(const c of vol.chapters){ for(const _b of c.beats){ _n++; if(_n === bgn){ vbt = _b; break outer; } } } }
   let h = '';
+  const cands = dbtPeers(bt.gn, 'all');
+  const dbtBtn = (cands && cands.out.length) ? '<span class="bpc-dbtbtn" style="margin:0 0 0 auto" onclick="event.stopPropagation();go(\'#/dbt/' + bt.gn + '/all\')">跨书调度对照 ▸ ' + cands.out.length + ' 拍</span>' : '';   // 12-03 08:52用户拍板：对照按钮与「原文」小标题并列右侧顶格（看完原文即点——放注释下太深）
   if(vbt.nnote) h += '<div class="bpc-note">▸ ' + vbt.nnote + '</div>';
-  if(vbt.raw && vbt.raw.length) h += '<div class="bpc-sec">原文</div><div class="bpc-raw">' + vbt.raw.map(r => r.t).join('<br>') + '</div>';
+  if(vbt.raw && vbt.raw.length) h += '<div class="bpc-sec" style="display:flex;align-items:center;justify-content:space-between"><span>原文</span>' + dbtBtn + '</div><div class="bpc-raw">' + vbt.raw.map(r => r.t).join('<br>') + '</div>';
+  else h += dbtBtn;
   const js = (vbt.mats || []).filter(m => m.judge).map(m => '<div class="bpc-judge">▸ ' + (m.k || m.t || '').slice(0, 14) + '｜' + m.w + '·' + m.s + '·' + m.g + '·' + (m.f || '') + '<br><span style="color:var(--tx3)">' + m.judge + '</span></div>');
   if(js.length) h += '<div class="bpc-sec">判定注释（' + js.length + '条）</div>' + js.join('');
   const qgAll = [...new Set((vbt.mats || bt.mats || []).map(m => m.g))];
-  const cands = dbtPeers(bt.gn, 'all');
-  if(cands && cands.out.length) h += '<div class="bpc-dbtbtn" onclick="event.stopPropagation();go(\'#/dbt/' + bt.gn + '/all\')">跨书调度对照 ▸ ' + cands.out.length + ' 拍</div>';
   return h;
 }
 window.bpExpand = bpExpand;
@@ -200,7 +201,7 @@ window.dbtView = async function(gn, axis){
   if(!window.TI){                                    // 深链直达（未经树页）：先拉默认树0的TI
     const c = (IX.beats || [])[0];
     if(!c){ toast('树未入藏'); return; }
-    try{ window.TI = await decJSON('j/data/' + c.ti); }catch(e){ toast('树卷拉取失败'); return; }
+    try{ window.TI = await decJSON('j/data/' + c.ti + '?v=' + VER); window._tiver = VER; }catch(e){ toast('树卷拉取失败'); return; }
   }
   const r = dbtPeers(gn, axis || 'all');
   if(!r){ toast('拍号不存在'); return; }
@@ -261,10 +262,13 @@ MOD.tree = {
       L.style.display = 'none'; V.style.display = 'block';
       V.innerHTML = '<div class="scan-note" style="text-align:center;padding:24px 0">树卷取用中…</div>';
       let ti;
-      try{ ti = await decJSON('j/data/' + c.ti); }               // TI聚合索引（282KB秒开——原文库同量级
-      catch(e){ V.innerHTML = '<div class="scan-note">树卷拉取失败</div>'
-        + '<div class="endcap serif" onclick="MOD.tree.show(' + ci + ')">〔 重试 〕</div>'; return; }
-      window.TI = ti; window.CURB = -1; window.TF = {role: null, slot: null, grp: null, f: null}; window.VPOOL = {};
+      if(window.TI && window.TI.cat === c.cat && window._tiver === VER){ ti = window.TI; }   // TI内存缓存：返回树页秒渲零网络（ver变才重拉）
+      else{
+        try{ ti = await decJSON('j/data/' + c.ti + '?v=' + VER); window.TI = ti; window._tiver = VER; }   // TI拉取挂VER键（08:52修：TI重写字节后浏览器旧缓存锁死=空壳——ver=13新键）
+        catch(e){ V.innerHTML = '<div class="scan-note">树卷拉取失败</div>'
+          + '<div class="endcap serif" onclick="MOD.tree.show(' + ci + ')">〔 重试 〕</div>'; return; }
+      }
+      window.TI = ti; window.CURB = -1; window.TF = {role: null, slot: null, grp: null, f: null};
       const html = ''
         + '<div class="tlayer"><div class="tll">书</div><div class="tchips" id="tbook"></div></div>'
         + '<div class="tlayer"><div class="tll">发出者</div><div class="tchips" id="trole"></div></div>'
