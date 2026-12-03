@@ -13,7 +13,7 @@ const BANDD = {'蓄虐带':'伤害戏·起程→执行之间','引爆带':'秘�
 const DWO = ['起程型','复走型','执行型','登程型','切断型','终格宣言型','新生活开摆型','幸福大节点型','幸福终格型'];
 async function ensureYQ(bi){
   if(window.YQD[bi]) return window.YQD[bi];
-  const p = 'j/data/yq/' + (YQMAP[bi] || 'YQ09') + '.enc?v=33';
+  const p = 'j/data/yq/' + (YQMAP[bi] || 'YQ09') + '.enc?v=34';
   try{ window.YQD[bi] = await decJSON(p); }catch(e){ window.YQD[bi] = null; }
   return window.YQD[bi];
 }
@@ -155,25 +155,25 @@ MOD.yq7 = {
         P.forEach(({r}) => { const bd = BAND[r.purpose] || '未落带'; bandPool[bd] = (bandPool[bd] || 0) + 1; });
         const a1 = mk('全部', 0, () => { V.band = ''; V.pur = ''; V.fc = ''; V.fam = ''; render(); }); a1.classList.add('on'); b1.appendChild(a1);
         BANDS.forEach(k => b1.appendChild(mk(k, bandPool[k] || 0, () => { V.band = V.band === k ? '' : k; V.pur = ''; V.fc = ''; V.fam = ''; render(); })));
-        if(V.band){ const t = Array.from(b1.children).find(x => x.textContent.indexOf(V.band) > -1); if(t) t.classList.add('on'); }
+        if(V.band){ const t = Array.from(b1.children).find(x => x.textContent.replace(/\d+/g, '').trim() === V.band); if(t) t.classList.add('on'); }
         if(V.band && b1.firstChild) b1.firstChild.classList.remove('on');
         const purPool = {};
         P.forEach(({r}) => { const bd = BAND[r.purpose] || '未落带'; if(!V.band || bd === V.band) purPool[r.purpose] = (purPool[r.purpose] || 0) + 1; });
         const a2 = mk('全部', 0, () => { V.pur = ''; V.fc = ''; V.fam = ''; render(); }); a2.classList.add('on'); b2.appendChild(a2);
         Object.entries(purPool).sort((x, y) => y[1] - x[1]).forEach(([k, n]) => b2.appendChild(mk(k, n, () => { V.pur = V.pur === k ? '' : k; V.fc = ''; V.fam = ''; render(); })));
-        if(V.pur){ const t = Array.from(b2.children).find(x => x.textContent.indexOf(V.pur) > -1); if(t) t.classList.add('on'); }
+        if(V.pur){ const t = Array.from(b2.children).find(x => x.textContent.replace(/\d+/g, '').trim() === V.pur); if(t) t.classList.add('on'); }
         if(V.pur && b2.firstChild) b2.firstChild.classList.remove('on');
         const fcPool = {};
         P.forEach(({r}) => { const bd = BAND[r.purpose] || '未落带'; if((!V.band || bd === V.band) && (!V.pur || r.purpose === V.pur)) fcPool[r.fc] = (fcPool[r.fc] || 0) + 1; });
         const a3 = mk('全部', 0, () => { V.fc = ''; V.fam = ''; render(); }); a3.classList.add('on'); b3.appendChild(a3);
         Object.entries(fcPool).sort((x, y) => y[1] - x[1]).forEach(([k, n]) => b3.appendChild(mk(k, n, () => { V.fc = V.fc === k ? '' : k; V.fam = ''; render(); })));
-        if(V.fc){ const t = Array.from(b3.children).find(x => x.textContent.indexOf(V.fc) > -1); if(t) t.classList.add('on'); }
+        if(V.fc){ const t = Array.from(b3.children).find(x => x.textContent.replace(/\d+/g, '').trim() === V.fc); if(t) t.classList.add('on'); }
         if(V.fc && b3.firstChild) b3.firstChild.classList.remove('on');
         const famPool = {};
         P.forEach(({r}) => { const bd = BAND[r.purpose] || '未落带'; if((!V.band || bd === V.band) && (!V.pur || r.purpose === V.pur) && (!V.fc || r.fc === V.fc)) famPool[r.fam] = (famPool[r.fam] || 0) + 1; });
         const a4 = mk('全部', 0, () => { V.fam = ''; render(); }); a4.classList.add('on'); b4.appendChild(a4);
         Object.entries(famPool).sort((x, y) => y[1] - x[1]).forEach(([k, n]) => b4.appendChild(mk(k, n, () => { V.fam = V.fam === k ? '' : k; render(); })));
-        if(V.fam){ const t = Array.from(b4.children).find(x => x.textContent.indexOf(V.fam) > -1); if(t) t.classList.add('on'); }
+        if(V.fam){ const t = Array.from(b4.children).find(x => x.textContent.replace(/\d+/g, '').trim() === V.fam); if(t) t.classList.add('on'); }
         if(V.fam && b4.firstChild) b4.firstChild.classList.remove('on');
         const sel = P.filter(({r}) => (!V.band || (BAND[r.purpose] || '未落带') === V.band) && (!V.pur || r.purpose === V.pur) && (!V.fc || r.fc === V.fc) && (!V.fam || r.fam === V.fam));
         cnt.innerHTML = '筛选出 <b>' + sel.length + '</b> / ' + P.length + ' 卡'
@@ -204,20 +204,20 @@ MOD.yq7 = {
         anch.forEach(({a}) => { const seg = XF.indexOf(a.t) > -1 ? '幸福线' : '离开线'; segPool[seg] = (segPool[seg] || 0) + 1; });
         const a1 = mk('全部', 0, () => { V.xl = ''; V.dw = ''; V.aw = ''; render(); }); a1.classList.add('on'); b1.appendChild(a1);
         ['离开线', '幸福线'].forEach(k => b1.appendChild(mk(k, segPool[k] || 0, () => { V.xl = V.xl === k ? '' : k; V.dw = ''; V.aw = ''; render(); })));
-        if(V.xl){ const t = Array.from(b1.children).find(x => x.textContent.indexOf(V.xl) > -1); if(t) t.classList.add('on'); }
+        if(V.xl){ const t = Array.from(b1.children).find(x => x.textContent.replace(/\d+/g, '').trim() === V.xl); if(t) t.classList.add('on'); }
         if(V.xl && b1.firstChild) b1.firstChild.classList.remove('on');
         const dwList = V.xl ? xmap[V.xl] : DW;
         const dwPool = {};
         anch.forEach(({a}) => { if(!V.xl || xmap[V.xl].indexOf(a.t) > -1) dwPool[a.t] = (dwPool[a.t] || 0) + 1; });
         const a2 = mk('全部', 0, () => { V.dw = ''; V.aw = ''; render(); }); a2.classList.add('on'); b2.appendChild(a2);
         dwList.forEach(k => b2.appendChild(mk(k, dwPool[k] || 0, () => { V.dw = V.dw === k ? '' : k; V.aw = ''; render(); })));
-        if(V.dw){ const t = Array.from(b2.children).find(x => x.textContent.indexOf(V.dw) > -1); if(t) t.classList.add('on'); }
+        if(V.dw){ const t = Array.from(b2.children).find(x => x.textContent.replace(/\d+/g, '').trim() === V.dw); if(t) t.classList.add('on'); }
         if(V.dw && b2.firstChild) b2.firstChild.classList.remove('on');
         const awPool = {};
         anch.forEach(({a}) => { const hit = (!V.xl || ((XF.indexOf(a.t) > -1 ? '幸福线' : '离开线') === V.xl)) && (!V.dw || a.t === V.dw); if(hit) awPool[a.w || '动作锚'] = (awPool[a.w || '动作锚'] || 0) + 1; });
         const a3 = mk('全部', 0, () => { V.aw = ''; render(); }); a3.classList.add('on'); b3.appendChild(a3);
         ['动作锚', '宣言锚', '反应锚', '仪式锚', '交易锚'].forEach(k => b3.appendChild(mk(k, awPool[k] || 0, () => { V.aw = V.aw === k ? '' : k; render(); })));
-        if(V.aw){ const t = Array.from(b3.children).find(x => x.textContent.indexOf(V.aw) > -1); if(t) t.classList.add('on'); }
+        if(V.aw){ const t = Array.from(b3.children).find(x => x.textContent.replace(/\d+/g, '').trim() === V.aw); if(t) t.classList.add('on'); }
         if(V.aw && b3.firstChild) b3.firstChild.classList.remove('on');
         const sel = anch.filter(({a}) => (!V.xl || ((XF.indexOf(a.t) > -1 ? '幸福线' : '离开线') === V.xl)) && (!V.dw || a.t === V.dw) && (!V.aw || (a.w || '动作锚') === V.aw));
         cnt.innerHTML = '锚点句 <b>' + sel.length + '</b> / ' + anch.length + ' 条（七本合并·每条带步骤号）'
@@ -243,19 +243,19 @@ MOD.yq7 = {
         pres.forEach(({r}) => { const bd = BAND[r.purpose] || '未落带'; bdPool[bd] = (bdPool[bd] || 0) + 1; });
         const a1 = mk('全部', 0, () => { V.pcB = ''; V.pre = ''; V.pw = ''; render(); }); a1.classList.add('on'); b1.appendChild(a1);
         BANDS.forEach(k => b1.appendChild(mk(k, bdPool[k] || 0, () => { V.pcB = V.pcB === k ? '' : k; V.pre = ''; V.pw = ''; render(); })));
-        if(V.pcB){ const t = Array.from(b1.children).find(x => x.textContent.indexOf(V.pcB) > -1); if(t) t.classList.add('on'); }
+        if(V.pcB){ const t = Array.from(b1.children).find(x => x.textContent.replace(/\d+/g, '').trim() === V.pcB); if(t) t.classList.add('on'); }
         if(V.pcB && b1.firstChild) b1.firstChild.classList.remove('on');
         const pcPool = {};
         pres.forEach(({r, p}) => { const bd = BAND[r.purpose] || '未落带'; if(!V.pcB || bd === V.pcB) pcPool[p.pc || p.c] = (pcPool[p.pc || p.c] || 0) + 1; });
         const a2 = mk('全部', 0, () => { V.pre = ''; V.pw = ''; render(); }); a2.classList.add('on'); b2.appendChild(a2);
         Object.entries(pcPool).sort((x, y) => y[1] - x[1]).forEach(([k, n]) => b2.appendChild(mk(k, n, () => { V.pre = V.pre === k ? '' : k; V.pw = ''; render(); })));
-        if(V.pre){ const t = Array.from(b2.children).find(x => x.textContent.indexOf(V.pre) > -1); if(t) t.classList.add('on'); }
+        if(V.pre){ const t = Array.from(b2.children).find(x => x.textContent.replace(/\d+/g, '').trim() === V.pre); if(t) t.classList.add('on'); }
         if(V.pre && b2.firstChild) b2.firstChild.classList.remove('on');
         const pwPool = {};
         pres.forEach(({r, p}) => { const bd = BAND[r.purpose] || '未落带'; if((!V.pcB || bd === V.pcB) && (!V.pre || (p.pc || p.c) === V.pre)) pwPool[p.pw || '场景前置'] = (pwPool[p.pw || '场景前置'] || 0) + 1; });
         const a3 = mk('全部', 0, () => { V.pw = ''; render(); }); a3.classList.add('on'); b3.appendChild(a3);
         Object.entries(pwPool).sort((x, y) => y[1] - x[1]).forEach(([k, n]) => b3.appendChild(mk(k, n, () => { V.pw = V.pw === k ? '' : k; render(); })));
-        if(V.pw){ const t = Array.from(b3.children).find(x => x.textContent.indexOf(V.pw) > -1); if(t) t.classList.add('on'); }
+        if(V.pw){ const t = Array.from(b3.children).find(x => x.textContent.replace(/\d+/g, '').trim() === V.pw); if(t) t.classList.add('on'); }
         if(V.pw && b3.firstChild) b3.firstChild.classList.remove('on');
         const sel = pres.filter(({r, p}) => {
           const bd = BAND[r.purpose] || '未落带';
@@ -354,11 +354,50 @@ function renderHP(fam, out){
   });
   out.innerHTML = h;
 }
-function attachHP(x, r){
+function renderHPA(a, out){   // 锚点句卡横评：同段位锚点句（七本对比）
+  out.innerHTML = '<div class="scan-note" style="padding:6px 0">横评载入中…</div>';
+  const t = a.t || '';
+  const step = DWO.indexOf(t) + 1;
+  const hits = [];
+  window.YQBM.forEach(b => b.d.cards.forEach(r => (r.anchors || []).forEach(a2 => { if(a2.t === t) hits.push({b, r, a: a2}); })));
+  if(!hits.length){ out.innerHTML = '<div class="scan-note" style="padding:6px 0">该段位暂无其他书锚点句</div>'; return; }
+  let h = '<div class="bpc-sec" style="margin-top:8px">同段位〔 ' + (step > 0 ? '第' + step + '步·' : '') + t + ' 〕锚点句横评 · ' + hits.length + '条（七本合并池）</div>';
+  hits.forEach(({b, r, a: a2}) => {
+    h += '<div class="matc" style="margin:6px 0;border-left:3px solid #e06c9f"><div class="mc-top">'
+      + '<span class="mc-loc3"><i style="color:var(--gold2)">' + (b.d.book || b.name) + ' · 卡' + r.n + '</i></span>'
+      + '<span class="mc-loc3"><i style="color:#f0a0c0">' + (a2.w || '动作锚') + '</i></span>'
+      + '<span class="mc-loc3"><i style="color:var(--tx3)">' + (r.chT || '') + '</i></span></div>'
+      + '<div class="bm-t" style="color:var(--tx);padding:3px 0">' + a2.x + '</div></div>';
+  });
+  out.innerHTML = h;
+}
+function renderHPP(p, out){   // 前置位卡横评：同类前置句（同目的类+写法·七本对比）
+  out.innerHTML = '<div class="scan-note" style="padding:6px 0">横评载入中…</div>';
+  const pc = p.pc || p.c, pw = p.pw || '场景前置';
+  const hits = [];
+  window.YQBM.forEach(b => b.d.cards.forEach(r => (r.pre || []).forEach(p2 => {
+    if((p2.pc || p2.c) === pc && (p2.pw || '场景前置') === pw) hits.push({b, r, p: p2});
+  })));
+  if(!hits.length){ out.innerHTML = '<div class="scan-note" style="padding:6px 0">该类前置暂无其他书样例</div>'; return; }
+  let h = '<div class="bpc-sec" style="margin-top:8px">同类前置〔 ' + pc + '·' + pw + ' 〕横评 · ' + hits.length + '条（七本合并池）</div>';
+  hits.forEach(({b, r, p: p2}) => {
+    h += '<div class="matc" style="margin:6px 0;border-left:3px solid #c58fb0"><div class="mc-top">'
+      + '<span class="mc-loc3"><i style="color:var(--gold2)">' + (b.d.book || b.name) + ' · 卡' + r.n + '</i></span>'
+      + '<span class="mc-loc3"><i style="color:' + (BANDC[BAND[r.purpose] || ''] || '#888') + '">' + (BAND[r.purpose] || '') + '</i></span>'
+      + '<span class="mc-loc3"><i style="color:var(--tx3)">' + (r.chT || '') + '</i></span></div>'
+      + '<div class="bm-t" style="color:var(--tx);padding:3px 0">' + p2.x + '</div></div>';
+  });
+  out.innerHTML = h;
+}
+function attachHP(x, r, kind, ref){
   const hb = document.createElement('div'); hb.style.cssText = 'margin:8px 0 2px';
-  const btn = document.createElement('span'); btn.className = 'bt-tb'; btn.textContent = '〔 同手法横评 · 七本对比 〕';
+  const lbl = kind === 'anc' ? '〔 同段位锚点句横评 · 七本对比 〕' : kind === 'pre' ? '〔 同类前置句横评 · 七本对比 〕' : '〔 同手法横评 · 七本对比 〕';
+  const btn = document.createElement('span'); btn.className = 'bt-tb'; btn.textContent = lbl;
   const out = document.createElement('div');
-  btn.onclick = (e2) => { e2.stopPropagation(); renderHP(r.fam, out); };
+  btn.onclick = (e2) => { e2.stopPropagation();
+    if(kind === 'anc') renderHPA(ref, out);
+    else if(kind === 'pre') renderHPP(ref, out);
+    else renderHP(r.fam, out); };
   hb.appendChild(btn); hb.appendChild(out);
   x.appendChild(hb);
 }
@@ -369,7 +408,7 @@ function ancCard(b, r, a, t){
   d.style.cursor = 'pointer';
   const xx = document.createElement('div'); xx.className = 'bpc-x'; xx.style.display = 'none';
   d.addEventListener('click', () => {
-    if(xx.style.display === 'none'){ xx.style.display = 'block'; d.classList.add('open'); xx.innerHTML = yqExpand(r); attachHP(xx, r); }
+    if(xx.style.display === 'none'){ xx.style.display = 'block'; d.classList.add('open'); xx.innerHTML = yqExpand(r); attachHP(xx, r, 'anc', a); }
     else { xx.style.display = 'none'; d.classList.remove('open'); }
   });
   d.innerHTML = '<div class="mc-top">'
@@ -393,7 +432,7 @@ function preCard(b, r, p){
   d.style.cursor = 'pointer';
   const xx = document.createElement('div'); xx.className = 'bpc-x'; xx.style.display = 'none';
   d.addEventListener('click', () => {
-    if(xx.style.display === 'none'){ xx.style.display = 'block'; d.classList.add('open'); xx.innerHTML = yqExpand(r); attachHP(xx, r); }
+    if(xx.style.display === 'none'){ xx.style.display = 'block'; d.classList.add('open'); xx.innerHTML = yqExpand(r); attachHP(xx, r, 'pre', p); }
     else { xx.style.display = 'none'; d.classList.remove('open'); }
   });
   d.innerHTML = '<div class="mc-top">'
