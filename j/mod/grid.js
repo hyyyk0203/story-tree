@@ -40,7 +40,7 @@ window.ensureBL = ensureBL;
 function ensureTB(bk){                                        // TB书片懒拉（片到即渲该书——流式；片拍打bk书号戳供dbt/展开定位）
   if(window.TB[bk]) return window.TB[bk];
   const v = window.TI.vols[bk];
-  window.TB[bk] = decJSON('j/data/' + v.tb + '?v=' + VER).then(tb => { if(tb && tb.beats) tb.beats.forEach(bt => bt.bk = bk); return tb; }).catch(() => null);
+  window.TB[bk] = decJSON('j/data/' + v.tb + '?v=' + (window._dver || '20')).then(tb => { if(tb && tb.beats) tb.beats.forEach(bt => bt.bk = bk); return tb; }).catch(() => null);
   return window.TB[bk];
 }
 window.ensureTB = ensureTB;
@@ -242,7 +242,7 @@ window.dbtView = async function(gn, axis){
   if(!window.TI || window._tiver !== VER){                       // 深链兜底：TI未初始化先拉默认树（挂ver键）
     const c = (IX.beats || [])[0];
     if(!c){ toast('树未入藏'); return; }
-    try{ window.TI = await decJSON('j/data/' + c.ti + '?v=' + VER); window._tiver = VER; }catch(e){ toast('树卷拉取失败'); return; }
+    try{ window.TI = await decJSON('j/data/' + c.ti + '?v=' + (window._dver || '20')); window._tiver = VER; }catch(e){ toast('树卷拉取失败'); return; }
   }
   for(let bk = 0; bk < window.TI.vols.length; bk++){ await ensureTB(bk); }
   const r = await dbtPeers(gn, axis || 'all');
@@ -318,7 +318,7 @@ MOD.grid = {
       let ti;
       if(window.TI && window.TI.cat === c.cat && window._tiver === VER){ ti = window.TI; }
       else{
-        try{ ti = await decJSON('j/data/' + c.ti + '?v=' + VER); window.TI = ti; window._tiver = VER; }
+        try{ ti = await decJSON('j/data/' + c.ti + '?v=' + (window._dver || '20')); window.TI = ti; window._tiver = VER; }
         catch(e){ V.innerHTML = '<div class="scan-note">树卷拉取失败</div>'
           + '<div class="endcap serif" onclick="MOD.grid.show(' + ci + ')">〔 重试 〕</div>'; return; }
       }
