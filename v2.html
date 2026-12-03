@@ -233,9 +233,16 @@ async function fetchAny(p, nostore){
   return Promise.any(SOURCES.map(one)).then((buf) => { ctl.abort(); return buf; });
 }
 async function decJSON(p){                      // 解密JSON数据（AES-GCM）
+  // 12-03 16:18修bug：刷新重走加载——解密结果存sessionStorage（刷新保留·key含路径与ver键——ver变自动失效）
+  const sk = 'dk:' + p;
+  try{ const hit = sessionStorage.getItem(sk); if(hit) return JSON.parse(hit); }catch(e){}
   const b = await fetchAny(p);
   const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
-  return JSON.parse(new TextDecoder().decode(pt));
+  const d = JSON.parse(new TextDecoder().decode(pt));
+  try{ sessionStorage.setItem(sk, JSON.stringify(d)); }catch(e){    // 容量满：清本站旧项再试
+    try{ Object.keys(sessionStorage).filter(k => k.indexOf('dk:') === 0).forEach(k => sessionStorage.removeItem(k)); sessionStorage.setItem(sk, JSON.stringify(d)); }catch(e2){}
+  }
+  return d;
 }
 async function decMain(p){                      // 12-03第2步抓到架构级bug：ix.enc是唯一会重写的文件——镜像同步延迟期旧索引会竞速抢跑（实测103B旧版0.6s赢新版7.8s）→索引必须主源优先（册文件字节永不改→竞速无风险照用）
   try{
