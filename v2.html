@@ -361,6 +361,8 @@ async function checkVer(){                       // 12-03 ver戳：后台协商�
     const v = (await r.text()).trim();
     if(v && v !== VER){
       VER = v; localStorage.setItem('v2ver', v);
+      for(const k in MOD) delete MOD[k];         // 12-03 08:52修（用户报'刷新打掉缓存成空壳'）：VER变=数据结构可能变——模块必须全清重拉（旧模块读新索引结构=空壳根因），否则旧html页面里模块缓存锁死永远空壳
+      for(const k in MODTXT) delete MODTXT[k];
       const b = await decMain('j/data/ix.enc?v=' + v);
       const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
       IX = JSON.parse(new TextDecoder().decode(pt));
@@ -369,7 +371,14 @@ async function checkVer(){                       // 12-03 ver戳：后台协商�
     }
   }catch(e){}
 }
-window.addEventListener('hashchange', () => route());   // 单一路由入口（12-03修）：右滑/返回键的back同样触发hashchange——此前popstate+hashchange双挂=一次右滑跑两遍route（卡顿+右滑失灵的根）。箭头包装=永远调用防抖后的route
+const SCPOS = {};                                  // 12-03 08:52修（用户报'返回回不到原位置'）：前进前存离开页scrollY——返回时延时恢复到原浏览位置
+const _go = go;
+go = function(h){ SCPOS[location.hash] = scrollY; return _go(h); };
+window.addEventListener('hashchange', () => {
+  route();
+  const y = SCPOS[location.hash];              // 返回该hash时恢复原位置（渲染后延时到——树页重渲需时间）
+  if(y !== undefined) setTimeout(() => scrollTo(0, y), 400);
+});   // 单一路由入口（12-03修）：右滑/返回键的back同样触发hashchange——此前popstate+hashchange双挂=一次右滑跑两遍route（卡顿+右滑失灵的根）
 let _lastRoute = '';
 const _route = route;   // 防抖：同hash 30ms内不重跑（双事件兜底去重）
 route = function(){ if(location.hash === _lastRoute && Date.now() - (route._t || 0) < 30) return;
