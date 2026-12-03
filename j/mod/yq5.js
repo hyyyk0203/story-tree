@@ -4,7 +4,7 @@ window.YQD = {};                                          // 两本书数据池 
 const YQMAP = {0:'YQ09',1:'YQ10',2:'YQ11',3:'YQ12',4:'YQ13',5:'YQ14',6:'YQ15'};
 async function ensureYQ(bi){
   if(window.YQD[bi]) return window.YQD[bi];
-  const p = 'j/data/yq/' + (YQMAP[bi] || 'YQ09') + '.enc?v=29';
+  const p = 'j/data/yq/' + (YQMAP[bi] || 'YQ09') + '.enc?v=30';
   try{ window.YQD[bi] = await decJSON(p); }catch(e){ window.YQD[bi] = null; }
   return window.YQD[bi];
 }
