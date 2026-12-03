@@ -259,7 +259,7 @@ async function decMain(p){                      // 12-03第2步抓到架构级bu
 }
 const MODTXT = {};                               // 模块文本内存缓存（进站预热放这——弱网点卡零等待）
 async function warmMods(){                      // 12-03 01:46修：TA实测0.1KB/s网络下script单源加载超时断——三源竞速后台预热进内存
-  for(const n of ['tree','scan','cards','lib','yq6']){
+  for(const n of ['tree','scan','cards','lib','yq7']){
     fetch('https://hyyyk0203.github.io/story-tree/j/mod/' + n + '.js', {cache:'no-store'}).then(r=>r.arrayBuffer()).then((b) => { MODTXT[n] = new TextDecoder().decode(b); }).catch(() => {});   // 12-03 16:18修：模块预热改主源直拉（gcore对@main分支缓存清不掉——竞速旧版赢=新旧来回闪的根）
   }
 }
@@ -295,7 +295,7 @@ async function route(){
   const parts = (location.hash || '#/home').replace('#/', '').split('/');
   let head = parts[0] || 'home';   // 12-03 09:41修：let（grid换名重赋——const版=Assignment to constant variable炸全路由=dbt/树全不渲的真根）
   if(head === 'home'){ showHome(); return; }
-  if(head === 'dbt' || head === 'tree'){ head = 'grid'; }   if(head === 'yq'){ head = 'yq6'; }   // 12-03 16:18：yq模块v6=yq5（新文件名——gcore旧缓存清不掉的根治）   // 12-03 09:41用户换名方案：#/tree与#/dbt全走grid新模块（全新URL=浏览器零缓存——同名tree.js被旧?v键缓存串线的根治）   // 12-03 02:32修：#/dbt跨书对照路由归tree模块（对照按钮在树内——head当独立模块找j/mod/dbt.js=模块加载失败）
+  if(head === 'dbt' || head === 'tree'){ head = 'grid'; }   if(head === 'yq'){ head = 'yq7'; }   // 12-03 16:18：yq模块v6=yq5（新文件名——gcore旧缓存清不掉的根治）   // 12-03 09:41用户换名方案：#/tree与#/dbt全走grid新模块（全新URL=浏览器零缓存——同名tree.js被旧?v键缓存串线的根治）   // 12-03 02:32修：#/dbt跨书对照路由归tree模块（对照按钮在树内——head当独立模块找j/mod/dbt.js=模块加载失败）
   if(!MOD[head]){ try{ await loadMod(head); }catch(e){ toast('模块加载失败：' + head); return; } }
   if(head === 'grid'){ if(MOD.grid && MOD.grid.route) await MOD.grid.route(parts, IX); } else if(MOD[head] && MOD[head].route) await MOD[head].route(parts.slice(1), IX);   // 12-03 09:41修闪根：await渲染完成——route返回时渲染已毕，回位scroll与渲染同帧paint（无先顶再闪跳）
   if(window.__sc !== null && window.__sc !== undefined){ scrollTo(0, window.__sc); window.__sc = null; }   // 渲染完同帧回原位（用户报'返回先顶再闪'的真根=渲染完才延时跳）
@@ -317,8 +317,8 @@ function showSection(title, sub, fill){         // 二级页统一入口（全�
 function buildHome(){                          // 首页四卡（badge=IX计数，索引到货即亮）
   const n = (k) => (IX && IX[k] && IX[k].length) || 0;
   const C = [
-    ['01','节拍<em>树</em>','发出者→槽→组→式 四层漏斗 · 节拍卡 · 剧情树',
-      n('beats') ? n('beats') + '类 · ' + (IX.bp || 0) + '拍' : '等待入藏', 'tree'],   // 12-03 10:14用户拍板：分类数用'类'（2类·1335拍——'本'是书数歧义）
+    ['01','预期<em>构建</em>','七本合并一棵树 · 带位→目的→族→手法 · 预备拍/锚点步骤/前置联动/标错',
+      '七本 · 442卡', 'yq'],   // 12-03 10:14用户拍板：分类数用'类'（2类·1335拍——'本'是书数歧义）
     ['02','每日<em>扫榜</em>','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新',
       n('scan') ? n('scan') + '晚存档' : '等待入藏', 'scan'],
     ['03','拆文<em>库</em>','V32拍卡在线研读 · 拍级四槽 × 场级升维',
