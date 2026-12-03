@@ -16,7 +16,7 @@ MOD.yq5 = {
   list(){
     showSection('预期<em>循环库</em>', '两本书 · 三入口：预期族→预期卡 · 锚点句→主线节点单卡 · 前置位→前置句单卡', async (L) => {
       L.innerHTML = '';
-      const metas = [['爱意离港', 0], ['爱意尽失', 1]];
+      const metas = [['爱意离港', 0], ['爱意尽失', 1], ['爱意已空', 2], ['爱意诀别', 3], ['爱意西沉', 4], ['爱意已覆', 5], ['爱意成碑', 6]];
       for(const [title, bi] of metas){
         const d = await ensureYQ(bi);
         if(!d) continue;
