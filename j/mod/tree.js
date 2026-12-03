@@ -268,7 +268,7 @@ MOD.tree = {
         catch(e){ V.innerHTML = '<div class="scan-note">树卷拉取失败</div>'
           + '<div class="endcap serif" onclick="MOD.tree.show(' + ci + ')">〔 重试 〕</div>'; return; }
       }
-      window.TI = ti; window.CURB = -1; window.TF = {role: null, slot: null, grp: null, f: null};
+      window.TI = ti; window.CURB = -1; window.TF = {role: null, slot: null, grp: null, f: null};  // VPOOL不清：返回树页时V册缓存保留（checkVer的VER变时统一清——此前每次进树清=返回后点卡又重拉）
       const html = ''
         + '<div class="tlayer"><div class="tll">书</div><div class="tchips" id="tbook"></div></div>'
         + '<div class="tlayer"><div class="tll">发出者</div><div class="tchips" id="trole"></div></div>'

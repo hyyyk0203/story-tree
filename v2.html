@@ -326,8 +326,9 @@ async function boot(){
   if(!stored){ gateShow(); return; }
   KEY = await derive(stored);
   $('#gate').style.display = 'none'; $('#app').style.display = 'block';   // 12-03修bug2：先渲染后取数（刷新黑屏根治——渲染永不等网络）
-  buildHome();
-  loadIndex().then(() => { buildHome(); route(); checkVer(); });           // 索引秒回渲染→后台查ver戳（新数据自动现·原链接永久有效）
+  $('#sec-title').innerHTML = '载入<em>中</em>…'; $('#sec-sub').textContent = '';
+  await loadIndex(); await checkVer();          // 12-03 09:12逐行扫重构：索引+版本必须先定——VER未定就route=模块用旧ver键拉旧缓存（空壳窗）+版本未定TI拉旧键。根治'暴力测试空壳几率复现'
+  route();                                       // 直渲当前hash页（12-03 09:12修：此前先渲主页再跳=每次刷新闪一下主页）
   warmMods();                                    // 进站预热（12-03 01:46弱网实测0.1KB/s——模块提前后台竞速进内存）
 }
 function gateShow(err){
@@ -363,6 +364,7 @@ async function checkVer(){                       // 12-03 ver戳：后台协商�
       VER = v; localStorage.setItem('v2ver', v);
       for(const k in MOD) delete MOD[k];         // 12-03 08:52修（用户报'刷新打掉缓存成空壳'）：VER变=数据结构可能变——模块必须全清重拉（旧模块读新索引结构=空壳根因），否则旧html页面里模块缓存锁死永远空壳
       for(const k in MODTXT) delete MODTXT[k];
+      if(window.VPOOL) window.VPOOL = {};        // V册池同清（ver变=V册结构可能变）
       const b = await decMain('j/data/ix.enc?v=' + v);
       const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
       IX = JSON.parse(new TextDecoder().decode(pt));
@@ -375,9 +377,10 @@ const SCPOS = {};                                  // 12-03 08:52修（用户报
 const _go = go;
 go = function(h){ SCPOS[location.hash] = scrollY; return _go(h); };
 window.addEventListener('hashchange', () => {
-  route();
-  const y = SCPOS[location.hash];              // 返回该hash时恢复原位置（渲染后延时到——树页重渲需时间）
-  if(y !== undefined) setTimeout(() => scrollTo(0, y), 400);
+  Promise.resolve(route()).then(() => {        // 12-03 09:12修（用户报'先顶再闪跳'）：渲染完成即回位（同帧内——旧400ms延时=先渲顶再闪跳的根源）
+    const y = SCPOS[location.hash];
+    if(y !== undefined) scrollTo(0, y);
+  });
 });   // 单一路由入口（12-03修）：右滑/返回键的back同样触发hashchange——此前popstate+hashchange双挂=一次右滑跑两遍route（卡顿+右滑失灵的根）
 let _lastRoute = '';
 const _route = route;   // 防抖：同hash 30ms内不重跑（双事件兜底去重）
