@@ -3,7 +3,7 @@
 window.YQD = null;
 async function ensureYQ(){
   if(window.YQD) return window.YQD;
-  try{ window.YQD = await decJSON('j/data/yq/YQ04.enc?v=23'); }catch(e){ window.YQD = null; }
+  try{ window.YQD = await decJSON('j/data/yq/YQ05.enc?v=24'); }catch(e){ window.YQD = null; }
   return window.YQD;
 }
 const YQLC = {'离开线': '#7fb8c9', '还爱线': '#e8a0a4', '无法挽回线': '#b7bec4', '审判线': '#d93050', '新关系线': '#8ce99a'};
@@ -87,9 +87,10 @@ function yqCard(r){                                 // 大卡：左色轨=功能
 function yqExpand(r){                               // 展开区（16:18用户定顺序）：注释→锚点句（如有）→前置位→原文全量
   let h = '';
   if(r.note) h += '<div class="bpc-note">▸ ' + r.note + '</div>';
-  if(r.anchor){                                     // 锚点句块（与前置位同型：小标题+类别+原文）
-    h += '<div class="bpc-sec">锚点句</div>'
-      + '<div class="bpc-judge" style="border:0;padding:2px 0"><i style="color:#e06c9f">' + (r.anchor.cls || '主线上+拉回') + '</i>　前半·主线上：' + r.anchor.aS + '<br><span style="color:var(--tx3)">　后半·拉回切入：' + r.anchor.aE + '</span></div>';
+  if(r.anchors && r.anchors.length){               // 锚点句块（17:21重定义：女主主动行为=拉回主线的句子·多条·每条带类型标签）
+    h += '<div class="bpc-sec">锚点句（' + r.anchors.length + '条·女主主动行为——主线确认）</div>'
+      + r.anchors.map(a =>
+        '<div class="bpc-judge" style="border:0;padding:2px 0"><i style="color:#e06c9f">' + (a.t || '') + '</i>　' + a.x + '</div>').join('');
   }
   if(r.pre && r.pre.length){                        // 前置位块
     h += '<div class="bpc-sec">前置位</div>' + r.pre.map(p =>
