@@ -1,8 +1,8 @@
-/* 典籍书库模块v5（12-04 11:10·display挂死真凶=JSZip漏载：epub.js依赖JSZip全局库·CDN版不带——补双库链（jszip先+epub后））
+/* 典籍书库模块v6（12-04 11:15·ePub(buf)数组直传替代blob URL——blob路线挂死实测直传即通）
    结构：bookix.enc=书架索引{books:[{id,名,作者,格式,文件,简介}]}——索引归索引
    内容：j/data/bk/<文件>.enc 一书一文件——内容归内容（更新一本书=只动一个文件·其他字节零变动）
    阅读：txt=行流 · pdf=Blob内嵌原生阅读 · epub/docx=建设位 */
-MOD.books5 = {
+MOD.books6 = {
   bix: null,
   files: {},
   async route(parts, IX){
@@ -51,7 +51,7 @@ MOD.books5 = {
             const eb = new Uint8Array(await fetchAny('j/data/bk/' + b.文件 + '.enc', true));
             buf = await crypto.subtle.decrypt({name: 'AES-GCM', iv: eb.slice(0, 12)}, KEY, eb.slice(12));
             this.files[b.文件] = buf;
-          }catch(e){ V.innerHTML = '<div class="scan-note">书文件拉取失败</div><div class="endcap serif" onclick="MOD.books5.read(' + id + ')">〔 重试 〕</div>'; return; }
+          }catch(e){ V.innerHTML = '<div class="scan-note">书文件拉取失败</div><div class="endcap serif" onclick="MOD.books6.read(' + id + ')">〔 重试 〕</div>'; return; }
         }
         const url = URL.createObjectURL(new Blob([buf], {type: 'application/pdf'}));
         V.innerHTML = '<iframe src="' + url + '" style="width:100%;height:calc(100vh - 130px);border:0;border-radius:6px"></iframe>'
@@ -63,19 +63,18 @@ MOD.books5 = {
             const eb = new Uint8Array(await fetchAny('j/data/bk/' + b.文件 + '.enc', true));
             buf = await crypto.subtle.decrypt({name: 'AES-GCM', iv: eb.slice(0, 12)}, KEY, eb.slice(12));
             this.files[b.文件] = buf;
-          }catch(e){ V.innerHTML = '<div class="scan-note">书文件拉取失败</div><div class="endcap serif" onclick="MOD.books5.read(' + id + ')">〔 重试 〕</div>'; return; }
+          }catch(e){ V.innerHTML = '<div class="scan-note">书文件拉取失败</div><div class="endcap serif" onclick="MOD.books6.read(' + id + ')">〔 重试 〕</div>'; return; }
         }
         const loadLib = (u) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
         if(!window.JSZip){                                    // epub.js的zip解析依赖JSZip全局库（CDN版不带——漏载=display永久挂死·11:10真凶）
           try{ await loadLib('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'); }
-          catch(e){ V.innerHTML = '<div class="scan-note">JSZip加载失败——弱网稍后重试</div><div class="endcap serif" onclick="MOD.books5.read(' + id + ')">〔 重试 〕</div>'; return; }
+          catch(e){ V.innerHTML = '<div class="scan-note">JSZip加载失败——弱网稍后重试</div><div class="endcap serif" onclick="MOD.books6.read(' + id + ')">〔 重试 〕</div>'; return; }
         }
         if(!window.ePub){
           try{ await loadLib('https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js'); }
-          catch(e){ V.innerHTML = '<div class="scan-note">EPUB阅读器（epub.js）加载失败——弱网稍后重试</div><div class="endcap serif" onclick="MOD.books5.read(' + id + ')">〔 重试 〕</div>'; return; }
+          catch(e){ V.innerHTML = '<div class="scan-note">EPUB阅读器（epub.js）加载失败——弱网稍后重试</div><div class="endcap serif" onclick="MOD.books6.read(' + id + ')">〔 重试 〕</div>'; return; }
         }
-        const url = URL.createObjectURL(new Blob([buf], {type: 'application/epub+zip'}));
-        const book = window.ePub(url);
+        const book = window.ePub(buf);               // arraybuffer直传（blob URL路线在本环境挂死·11:15实测直传即通）
         V.innerHTML = '<h2 class="serif">《' + (b.名 || '') + '》</h2><div class="vmeta">EPUB在线读 · ' + (b.作者 || '') + '</div>'
           + '<div id="epubv" style="height:calc(100vh - 230px)"></div>'
           + '<div style="display:flex;gap:16px;justify-content:center;padding:8px 0;font-size:11.5px;color:var(--tx3)">左滑下一页 · 右滑上一页</div>'
@@ -97,7 +96,7 @@ MOD.books5 = {
             const eb = new Uint8Array(await fetchAny('j/data/bk/' + b.文件 + '.enc', true));
             const dec = await crypto.subtle.decrypt({name: 'AES-GCM', iv: eb.slice(0, 12)}, KEY, eb.slice(12));
             txt = new TextDecoder().decode(dec); this.files[b.文件] = txt;
-          }catch(e){ V.innerHTML = '<div class="scan-note">书文件拉取失败</div><div class="endcap serif" onclick="MOD.books5.read(' + id + ')">〔 重试 〕</div>'; return; }
+          }catch(e){ V.innerHTML = '<div class="scan-note">书文件拉取失败</div><div class="endcap serif" onclick="MOD.books6.read(' + id + ')">〔 重试 〕</div>'; return; }
         }
         const lines = txt.split('\n').filter(x => x.trim());
         V.innerHTML = '<h2 class="serif">《' + (b.名 || '') + '》</h2><div class="vmeta">' + (b.作者 || '') + ' · ' + lines.length + '段</div>'
