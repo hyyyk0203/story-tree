@@ -1,0 +1,147 @@
+/* 典籍书库模块v7（12-04 11:30·书库重做用户版：书架封面网格+进度条·全屏阅读三分区（左上页/右下页/中工具栏）·relocated进度记忆续读·翻页改覆盖层点击根治iframe吞事件）
+   结构：bookix.enc=书架索引{books:[{id,名,作者,格式,文件,简介}]}——索引归索引
+   内容：j/data/bk/<文件>.enc 一书一文件——内容归内容（更新一本书=只动一个文件·其他字节零变动）
+   阅读：txt=行流 · pdf=Blob内嵌原生阅读 · epub/docx=建设位 */
+MOD.books7 = {
+  bix: null,
+  files: {},
+  async route(parts, IX){
+    if(!this.bix){
+      try{ this.bix = await decJSON('j/data/bk/bookix.enc?v=2'); }
+      catch(e){ this.bix = {books: []}; }
+    }
+    if(parts.length && /^\d+$/.test(parts[0])) return this.read(+parts[0]);
+    this.list(parts[0] || '');
+  },
+  prog(id){ try{ const v = JSON.parse(localStorage.getItem('bkp:' + id) || 'null'); return v || null; }catch(e){ return null; } },
+  list(q){
+    const bs = (this.bix && this.bix.books) || [];
+    const hits = q ? bs.filter(b => (b.名 || '').includes(q)) : bs;
+    showSection('典籍<em>书库</em>', hits.length + '本 · 讲故事的学习典籍' + (q ? ' · 「' + q + '」' : ''), (L) => {
+      if(!bs.length){
+        L.innerHTML = '<div class="scan-note" style="padding:30px 0;text-align:center">'
+          + '书架已立·待首批藏书<br><br>'
+          + '—— 把书文件（txt / pdf / epub / docx）发到对话里<br>—— 小影加密入库后这里即亮 ——</div>';
+        return;
+      }
+      const shelf = document.createElement('div');                     // 书架：封面网格（书脊风+进度条）
+      shelf.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:6px 0';
+      hits.forEach((b, i) => {
+        const id = b.id || (i + 1); const p = this.prog(id);
+        const bk = document.createElement('div');
+        bk.style.cssText = 'cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px';
+        const spine = document.createElement('div');                   // 书脊封面（深底+金线+竖书名）
+        spine.className = 'serif';
+        spine.style.cssText = 'width:100%;height:130px;background:linear-gradient(145deg,#2b2620,#1a1713);border:1px solid #4a4133;border-radius:4px 8px 8px 4px;box-shadow:2px 3px 8px rgba(0,0,0,.45),inset 6px 0 8px -6px rgba(201,168,106,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;position:relative';
+        const nm = (b.名 || ''); const short = nm.length > 7 ? nm.slice(0, 7) : nm;
+        spine.innerHTML = '<div style="writing-mode:vertical-rl;letter-spacing:3px;font-size:14px;color:#d8c9a3;max-height:92px;overflow:hidden">' + short + '</div>'
+          + '<div style="position:absolute;top:7px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#c9a86a,transparent)"></div>'
+          + '<div style="position:absolute;bottom:7px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#c9a86a,transparent)"></div>';
+        const au = document.createElement('div');
+        au.style.cssText = 'font-size:10.5px;color:var(--tx3);letter-spacing:1px;white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis';
+        au.textContent = b.作者 || '';
+        const bar = document.createElement('div');                      // 进度条
+        bar.style.cssText = 'width:100%;height:3px;border-radius:2px;background:var(--line);overflow:hidden';
+        const fill = document.createElement('div');
+        fill.style.cssText = 'height:100%;background:linear-gradient(90deg,#c9a86a,#d8c9a3);width:' + (p ? Math.round((p.pct || 0) * 100) : 0) + '%';
+        bar.appendChild(fill);
+        const pct = document.createElement('div');
+        pct.style.cssText = 'font-size:9.5px;color:var(--tx3)';
+        pct.textContent = p ? (p.pct ? Math.round(p.pct * 100) + '%' : '未读') : '未读';
+        bk.appendChild(spine); bk.appendChild(au); bk.appendChild(bar); bk.appendChild(pct);
+        bk.onclick = () => { go('#/books/' + id); };
+        shelf.appendChild(bk);
+      });
+      L.appendChild(shelf);
+    });
+  },
+  async read(id){
+    const bs = (this.bix && this.bix.books) || [];
+    const b = bs.find(x => x.id === id) || bs[id - 1];
+    if(!b) return this.list('');
+    const fmt = (b.格式 || 'txt').toLowerCase();
+    const prog = this.prog(id);
+    if(fmt === 'epub'){
+      let buf = this.files[b.文件];
+      if(!buf){
+        try{
+          const eb = new Uint8Array(await fetchAny('j/data/bk/' + b.文件 + '.enc', true));
+          buf = await crypto.subtle.decrypt({name: 'AES-GCM', iv: eb.slice(0, 12)}, KEY, eb.slice(12));
+          this.files[b.文件] = buf;
+        }catch(e){ toast('书文件拉取失败·重试'); return; }
+      }
+      const loadLib = (u) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      try{
+        if(!window.JSZip) await loadLib('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+        if(!window.ePub) await loadLib('https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js');
+      }catch(e){ toast('阅读器加载失败·弱网稍后重试'); return; }
+      // ===== 全屏阅读模式（11:30用户设计：全屏+三分区点击+工具栏+进度记忆）=====
+      const ov = document.createElement('div');
+      ov.id = 'bkov';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#141210;display:flex;flex-direction:column';
+      const stage = document.createElement('div');
+      stage.style.cssText = 'flex:1;position:relative;overflow:hidden';
+      const box = document.createElement('div');
+      box.style.cssText = 'position:absolute;inset:0';
+      stage.appendChild(box);
+      // 三分区覆盖层（盖在书页之上收点击——iframe内触摸外层收不到的根治）
+      const zones = document.createElement('div');
+      zones.style.cssText = 'position:absolute;inset:0;display:flex;z-index:10';
+      const zk = (flex, fn) => { const z = document.createElement('div'); z.style.cssText = 'flex:' + flex; z.onclick = fn; return z; };
+      zones.appendChild(zk('1', () => { window.__epr && window.__epr.prev(); }));    // 左=上一页
+      zones.appendChild(zk('1', () => { bar.classList.toggle('on'); }));              // 中=工具栏
+      zones.appendChild(zk('1', () => { window.__epr && window.__epr.next(); }));    // 右=下一页
+      stage.appendChild(zones);
+      // 顶部工具栏（中点呼出）
+      const bar = document.createElement('div');
+      bar.className = 'serif';
+      bar.style.cssText = 'position:absolute;top:0;left:0;right:0;z-index:20;display:flex;gap:14px;align-items:center;padding:12px 18px;background:linear-gradient(180deg,rgba(20,18,16,.96),rgba(20,18,16,0));color:#d8c9a3;font-size:14px;transform:translateY(-100%);transition:transform .25s';
+      const bt = (t, fn) => { const x = document.createElement('span'); x.textContent = t; x.style.cssText = 'cursor:pointer;padding:4px 10px;border:1px solid #4a4133;border-radius:12px;font-size:12.5px'; x.onclick = (e) => { e.stopPropagation(); fn(); }; return x; };
+      const pctTx = document.createElement('span');
+      pctTx.style.cssText = 'margin-left:auto;font-size:11px;color:#8a7d63';
+      pctTx.textContent = prog ? (prog.pct ? Math.round(prog.pct * 100) + '%' : '未读') : '未读';
+      bar.appendChild(bt('← 退出', () => { ov.remove(); window.__epr = null; history.back(); }));
+      bar.appendChild(document.createTextNode('《' + (b.名 || '') + '》'));
+      bar.appendChild(pctTx);
+      stage.appendChild(bar);
+      ov.appendChild(stage);
+      const tip = document.createElement('div');
+      tip.style.cssText = 'text-align:center;padding:8px 0 14px;font-size:10.5px;color:#5d5445;letter-spacing:2px';
+      tip.textContent = '点左侧上一页 · 点右侧下一页 · 点中间工具栏';
+      ov.appendChild(tip);
+      document.body.appendChild(ov);
+      const book = window.ePub(buf);
+      const rend = book.renderTo(box, {width: window.innerWidth, height: window.innerHeight - 40, flow: 'paginated', spread: 'none'});
+      window.__epr = rend;
+      rend.display(prog && prog.cfi ? prog.cfi : undefined).catch(() => {});
+      rend.on('relocated', (loc) => {                                 // 进度记忆
+        try{
+          const pct = loc && loc.percentage || 0;
+          localStorage.setItem('bkp:' + id, JSON.stringify({cfi: (loc && loc.start && loc.start.cfi) || '', pct: pct}));
+          pctTx.textContent = pct ? Math.round(pct * 100) + '%' : '未读';
+        }catch(e){}
+      });
+    } else if(fmt === 'txt'){
+      this.readTxt(b, id);
+    } else {
+      toast(fmt.toUpperCase() + '阅读器建设中·首批该格式书入库时同步上');
+    }
+  },
+  async readTxt(b, id){
+    showSection('典籍书库 · ' + (b.名 || '').slice(0, 16), '在线阅读 · TXT', async (L, V) => {
+      L.style.display = 'none'; V.style.display = 'block';
+      let txt = this.files[b.文件];
+      if(!txt){
+        try{
+          const eb = new Uint8Array(await fetchAny('j/data/bk/' + b.文件 + '.enc', true));
+          const dec = await crypto.subtle.decrypt({name: 'AES-GCM', iv: eb.slice(0, 12)}, KEY, eb.slice(12));
+          txt = new TextDecoder().decode(dec); this.files[b.文件] = txt;
+        }catch(e){ V.innerHTML = '<div class="scan-note">书文件拉取失败</div>'; return; }
+      }
+      const lines = txt.split('\n').filter(x => x.trim());
+      V.innerHTML = '<h2 class="serif">《' + (b.名 || '') + '》</h2><div class="vmeta">' + (b.作者 || '') + ' · ' + lines.length + '段</div>'
+        + lines.map(x => '<p class="serif" style="padding:4px 0;line-height:1.8">' + x.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>').join('')
+        + '<div class="endcap serif" onclick="history.back()">〔 合卷 〕</div>';
+    });
+  }
+};
