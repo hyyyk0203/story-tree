@@ -1,8 +1,8 @@
-/* 典籍书库模块v9（12-04 11:50·工具栏呼出修：class切换改inline直切——站CSS无.on规则·class法不生效）
+/* 典籍书库模块v10（12-04 11:45·书页themes注入白底黑字正常书样式——修深色穿透iframe+链接样式裸露的阴间页）
    结构：bookix.enc=书架索引{books:[{id,名,作者,格式,文件,简介}]}——索引归索引
    内容：j/data/bk/<文件>.enc 一书一文件——内容归内容（更新一本书=只动一个文件·其他字节零变动）
    阅读：txt=行流 · pdf=Blob内嵌原生阅读 · epub/docx=建设位 */
-MOD.books9 = {
+MOD.books10 = {
   bix: null,
   files: {},
   async route(parts, IX){
@@ -114,6 +114,7 @@ MOD.books9 = {
       const book = window.ePub(buf);
       const rend = book.renderTo(box, {width: window.innerWidth, height: window.innerHeight - 40, flow: 'paginated', spread: 'none'});
       window.__epr = rend;
+      rend.themes.default({body: {background: '#fbf9f4', color: '#2a2620', 'font-family': 'Georgia, "Songti SC", serif', 'line-height': '1.72', padding: '4px 16px'}, a: {color: '#5d5245', 'text-decoration': 'none'}, 'a:hover': {color: '#8a6d3b'}});   // 12-04 11:40修：书页=正常书样式白底黑字（此前站深色主题穿透iframe=黑底蓝字下划线'阴间'——用户判）
       rend.display(prog && prog.cfi ? prog.cfi : undefined).catch(() => {});
       rend.on('relocated', (loc) => {                                 // 进度记忆
         try{
