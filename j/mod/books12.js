@@ -1,8 +1,8 @@
-/* 典籍书库模块v11（12-04 12:00·进度条翻页即涨已读N%+工具栏seekbar拖拽章级跳转+标签系统（打标签/跳转/删除·localStorage））
+/* 典籍书库模块v12（12-04 12:05·修三分区中块被误删（zones只剩左右两块·children[1]指向右区））
    结构：bookix.enc=书架索引{books:[{id,名,作者,格式,文件,简介}]}——索引归索引
    内容：j/data/bk/<文件>.enc 一书一文件——内容归内容（更新一本书=只动一个文件·其他字节零变动）
    阅读：txt=行流 · pdf=Blob内嵌原生阅读 · epub/docx=建设位 */
-MOD.books11 = {
+MOD.books12 = {
   bix: null,
   files: {},
   async route(parts, IX){
@@ -90,6 +90,7 @@ MOD.books11 = {
       zones.style.cssText = 'position:absolute;inset:0;display:flex;z-index:10';
       const zk = (flex, fn) => { const z = document.createElement('div'); z.style.cssText = 'flex:' + flex; z.onclick = fn; return z; };
       zones.appendChild(zk('1', () => { window.__epr && window.__epr.prev(); }));    // 左=上一页
+      zones.appendChild(zk('1', () => {}));                                          // 中=空壳（midZ接管绑定·12:05补回被误删的第三块）
       zones.appendChild(zk('1', () => { window.__epr && window.__epr.next(); }));    // 右=下一页
       stage.appendChild(zones);
       // 顶部工具栏（中点呼出）
