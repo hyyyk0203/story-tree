@@ -1,8 +1,8 @@
-/* 典籍书库模块v10（12-04 11:45·书页themes注入白底黑字正常书样式——修深色穿透iframe+链接样式裸露的阴间页）
+/* 典籍书库模块v11（12-04 12:00·进度条翻页即涨已读N%+工具栏seekbar拖拽章级跳转+标签系统（打标签/跳转/删除·localStorage））
    结构：bookix.enc=书架索引{books:[{id,名,作者,格式,文件,简介}]}——索引归索引
    内容：j/data/bk/<文件>.enc 一书一文件——内容归内容（更新一本书=只动一个文件·其他字节零变动）
    阅读：txt=行流 · pdf=Blob内嵌原生阅读 · epub/docx=建设位 */
-MOD.books10 = {
+MOD.books11 = {
   bix: null,
   files: {},
   async route(parts, IX){
@@ -90,7 +90,6 @@ MOD.books10 = {
       zones.style.cssText = 'position:absolute;inset:0;display:flex;z-index:10';
       const zk = (flex, fn) => { const z = document.createElement('div'); z.style.cssText = 'flex:' + flex; z.onclick = fn; return z; };
       zones.appendChild(zk('1', () => { window.__epr && window.__epr.prev(); }));    // 左=上一页
-      zones.appendChild(zk('1', () => { bar.style.transform = bar.style.transform.indexOf('-100%') >= 0 ? 'translateY(0)' : 'translateY(-100%)'; }));   // 中=工具栏（inline直切——class法无CSS规则不生效11:50实测）
       zones.appendChild(zk('1', () => { window.__epr && window.__epr.next(); }));    // 右=下一页
       stage.appendChild(zones);
       // 顶部工具栏（中点呼出）
@@ -102,9 +101,63 @@ MOD.books10 = {
       pctTx.style.cssText = 'margin-left:auto;font-size:11px;color:#8a7d63';
       pctTx.textContent = prog ? (prog.pct ? Math.round(prog.pct * 100) + '%' : '未读') : '未读';
       bar.appendChild(bt('← 退出', () => { ov.remove(); window.__epr = null; history.back(); }));
+      bar.appendChild(bt('🏷 标签', () => { tagPanel.style.display = tagPanel.style.display === 'flex' ? 'none' : 'flex'; }));
       bar.appendChild(document.createTextNode('《' + (b.名 || '') + '》'));
       bar.appendChild(pctTx);
       stage.appendChild(bar);
+      // 进度拖拽条（工具栏呼出时显示·拉动=章级跳转）
+      const seek = document.createElement('input');
+      seek.type = 'range'; seek.min = 0; seek.max = 100;
+      seek.value = Math.round((prog && prog.pct || 0) * 100);
+      seek.style.cssText = 'position:absolute;top:52px;left:10%;right:10%;width:80%;z-index:21;display:none;accent-color:#c9a86a';
+      seek.oninput = () => { pctTx.textContent = '拖至' + seek.value + '%'; };
+      seek.onchange = () => {
+        const items = (book.spine && book.spine.spineItems) || [];
+        if(items.length){
+          const idx = Math.min(Math.floor(seek.value / 100 * items.length), items.length - 1);
+          rend.display(items[idx].href).catch(() => {});
+        }
+      };
+      stage.appendChild(seek);
+      // 标签面板（加标签/跳转/删除）
+      const tagPanel = document.createElement('div');
+      tagPanel.style.cssText = 'position:absolute;top:52px;left:8%;right:8%;z-index:22;display:none;flex-direction:column;gap:6px;background:rgba(24,21,18,.97);border:1px solid #4a4133;border-radius:8px;padding:10px;max-height:42vh;overflow:auto';
+      const tagsGet = () => { try{ return JSON.parse(localStorage.getItem('bkt:' + id) || '[]'); }catch(e){ return []; } };
+      const tagsSave = (a) => localStorage.setItem('bkt:' + id, JSON.stringify(a));
+      const tagRender = () => {
+        const arr = tagsGet();
+        tagPanel.innerHTML = '';
+        const add = document.createElement('span');
+        add.className = 'bt-tb'; add.textContent = '＋ 给当前页打标签';
+        add.style.cssText = 'align-self:flex-start';
+        add.onclick = () => {
+          const arr2 = tagsGet();
+          const cfi = (JSON.parse(localStorage.getItem('bkp:' + id) || '{}').cfi) || '';
+          arr2.push({n: '标记' + (arr2.length + 1), cfi: cfi, t: Date.now()});
+          tagsSave(arr2); tagRender(); toast('已打标签·工具栏可跳转');
+        };
+        tagPanel.appendChild(add);
+        arr.forEach((tg) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;gap:10px;align-items:center;color:#d8c9a3;font-size:12.5px;padding:3px 0';
+          const nm = document.createElement('span'); nm.textContent = tg.n; nm.style.cssText = 'cursor:pointer;flex:1';
+          nm.onclick = () => { if(tg.cfi) rend.display(tg.cfi).catch(() => {}); tagPanel.style.display = 'none'; };
+          const del = document.createElement('span'); del.textContent = '删'; del.style.cssText = 'color:#a55;cursor:pointer';
+          del.onclick = () => { tagsSave(tagsGet().filter(x => x.t !== tg.t)); tagRender(); };
+          row.appendChild(nm); row.appendChild(del);
+          tagPanel.appendChild(row);
+        });
+        if(!arr.length){ const e2 = document.createElement('div'); e2.style.cssText = 'color:#6b6355;font-size:11px'; e2.textContent = '（暂无标签——点上面加）'; tagPanel.appendChild(e2); }
+      };
+      stage.appendChild(tagPanel);
+      // 中点呼出工具栏时同步显示拖拽条
+      const midZ = zones.children[1];
+      midZ.onclick = () => {
+        bar.style.transform = bar.style.transform.indexOf('-100%') >= 0 ? 'translateY(0)' : 'translateY(-100%)';
+        const on = bar.style.transform === 'translateY(0)';
+        seek.style.display = on ? 'block' : 'none';
+        if(on) tagRender();
+      };
       ov.appendChild(stage);
       const tip = document.createElement('div');
       tip.style.cssText = 'text-align:center;padding:8px 0 14px;font-size:10.5px;color:#5d5445;letter-spacing:2px';
@@ -116,11 +169,15 @@ MOD.books10 = {
       window.__epr = rend;
       rend.themes.default({body: {background: '#fbf9f4', color: '#2a2620', 'font-family': 'Georgia, "Songti SC", serif', 'line-height': '1.72', padding: '4px 16px'}, a: {color: '#5d5245', 'text-decoration': 'none'}, 'a:hover': {color: '#8a6d3b'}});   // 12-04 11:40修：书页=正常书样式白底黑字（此前站深色主题穿透iframe=黑底蓝字下划线'阴间'——用户判）
       rend.display(prog && prog.cfi ? prog.cfi : undefined).catch(() => {});
-      rend.on('relocated', (loc) => {                                 // 进度记忆
+      rend.on('relocated', (loc) => {                                 // 进度记忆（12-04 12:00修：翻一页也要有进度——percentage前几页为0时用spine比例自算·未读改已读）
         try{
-          const pct = loc && loc.percentage || 0;
+          let pct = loc && loc.percentage || 0;
+          if(!pct && loc && loc.start && book.spine && book.spine.length){
+            pct = (loc.start.index + 0.5) / book.spine.length;
+          }
+          if(pct < 0.005) pct = 0.005;
           localStorage.setItem('bkp:' + id, JSON.stringify({cfi: (loc && loc.start && loc.start.cfi) || '', pct: pct}));
-          pctTx.textContent = pct ? Math.round(pct * 100) + '%' : '未读';
+          pctTx.textContent = '已读' + Math.max(1, Math.round(pct * 100)) + '%';
         }catch(e){}
       });
     } else if(fmt === 'txt'){
