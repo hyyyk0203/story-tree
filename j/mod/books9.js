@@ -1,8 +1,8 @@
-/* 典籍书库模块v8（12-04 11:40·导航清残留全屏层）
+/* 典籍书库模块v9（12-04 11:50·工具栏呼出修：class切换改inline直切——站CSS无.on规则·class法不生效）
    结构：bookix.enc=书架索引{books:[{id,名,作者,格式,文件,简介}]}——索引归索引
    内容：j/data/bk/<文件>.enc 一书一文件——内容归内容（更新一本书=只动一个文件·其他字节零变动）
    阅读：txt=行流 · pdf=Blob内嵌原生阅读 · epub/docx=建设位 */
-MOD.books8 = {
+MOD.books9 = {
   bix: null,
   files: {},
   async route(parts, IX){
@@ -90,7 +90,7 @@ MOD.books8 = {
       zones.style.cssText = 'position:absolute;inset:0;display:flex;z-index:10';
       const zk = (flex, fn) => { const z = document.createElement('div'); z.style.cssText = 'flex:' + flex; z.onclick = fn; return z; };
       zones.appendChild(zk('1', () => { window.__epr && window.__epr.prev(); }));    // 左=上一页
-      zones.appendChild(zk('1', () => { bar.classList.toggle('on'); }));              // 中=工具栏
+      zones.appendChild(zk('1', () => { bar.style.transform = bar.style.transform.indexOf('-100%') >= 0 ? 'translateY(0)' : 'translateY(-100%)'; }));   // 中=工具栏（inline直切——class法无CSS规则不生效11:50实测）
       zones.appendChild(zk('1', () => { window.__epr && window.__epr.next(); }));    // 右=下一页
       stage.appendChild(zones);
       // 顶部工具栏（中点呼出）
