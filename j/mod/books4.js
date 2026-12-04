@@ -1,8 +1,8 @@
-/* 典籍书库模块v3（12-04 10:55·EPUB触摸翻页：display不阻塞翻页绑定+左滑右滑手势+去按钮）
+/* 典籍书库模块v4（12-04 11:05·display挂死修：renderTo百分比尺寸改px数字（epub.js老坑）+flow paginated仿真分页）
    结构：bookix.enc=书架索引{books:[{id,名,作者,格式,文件,简介}]}——索引归索引
    内容：j/data/bk/<文件>.enc 一书一文件——内容归内容（更新一本书=只动一个文件·其他字节零变动）
    阅读：txt=行流 · pdf=Blob内嵌原生阅读 · epub/docx=建设位 */
-MOD.books3 = {
+MOD.books4 = {
   bix: null,
   files: {},
   async route(parts, IX){
@@ -51,7 +51,7 @@ MOD.books3 = {
             const eb = new Uint8Array(await fetchAny('j/data/bk/' + b.文件 + '.enc', true));
             buf = await crypto.subtle.decrypt({name: 'AES-GCM', iv: eb.slice(0, 12)}, KEY, eb.slice(12));
             this.files[b.文件] = buf;
-          }catch(e){ V.innerHTML = '<div class="scan-note">书文件拉取失败</div><div class="endcap serif" onclick="MOD.books3.read(' + id + ')">〔 重试 〕</div>'; return; }
+          }catch(e){ V.innerHTML = '<div class="scan-note">书文件拉取失败</div><div class="endcap serif" onclick="MOD.books4.read(' + id + ')">〔 重试 〕</div>'; return; }
         }
         const url = URL.createObjectURL(new Blob([buf], {type: 'application/pdf'}));
         V.innerHTML = '<iframe src="' + url + '" style="width:100%;height:calc(100vh - 130px);border:0;border-radius:6px"></iframe>'
@@ -63,13 +63,13 @@ MOD.books3 = {
             const eb = new Uint8Array(await fetchAny('j/data/bk/' + b.文件 + '.enc', true));
             buf = await crypto.subtle.decrypt({name: 'AES-GCM', iv: eb.slice(0, 12)}, KEY, eb.slice(12));
             this.files[b.文件] = buf;
-          }catch(e){ V.innerHTML = '<div class="scan-note">书文件拉取失败</div><div class="endcap serif" onclick="MOD.books3.read(' + id + ')">〔 重试 〕</div>'; return; }
+          }catch(e){ V.innerHTML = '<div class="scan-note">书文件拉取失败</div><div class="endcap serif" onclick="MOD.books4.read(' + id + ')">〔 重试 〕</div>'; return; }
         }
         if(!window.ePub){
           try{ await new Promise((res, rej) => { const s = document.createElement('script');
             s.src = 'https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js'; s.onload = res; s.onerror = rej;
             document.head.appendChild(s); }); }
-          catch(e){ V.innerHTML = '<div class="scan-note">EPUB阅读器（epub.js）加载失败——弱网稍后重试</div><div class="endcap serif" onclick="MOD.books3.read(' + id + ')">〔 重试 〕</div>'; return; }
+          catch(e){ V.innerHTML = '<div class="scan-note">EPUB阅读器（epub.js）加载失败——弱网稍后重试</div><div class="endcap serif" onclick="MOD.books4.read(' + id + ')">〔 重试 〕</div>'; return; }
         }
         const url = URL.createObjectURL(new Blob([buf], {type: 'application/epub+zip'}));
         const book = window.ePub(url);
@@ -79,7 +79,7 @@ MOD.books3 = {
           + '<div style="display:flex;gap:16px;justify-content:center;padding:2px 0 10px">'
           + '<span class="bt-tb" onclick="history.back()">〔 合卷 〕</span></div>';
         const el = document.getElementById('epubv');
-        const rend = book.renderTo(el, {width: '100%', height: '100%'});
+        const rend = book.renderTo(el, {width: el.offsetWidth || window.innerWidth, height: el.offsetHeight || (window.innerHeight - 220), flow: 'paginated', spread: 'none'});
         window.__epr = rend;                     // 立即绑（不等display——大书解析慢不能阻塞翻页）
         rend.display().catch(() => {});          // 渲染后台走（首次出书几秒·之后秒开）
         let sx = 0;
@@ -94,7 +94,7 @@ MOD.books3 = {
             const eb = new Uint8Array(await fetchAny('j/data/bk/' + b.文件 + '.enc', true));
             const dec = await crypto.subtle.decrypt({name: 'AES-GCM', iv: eb.slice(0, 12)}, KEY, eb.slice(12));
             txt = new TextDecoder().decode(dec); this.files[b.文件] = txt;
-          }catch(e){ V.innerHTML = '<div class="scan-note">书文件拉取失败</div><div class="endcap serif" onclick="MOD.books3.read(' + id + ')">〔 重试 〕</div>'; return; }
+          }catch(e){ V.innerHTML = '<div class="scan-note">书文件拉取失败</div><div class="endcap serif" onclick="MOD.books4.read(' + id + ')">〔 重试 〕</div>'; return; }
         }
         const lines = txt.split('\n').filter(x => x.trim());
         V.innerHTML = '<h2 class="serif">《' + (b.名 || '') + '》</h2><div class="vmeta">' + (b.作者 || '') + ' · ' + lines.length + '段</div>'
