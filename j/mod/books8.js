@@ -1,11 +1,12 @@
-/* 典籍书库模块v7（12-04 11:30·书库重做用户版：书架封面网格+进度条·全屏阅读三分区（左上页/右下页/中工具栏）·relocated进度记忆续读·翻页改覆盖层点击根治iframe吞事件）
+/* 典籍书库模块v8（12-04 11:40·导航清残留全屏层）
    结构：bookix.enc=书架索引{books:[{id,名,作者,格式,文件,简介}]}——索引归索引
    内容：j/data/bk/<文件>.enc 一书一文件——内容归内容（更新一本书=只动一个文件·其他字节零变动）
    阅读：txt=行流 · pdf=Blob内嵌原生阅读 · epub/docx=建设位 */
-MOD.books7 = {
+MOD.books8 = {
   bix: null,
   files: {},
   async route(parts, IX){
+    const ovOld = document.getElementById('bkov'); if(ovOld){ ovOld.remove(); window.__epr = null; }   // 导航时清残留全屏层
     if(!this.bix){
       try{ this.bix = await decJSON('j/data/bk/bookix.enc?v=2'); }
       catch(e){ this.bix = {books: []}; }
