@@ -13,7 +13,7 @@ const BANDD = {'蓄虐带':'伤害戏·起程→执行之间','引爆带':'秘�
 const DWO = ['起程型','复走型','执行型','登程型','切断型','终格宣言型','新生活开摆型','幸福大节点型','幸福终格型'];
 async function ensureYQ(bi){
   if(window.YQD[bi]) return window.YQD[bi];
-  const p = 'j/data/yq/' + (YQMAP[bi] || 'YQ09') + '.enc?v=42';
+  const p = 'j/data/yq/' + (YQMAP[bi] || 'YQ09') + '.enc?v=43';
   try{ window.YQD[bi] = await decJSON(p); }catch(e){ window.YQD[bi] = null; }
   return window.YQD[bi];
 }
@@ -37,7 +37,7 @@ async function copyTxt(t){
     document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('重审单已复制——粘贴给小影即可');
   }
 }
-MOD.yq19 = {
+MOD.yq20 = {
   route(parts, IX){
     if(parts[0] === 't') return this.tree();
     this.list();
