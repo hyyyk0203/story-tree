@@ -259,7 +259,7 @@ async function decMain(p){                      // 12-03第2步抓到架构级bu
 }
 const MODTXT = {};                               // 模块文本内存缓存（进站预热放这——弱网点卡零等待）
 async function warmMods(){                      // 12-03 01:46修：TA实测0.1KB/s网络下script单源加载超时断——三源竞速后台预热进内存
-  for(const n of ['tree','scan','cards','lib','books','yq13']){
+  for(const n of ['tree','scan','cards','lib','books2','yq13']){
     fetch('https://hyyyk0203.github.io/story-tree/j/mod/' + n + '.js', {cache:'no-store'}).then(r=>r.arrayBuffer()).then((b) => { MODTXT[n] = new TextDecoder().decode(b); }).catch(() => {});   // 12-03 16:18修：模块预热改主源直拉（gcore对@main分支缓存清不掉——竞速旧版赢=新旧来回闪的根）
   }
 }
