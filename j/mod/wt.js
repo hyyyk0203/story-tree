@@ -116,11 +116,11 @@ window.MOD.wt = {
       L.appendChild(FR);
     });
   },
-  loop: async () => {                      // 真跑版：纯原文切卡·信息位类型化命名（12-06 04:55重做）
+  loop: async () => {                      // 05:10改版：折叠态直显三卡（无summary收起）+调度抽屉（同对抗模式卡·再点收起·无则提示无）
     const d = await wtData('loop'); if(!d){ wtRetry('loop', '预期循环<em>库</em>'); return; }
-    wtSec('预期循环<em>库</em>', d.book + ' · 纯原文真跑 · ' + d.cards.length + '卡（进行中：导语+第1章前段）', () => {
+    wtSec('预期循环<em>库</em>', d.book + ' · 纯原文真跑 · ' + d.cards.length + '卡', () => {
       const L = $('#listview'); L.innerHTML = '';
-      const fS = {e:null, iat:null, cutk:null, sk:null};
+      const fS = {e:null, iat:null, sk:null};
       const uniq = a => a.filter((v,i,x) => x.indexOf(v) === i);
       const mkLayer = (label, opts, cb) => {
         const lay = document.createElement('div'); lay.className = 'tlayer';
@@ -134,39 +134,52 @@ window.MOD.wt = {
         });
         return lay;
       };
-      const iatypes = uniq(d.cards.map(c => c.ia.a[0]).concat(d.cards.map(c => c.ia.b[0])));
       const bar = document.createElement('div'); bar.style.marginBottom = '14px';
       bar.appendChild(mkLayer('段', uniq(d.cards.map(c => c.e)), v => { fS.e = v; render(); }));
-      bar.appendChild(mkLayer('信息位类型', iatypes, v => { fS.iat = v; render(); }));
-      bar.appendChild(mkLayer('切入', uniq(d.cards.map(c => (c.cut.match(/^(时间|场景|事件|状态|内心|承接)/) || [''])[0])).filter(Boolean), v => { fS.cutk = v; render(); }));
+      bar.appendChild(mkLayer('信息位类型', uniq(d.cards.map(c => c.ia.a[0]).concat(d.cards.map(c => c.ia.b[0]))), v => { fS.iat = v; render(); }));
       bar.appendChild(mkLayer('技巧模型', uniq(d.cards.map(c => c.skill)), v => { fS.sk = v; render(); }));
       L.appendChild(bar);
       const cnt = document.createElement('div'); cnt.style.cssText = 'font-size:11px;color:#9a8f78;margin-bottom:10px'; L.appendChild(cnt);
-      const chip = (txt, k, v) => '<span class="tchip kchip" data-k="' + k + '" data-v="' + (v || '') + '" style="margin:0 2px;cursor:pointer">' + txt + '</span>';
+      const drawer = document.createElement('div');
+      drawer.style.cssText = 'display:none;position:fixed;left:0;right:0;bottom:0;max-height:60vh;overflow:auto;background:#15130f;border-top:2px solid #c9a961;padding:14px 16px 20px;z-index:60;box-shadow:0 -8px 30px rgba(0,0,0,.5)';
+      drawer.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span id="dw-title" style="color:#c9a961;font-weight:600;font-size:13px"></span><span id="dw-close" style="cursor:pointer;color:#9a8f78;font-size:12px;border:1px solid rgba(201,169,97,.3);border-radius:12px;padding:2px 10px">收起 ×</span></div><div id="dw-body"></div>';
+      document.body.appendChild(drawer);
+      drawer.querySelector('#dw-close').onclick = () => { drawer.style.display = 'none'; };
+      const openDrawer = (title, cards) => {
+        const body = drawer.querySelector('#dw-body');
+        drawer.querySelector('#dw-title').textContent = title;
+        if(!cards.length){ body.innerHTML = '<div style="color:#9a8f78;font-size:12px;padding:8px 0">没有同型卡</div>'; }
+        else {
+          body.innerHTML = cards.map(c => '<div style="background:rgba(232,220,194,.05);border-left:2px solid #c9a961;border-radius:3px;padding:8px 10px;margin-bottom:6px"><span style="color:#b08d57;font-weight:600">卡' + c.n + '</span> <span style="color:#e8dcc2">' + c.t + '</span> <span style="color:#9a8f78;font-size:11px">' + c.e + '</span><div style="font-size:11.5px;color:#e8dcc2;margin-top:4px;white-space:pre-wrap">' + c.exp.slice(0, 120) + (c.exp.length > 120 ? '…' : '') + '</div><div style="font-size:11px;color:#7fb8c9;margin-top:3px">' + c.ia.a[0] + '×' + c.ia.b[0] + ' · ' + c.skill + '</div></div>').join('');
+        }
+        drawer.style.display = 'block';
+        drawer.onclick = () => { if(event.target === drawer){ drawer.style.display = 'none'; } };
+      };
       const render = () => {
         L.querySelectorAll('.wloop').forEach(e => e.remove());
         const FR = document.createDocumentFragment();
-        const sel = d.cards.filter(c => (!fS.e || c.e === fS.e) && (!fS.iat || c.ia.a[0] === fS.iat || c.ia.b[0] === fS.iat) && (!fS.cutk || c.cut.indexOf(fS.cutk) === 0) && (!fS.sk || c.skill === fS.sk));
+        const sel = d.cards.filter(c => (!fS.e || c.e === fS.e) && (!fS.iat || c.ia.a[0] === fS.iat || c.ia.b[0] === fS.iat) && (!fS.sk || c.skill === fS.sk));
         cnt.innerHTML = '筛选出 <b style="color:#c9a961">' + sel.length + '</b> / ' + d.cards.length + ' 卡 · 源=纯原文';
         sel.forEach(c => {
-          const box = document.createElement('details'); box.className = 'wloop';
-          box.style.cssText = 'background:rgba(232,220,194,.05);border:1px solid rgba(201,169,97,.18);border-left:3px solid #c9a961;border-radius:6px;padding:12px 14px;margin-bottom:10px';
-          let h = '<summary style="cursor:pointer;display:block"><span style="color:#b08d57;font-weight:600">卡' + c.n + '</span><span style="color:#e8dcc2;margin:0 8px">' + c.t + '</span><span class="tchip" style="margin-left:6px">' + c.e + '</span></summary>';
-          h += '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">';
-          h += '<div style="flex:1;min-width:210px;background:rgba(232,220,194,.04);border-left:2px solid #c9a961;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#c9a961"><b>预期原文（预期开始→预期结束）</b></div><div style="font-size:12px;color:#e8dcc2;line-height:1.7;margin-top:4px;white-space:pre-wrap">' + c.exp + '</div></div>';
-          h += '<div style="flex:1;min-width:210px;background:rgba(232,220,194,.04);border-left:2px solid #7fb8c9;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#7fb8c9"><b>信息位对抗</b></div><div style="font-size:12px;color:#e8dcc2;margin-top:4px">' + c.ia.a[0] + '：' + c.ia.a[1] + chip('⇄','ia',c.ia.a[0]) + '<br>' + c.ia.b[0] + '：' + c.ia.b[1] + chip('⇄','ia',c.ia.b[0]) + '</div></div>';
-          h += '<div style="flex:1;min-width:210px;background:rgba(232,220,194,.04);border-left:2px solid #e06c9f;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#e06c9f"><b>循环技巧</b> <span class="tchip kchip" data-k="sk" data-v="' + c.skill + '" style="cursor:pointer">⇄</span></div><div style="font-size:12.5px;color:#c9a961;margin-top:4px;font-weight:600">' + c.skill + '</div><div style="font-size:11.5px;color:#e8dcc2;margin-top:3px">' + (c.skillx||'') + '</div><div style="font-size:11px;color:#9a8f78;margin-top:4px">收效：' + c.res + '</span></div></div>';
-          h += '</div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">';
+          const box = document.createElement('div'); box.className = 'wloop';
+          box.style.cssText = 'background:rgba(232,220,194,.05);border:1px solid rgba(201,169,97,.18);border-left:3px solid #c9a961;border-radius:6px;padding:12px 14px;margin-bottom:12px';
+          let h = '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:9px"><span style="color:#b08d57;font-size:16px;font-weight:600">' + String(c.n).padStart(3, '0') + '</span><span style="font-size:14px;color:#e8dcc2;font-weight:600">' + c.t + '</span><span class="tchip">' + c.e + '</span><span style="font-size:11px;color:#c9a961">' + c.skill + '</span></div>';
+          h += '<div style="display:flex;gap:8px;flex-wrap:wrap">';
+          h += '<div style="flex:1;min-width:210px;background:rgba(232,220,194,.04);border-left:2px solid #c9a961;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#c9a961"><b>预期原文</b></div><div style="font-size:12px;color:#e8dcc2;line-height:1.7;margin-top:4px;white-space:pre-wrap">' + c.exp + '</div></div>';
+          h += '<div style="flex:1;min-width:210px;background:rgba(232,220,194,.04);border-left:2px solid #7fb8c9;border-radius:3px;padding:8px 10px;position:relative"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:#7fb8c9"><b>信息位对抗</b></span><span class="dw-btn" style="font-size:10.5px;border:1px solid rgba(0,183,255,.45);border-radius:10px;padding:1px 9px;color:#7fb8c9;cursor:pointer;white-space:nowrap">调度⇄</span></div><div style="font-size:12px;color:#e8dcc2;margin-top:4px">' + c.ia.a[0] + '：' + c.ia.a[1] + '<br>' + c.ia.b[0] + '：' + c.ia.b[1] + '</div></div>';
+          h += '<div style="flex:1;min-width:210px;background:rgba(232,220,194,.04);border-left:2px solid #e06c9f;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#e06c9f"><b>循环技巧</b></div><div style="font-size:12.5px;color:#c9a961;margin-top:4px;font-weight:600">' + c.skill + '</div><div style="font-size:11.5px;color:#e8dcc2;margin-top:3px">' + (c.skillx||'') + '</div><div style="font-size:11px;color:#9a8f78;margin-top:4px">收效：' + c.res + '</div></div>';
+          h += '</div>';
+          h += '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:11px;color:#6d6353;letter-spacing:2px">▼ 展开看（锚点/前置/切入/全量原文）</summary><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">';
           if(c.anchor) h += '<div style="flex:2;min-width:210px;background:rgba(232,220,194,.04);border-left:2px solid #d4a017;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#d4a017"><b>锚点句</b></div><div style="font-size:12px;color:#e8dcc2;margin-top:3px">' + c.anchor + '</div></div>';
-          if(c.pre && c.pre.indexOf('无前置') !== 0) h += '<div style="flex:1;min-width:160px;background:rgba(232,220,194,.04);border-left:2px solid #c58fb0;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#c58fb0"><b>前置位</b></div><div style="font-size:12px;color:#e8dcc2;margin-top:3px">' + c.pre + '</div></div>';
-          if(c.pre && c.pre.indexOf('无前置') !== 0 && c.pre_cut) h += '<div style="flex:1;min-width:160px;background:rgba(232,220,194,.04);border-left:2px solid #c58fb0;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#c58fb0"><b>前置位切入</b></div><div style="font-size:12px;color:#e8dcc2;margin-top:3px">' + c.pre_cut + chip('⇄','pc',c.pre_cut) + '</div></div>';
-          h += '<div style="flex:1;min-width:160px;background:rgba(232,220,194,.04);border-left:2px solid #e06c9f;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#e06c9f"><b>预期切入</b></div><div style="font-size:12px;color:#e8dcc2;margin-top:3px">' + c.cut + chip('⇄','ct',c.cut) + '</div></div>';
-          h += '</div><div style="margin-top:8px;background:rgba(232,220,194,.04);border-left:2px solid #6d6353;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#9a8f78"><b>全量原文（本卡区间·零省略）</b></div><div style="font-size:12px;color:#e8dcc2;margin-top:3px;line-height:1.7;white-space:pre-wrap">' + c.exp + '</div></div>';
+          if(c.pre) h += '<div style="flex:1;min-width:160px;background:rgba(232,220,194,.04);border-left:2px solid #c58fb0;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#c58fb0"><b>前置位</b></div><div style="font-size:12px;color:#e8dcc2;margin-top:3px">' + c.pre + '</div></div>';
+          if(c.pre && c.pre_cut) h += '<div style="flex:1;min-width:160px;background:rgba(232,220,194,.04);border-left:2px solid #c58fb0;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#c58fb0"><b>前置位切入</b></div><div style="font-size:12px;color:#e8dcc2;margin-top:3px">' + c.pre_cut + '</div></div>';
+          h += '<div style="flex:1;min-width:160px;background:rgba(232,220,194,.04);border-left:2px solid #e06c9f;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#e06c9f"><b>预期切入</b></div><div style="font-size:12px;color:#e8dcc2;margin-top:3px">' + c.cut + '</div></div>';
+          h += '</div><div style="margin-top:8px;background:rgba(232,220,194,.04);border-left:2px solid #6d6353;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#9a8f78"><b>全量原文（本卡区间·零省略）</b></div><div style="font-size:12px;color:#e8dcc2;margin-top:3px;line-height:1.7;white-space:pre-wrap">' + c.exp + '</div></div></details>';
           box.innerHTML = h;
-          box.querySelectorAll('.kchip').forEach(t => t.onclick = ev => { ev.stopPropagation();
-            const k = t.dataset.k, v = t.dataset.v;
-            if(k === 'ia') fS.iat = (fS.iat === v) ? null : v;
-            render(); });
+          const db = box.querySelector('.dw-btn');
+          if(db) db.onclick = (ev) => { ev.stopPropagation();
+            const same = d.cards.filter(x => x.n !== c.n && x.ia.a[0] === c.ia.a[0] && x.ia.b[0] === c.ia.b[0]);
+            openDrawer('同对抗模式：' + c.ia.a[0] + '×' + c.ia.b[0], same); };
           FR.appendChild(box);
         });
         L.appendChild(FR);
