@@ -15,8 +15,18 @@ const WT_HEAD = {write:'', wt:'', w:'', mat:'mat', wmat:'mat', loop:'loop', wloo
 async function wtData(lib){
   if(window.WTD[lib]) return window.WTD[lib];
   try{ window.WTD[lib] = await decJSON('j/data/wt/' + WT_MAP[lib] + '.enc'); }
-  catch(e){ window.WTD[lib] = null; }
+  catch(e){ delete window.WTD[lib]; }        // 12-06 01:55修毒缓存：失败不存null（旧版null一缓存=永远'数据缓存中'只有字没框——用户01:48报障根因），删键下次进自动重拉
   return window.WTD[lib];
+}
+function wtRetry(lib, t){                    // 数据未到页：给手动重试按钮（点击即重拉+重渲染）
+  wtSec(t, '数据未载入', () => {
+    const L = $('#listview');
+    L.innerHTML = '<div style="padding:24px;text-align:center">'
+      + '<div style="color:var(--gold2);font-size:14px;margin-bottom:14px">数据未载入——点击下方按钮重试</div>'
+      + '<button style="background:#c9a961;color:#1a1108;border:none;border-radius:6px;padding:10px 26px;font-size:14px;font-weight:600;cursor:pointer">点此重试</button></div>';
+    const b = L.querySelector('button');
+    b.onclick = () => { b.disabled = true; b.textContent = '拉取中…'; window.MOD.wt[lib](); };
+  });
 }
 function wtSec(t, s, f){                       // 双壳showSection适配（v2三参/vault两参）
   if(typeof showSection === 'function' && showSection.length === 3){ showSection(t, s, f); }
@@ -41,7 +51,7 @@ window.MOD.wt = {
   home: () => {
     wtSec('写作<em>区</em>', '五入口 · 先跑一本（爱意尽失）· 分类+卡流', () => {
       const L = $('#listview'); L.innerHTML = '';
-      L.insertAdjacentHTML('afterbegin', '<div style="font-size:11px;color:#d4a017;border:1px dashed rgba(212,160,23,.5);border-radius:4px;padding:4px 10px;margin-bottom:10px;text-align:center">【轮空测试标注】wt模块v5 · 12-06 01:40部署——看到本行=新代码已到你端·链路通</div>');
+      L.insertAdjacentHTML('afterbegin', '<div style="font-size:11px;color:#d4a017;border:1px dashed rgba(212,160,23,.5);border-radius:4px;padding:4px 10px;margin-bottom:10px;text-align:center">【轮空测试标注】wt模块v6 · 12-06 02:00部署（闪烁修+毒缓存修+重试按钮）——看到本行=新代码已到你端·链路通</div>');
       WT_LIBS.forEach(c => {
         const d = document.createElement('div'); d.className = 'card serif';
         d.innerHTML = '<div class="no">' + c[0] + '</div><div class="t">' + c[1] + '<span class="badge">' + (c[0]==='loop'?'90卡':c[0]==='mat'?'8框':c[0]==='story'?'9链':c[0]==='big'?'9位大循环':'导语') + '</span></div>'
@@ -52,7 +62,7 @@ window.MOD.wt = {
     });
   },
   mat: async () => {
-    const d = await wtData('mat'); if(!d){ wtSec('素材库', '数据缓存中', () => { $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    const d = await wtData('mat'); if(!d){ wtRetry('mat', '素材<em>库</em>'); return; }
     wtSec('素材<em>库</em> · 8框', d.book + ' · 去人名去无意义皆是素材 · 每框一卡', () => {
       const L = $('#listview'); L.innerHTML = '';
       const bar = document.createElement('div'); bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px';
@@ -84,7 +94,7 @@ window.MOD.wt = {
     });
   },
   loop: async () => {
-    const d = await wtData('loop'); if(!d){ wtSec('预期循环库', '数据缓存中', () => { $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    const d = await wtData('loop'); if(!d){ wtRetry('loop', '预期循环<em>库</em>'); return; }
     wtSec('预期循环<em>库</em>', d.book + ' · 新边界90卡 · 错认×事实 + 功能位/对抗双标签', () => {
       const L = $('#listview'); L.innerHTML = '';
       const mkLayer = (label, opts, cb) => {
@@ -135,7 +145,7 @@ window.MOD.wt = {
     });
   },
   story: async () => {
-    const d = await wtData('story'); if(!d){ wtSec('故事模型', '数据缓存中', () => { $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    const d = await wtData('story'); if(!d){ wtRetry('story', '故事<em>模型</em>'); return; }
     wtSec('故事<em>模型</em> · 链路9种', d.book + ' · 功能位序列走向 · 一段一链', () => {
       const L = $('#listview'); L.innerHTML = '';
       d.links.forEach(l => {
@@ -150,7 +160,7 @@ window.MOD.wt = {
     });
   },
   intro: async () => {
-    const d = await wtData('intro'); if(!d){ wtSec('导语分析', '数据缓存中', () => { $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    const d = await wtData('intro'); if(!d){ wtRetry('intro', '导语<em>分析</em>'); return; }
     wtSec('导语<em>分析</em>', d.book + ' · ' + d.ch + ' · 单独研究位', () => {
       const L = $('#listview'); L.innerHTML = '';
       const box = document.createElement('div'); box.style.cssText = 'background:rgba(232,220,194,.05);border:1px solid rgba(201,169,97,.18);border-left:3px solid #c9a961;border-radius:6px;padding:14px;margin-bottom:12px';
@@ -168,7 +178,7 @@ window.MOD.wt = {
     });
   },
   big: async () => {
-    const d = await wtData('big'); if(!d){ wtSec('大故事模型', '数据缓存中', () => { $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    const d = await wtData('big'); if(!d){ wtRetry('big', '大故事<em>模型</em>'); return; }
     wtSec('大故事<em>循环模型</em>', d.book + ' · 链路上升功能位→整本一个大循环', () => {
       const L = $('#listview'); L.innerHTML = '';
       const flow = document.createElement('div'); flow.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px';
