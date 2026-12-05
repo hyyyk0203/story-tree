@@ -40,6 +40,7 @@ window.MOD.wt = {
   home: () => {
     wtSec('写作<em>区</em>', '五入口 · 先跑一本（爱意尽失）· 分类+卡流', () => {
       const L = $('#listview'); L.innerHTML = '';
+      L.insertAdjacentHTML('afterbegin', '<div style="font-size:11px;color:#d4a017;border:1px dashed rgba(212,160,23,.5);border-radius:4px;padding:4px 10px;margin-bottom:10px;text-align:center">【轮空测试标注】wt模块v5 · 12-06 01:40部署——看到本行=新代码已到你端·链路通</div>');
       WT_LIBS.forEach(c => {
         const d = document.createElement('div'); d.className = 'card serif';
         d.innerHTML = '<div class="no">' + c[0] + '</div><div class="t">' + c[1] + '<span class="badge">' + (c[0]==='loop'?'90卡':c[0]==='mat'?'8框':c[0]==='story'?'9链':c[0]==='big'?'9位大循环':'导语') + '</span></div>'
