@@ -41,17 +41,17 @@ window.MOD.wt = {
     const lib = WT_HEAD[head];
     if(lib === undefined){ window.MOD.wt.home(); return; }
     if(!lib){ window.MOD.wt.home(); return; }
-    if(lib === 'mat'){ window.MOD.wt.mat(); return; }
-    if(lib === 'loop'){ window.MOD.wt.loop(); return; }
-    if(lib === 'story'){ window.MOD.wt.story(); return; }
-    if(lib === 'intro'){ window.MOD.wt.intro(); return; }
-    if(lib === 'big'){ window.MOD.wt.big(); return; }
+    if(lib === 'mat'){ await window.MOD.wt.mat(); return; }      // 12-06 02:05修闪真凶：全改await——旧版fire&forget不等渲染就返回，v2路由先回位scroll、渲染完又scrollTo(0,0)双重跳=用户报'点进去画面闪烁'
+    if(lib === 'loop'){ await window.MOD.wt.loop(); return; }
+    if(lib === 'story'){ await window.MOD.wt.story(); return; }
+    if(lib === 'intro'){ await window.MOD.wt.intro(); return; }
+    if(lib === 'big'){ await window.MOD.wt.big(); return; }
     window.MOD.wt.home();
   },
   home: () => {
     wtSec('写作<em>区</em>', '五入口 · 先跑一本（爱意尽失）· 分类+卡流', () => {
       const L = $('#listview'); L.innerHTML = '';
-      L.insertAdjacentHTML('afterbegin', '<div style="font-size:11px;color:#d4a017;border:1px dashed rgba(212,160,23,.5);border-radius:4px;padding:4px 10px;margin-bottom:10px;text-align:center">【轮空测试标注】wt模块v6 · 12-06 02:00部署（闪烁修+毒缓存修+重试按钮）——看到本行=新代码已到你端·链路通</div>');
+      L.insertAdjacentHTML('afterbegin', '<div style="font-size:11px;color:#d4a017;border:1px dashed rgba(212,160,23,.5);border-radius:4px;padding:4px 10px;margin-bottom:10px;text-align:center">【轮空测试标注】wt模块v7 · 12-06 02:05部署（闪跳真凶修：route改await渲染完才返回）——看到本行=新代码已到你端·链路通</div>');
       WT_LIBS.forEach(c => {
         const d = document.createElement('div'); d.className = 'card serif';
         d.innerHTML = '<div class="no">' + c[0] + '</div><div class="t">' + c[1] + '<span class="badge">' + (c[0]==='loop'?'90卡':c[0]==='mat'?'8框':c[0]==='story'?'9链':c[0]==='big'?'9位大循环':'导语') + '</span></div>'
