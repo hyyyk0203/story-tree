@@ -502,6 +502,15 @@ async function pullAll(){
 
 // ---------- hash路由：手机返回键=回上一级 ----------
 function go(h){ if(location.hash === h) route(); else location.hash = h; }
+let _wtLoading = false;
+function loadWt(sub){                    // 12-06 写作区：动态载wt.js（一库一文件·改写作区不动vault）
+  if(window.MOD && window.MOD.wt){ window.MOD.wt.route(sub); return; }
+  if(_wtLoading) return; _wtLoading = true;
+  const s = document.createElement('script'); s.src = 'j/mod/wt.js?v=' + (window.__wtv || 2);
+  s.onload = () => { _wtLoading = false; (window.MOD.wt ? window.MOD.wt.route(sub) : showSection('写作区', '', () => $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">模块载入异常</div>')); };
+  s.onerror = () => { _wtLoading = false; showSection('写作区', '', () => $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">模块载入失败（待部署）</div>'); };
+  document.body.appendChild(s);
+}
 function route(){
   const h = location.hash || '#/home';
   const parts = h.replace('#/', '').split('/');
@@ -519,6 +528,7 @@ function route(){
     const need = {tree:'beats'}; if(!((DATA.beats || []).length)){ showSection('缓存中', () => {}); return; }
     dbtView(bi, bn, ax); return;
   }
+  if(head === 'write' || /^w(mat|loop|story|intro|big)$/.test(head)){ loadWt(head); return; }   // 12-06 写作区五入口（wt.js独立mod·碎片化）
   if(head === 'home'){ showHome(); return; }
   if(head === 'tree'){
     if(parts.length > 1 && /^\d+$/.test(parts[1])){ CURB = +parts[1]; TF = {role:null, slot:null, grp:null, f:null}; showSection('素材库', renderTags); }   // URL锁书=清筛选（书条切换同款）
@@ -584,7 +594,7 @@ function buildHome(){
   $('#st3').textContent = cdOk ? nscenes : '…';
   $('#st4').textContent = lbOk ? total : '…';
   const C = [
-    ['01','素材库','分类入口：素材库 → 追妻火葬场 → 书 → 四层漏斗（发出者→槽→组→式）', bkOk ? ((DATA.beats || []).length + '本 · ' + (DATA.beats || []).reduce((s,b) => s + (b.chapters || []).reduce((a,c) => a + c.beats.length, 0), 0) + '拍') : '素材库缓存中…','进入','slib'],
+    ['01','写作区','五入口：素材库 · 预期循环库 · 故事模型 · 导语分析 · 大故事模型（新边界体系）', '1本实测 · 90卡 + 8框 + 9链','进入','write'],
     ['02','每日扫榜','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新，按日期归档', scOk ? DATA.scan.length + '日存档' : '扫榜缓存中…','进入','scan'],
     ['03','拆文库','V32拍卡在线研读 · 拍级四槽（事件/天平/预期/账本）× 场级升维', cdOk ? nscenes + '场' : '拆文缓存中…','研读','cards'],
     ['04','原文库','按入库时间归档 · 书名关键词搜索 · 全文在线可读', lbOk ? total + '本' : '原文缓存中…','读','lib'],

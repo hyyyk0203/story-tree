@@ -1,0 +1,190 @@
+/* wt.js 写作区（12-06 01:00 · 用户指令：首页第一卡改写作区→五入口）
+   碎片化：数据一库一文件（j/data/wt/{lib}_YQ2.enc·一本一文件·更新单点不动他库）
+   五入口：素材库(8框)/预期循环库(90卡新边界)/故事模型(9链)/导语分析/大故事模型(链路位大循环) */
+window.MOD = window.MOD || {};
+window.WTD = {};
+const WT_LIBS = [
+  ['mat', '素材库', '8框素材卡 · 日期/事件/物件/话术/状态/场景/关系/身份——去人名去无意义皆是素材'],
+  ['loop', '预期循环库', '新边界循环卡90张 · 错认×事实对抗本体 + 功能位/对抗方式双标签 + 配件层 + 原文全量'],
+  ['story', '故事模型', '链路9种 · 功能位序列走向 · 一段一链（尽失单本实测）'],
+  ['intro', '导语分析', '导语单独研究 · 伤害堆三连+决断拍'],
+  ['big', '大故事模型', '链路上升功能位→整本大循环 · 顶格→恢复→维持→对抗→加注→清算→自我→终审→收卷 + 锚链']
+];
+const WT_MAP = {mat:'mat_YQ2', loop:'loop_YQ2', story:'story_YQ2', intro:'intro_YQ2', big:'big_YQ2'};
+async function wtData(lib){
+  if(window.WTD[lib]) return window.WTD[lib];
+  try{ window.WTD[lib] = await decJSON('j/data/wt/' + WT_MAP[lib] + '.enc' + _vq); }
+  catch(e){ window.WTD[lib] = null; }
+  return window.WTD[lib];
+}
+window.MOD.wt = {
+  route: async (p) => {
+    if(!p || p === 'w'){ window.MOD.wt.home(); return; }
+    const lib = p.replace('/','').split('/')[0].replace('w','');
+    if(lib === 'mat'){ window.MOD.wt.mat(); return; }
+    if(lib === 'loop'){ window.MOD.wt.loop(); return; }
+    if(lib === 'story'){ window.MOD.wt.story(); return; }
+    if(lib === 'intro'){ window.MOD.wt.intro(); return; }
+    if(lib === 'big'){ window.MOD.wt.big(); return; }
+    window.MOD.wt.home();
+  },
+  home: () => {
+    showSection('写作<em>区</em>', () => { $('#sec-sub').textContent = '五入口 · 先跑一本（爱意尽失）· 分类+卡流'; 
+      const L = $('#listview'); L.innerHTML = '';
+      WT_LIBS.forEach(c => {
+        const d = document.createElement('div'); d.className = 'card serif';
+        d.innerHTML = '<div class="no">' + c[0] + '</div><div class="t">' + c[1] + '<span class="badge">' + (c[0]==='loop'?'90卡':c[0]==='mat'?'8框':c[0]==='story'?'9链':c[0]==='big'?'9位大循环':'导语') + '</span></div>'
+          + '<div class="d">' + c[2] + '</div><div class="arrow">进入 →</div>';
+        d.onclick = () => go('#/w' + c[0]);
+        L.appendChild(d);
+      });
+    });
+  },
+  mat: async () => {
+    const d = await wtData('mat'); if(!d){ showSection('素材库', () => { $('#sec-sub').textContent=''; $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    showSection('素材<em>库</em> · 8框', () => { $('#sec-sub').textContent = d.book + ' · 去人名去无意义皆是素材 · 每框一卡'; 
+      const L = $('#listview'); L.innerHTML = '';
+      const bar = document.createElement('div'); bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px';
+      const frames = ['全部'].concat(d.frames.map(f => f.f));
+      let selF = '全部';
+      const render = () => {
+        L.querySelectorAll('.wmat').forEach(e => e.remove());
+        d.frames.forEach(fr => {
+          if(selF !== '全部' && fr.f !== selF) return;
+          const box = document.createElement('details'); box.className = 'wmat'; box.style.cssText = 'background:rgba(232,220,194,.05);border:1px solid rgba(201,169,97,.18);border-left:3px solid #c9a961;border-radius:6px;padding:12px 14px;margin-bottom:12px';
+          let inner = '<summary style="cursor:pointer;font-size:15px;color:#c9a961;font-weight:600">' + fr.f + '<span style="font-size:11px;color:#9a8f78;margin-left:8px">' + fr.desc + ' · ' + fr.items.length + '件</span></summary>';
+          fr.items.forEach(it => {
+            inner += '<div style="margin-top:10px;background:rgba(232,220,194,.04);border-left:2px solid #c58fb0;border-radius:3px;padding:8px 10px">'
+              + '<div style="font-size:13px;color:#e8dcc2"><b>' + it.name + '</b><span style="font-size:10.5px;color:#9a8f78;margin-left:6px">' + it.prop + '</span></div>'
+              + '<div style="font-size:11.5px;color:#9a8f78;margin-top:4px">对抗用法：' + it.use + '｜变体：' + it.vars + '</div>'
+              + '<div style="font-size:11.5px;color:#e8dcc2;margin-top:4px">原书实例（卡' + it.card + '）：' + it.ex + '</div></div>';
+          });
+          box.innerHTML = inner;
+          L.appendChild(box);
+        });
+      };
+      frames.forEach(t => {
+        const c = document.createElement('span'); c.className = 'tchip'; c.textContent = t;
+        if(t === '全部') c.classList.add('on');
+        c.onclick = () => { selF = t; bar.querySelectorAll('.tchip').forEach(x => x.classList.remove('on')); c.classList.add('on'); render(); };
+        bar.appendChild(c);
+      });
+      L.appendChild(bar); render();
+    });
+  },
+  loop: async () => {
+    const d = await wtData('loop'); if(!d){ showSection('预期循环库', () => { $('#sec-sub').textContent=''; $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    showSection('预期循环<em>库</em>', () => { $('#sec-sub').textContent = d.book + ' · 新边界90卡 · 错认×事实 + 功能位/对抗双标签'; 
+      const L = $('#listview'); L.innerHTML = '';
+      const mkLayer = (label, opts, cb) => {
+        const lay = document.createElement('div'); lay.className = 'tlayer';
+        lay.innerHTML = '<div class="tll">' + label + '</div><div class="tchips"></div>';
+        const box = lay.querySelector('.tchips');
+        ['全部'].concat(opts).forEach(t => {
+          const c = document.createElement('span'); c.className = 'tchip'; c.textContent = t;
+          if(t === '全部') c.classList.add('on');
+          c.onclick = () => { box.querySelectorAll('.tchip').forEach(x => x.classList.remove('on')); c.classList.add('on'); cb(t === '全部' ? null : t); };
+          box.appendChild(c);
+        });
+        return lay;
+      };
+      const fS = {e:null, func:null, adv:null};
+      const bar = document.createElement('div'); bar.style.marginBottom = '14px';
+      bar.appendChild(mkLayer('段', ['E1','E2','E3','E4','E5','E6','E7','E8','E9'], v => { fS.e = v; render(); }));
+      bar.appendChild(mkLayer('功能位', ['决断位','落空位','逼应位','话术位','违背位','意外位','站队位','过渡位','内心判词位','收束件位','轻装位','施舍位','拒施位','暗器位','离场收束位','暖过渡位','暗伤链位','暖收位','安眠收位','前置触发位'], v => { fS.func = v; render(); }));
+      bar.appendChild(mkLayer('对抗方式', ['名实对抗','误读对抗','模板对抗','自我对抗','量差对抗','断联对抗','位阶反转对抗','模型崩塌对抗','远闻对抗','暖位对抗'], v => { fS.adv = v; render(); }));
+      L.appendChild(bar);
+      const cnt = document.createElement('div'); cnt.style.cssText = 'font-size:11px;color:#9a8f78;margin-bottom:10px'; L.appendChild(cnt);
+      const render = () => {
+        L.querySelectorAll('.wloop').forEach(e => e.remove());
+        const sel = d.cards.filter(c => (!fS.e || c.e === fS.e) && (!fS.func || c.func === fS.func) && (!fS.adv || c.adv === fS.adv));
+        cnt.innerHTML = '筛选出 <b style="color:#c9a961">' + sel.length + '</b> / ' + d.cards.length + ' 卡';
+        sel.forEach(c => {
+          const box = document.createElement('details'); box.className = 'wloop'; box.style.cssText = 'background:rgba(232,220,194,.05);border:1px solid rgba(201,169,97,.18);border-left:3px solid #c9a961;border-radius:6px;padding:12px 14px;margin-bottom:10px';
+          box.innerHTML =
+            '<summary style="cursor:pointer"><span style="color:#b08d57;font-weight:600">卡' + c.n + '</span>'
+            + '<span style="color:#e8dcc2;margin-left:8px">' + c.title + '</span>'
+            + '<span style="font-size:11px;color:#c9a961;margin-left:8px">' + c.e + '·' + c.pai + '</span>'
+            + '<span style="font-size:10.5px;border:1px solid rgba(224,108,159,.5);border-radius:10px;padding:1px 8px;color:#e06c9f;margin-left:8px;white-space:nowrap">' + c.func + '</span>'
+            + '<span style="font-size:10.5px;border:1px solid rgba(127,184,201,.5);border-radius:10px;padding:1px 8px;color:#7fb8c9;margin-left:6px;white-space:nowrap">' + c.adv + '</span></summary>'
+            + '<div style="margin-top:9px;background:rgba(232,220,194,.04);border-left:2px solid #7fb8c9;border-radius:3px;padding:8px 10px">'
+            + '<div style="font-size:11px;color:#7fb8c9"><b>错认 × 事实（对抗本体）</b></div>'
+            + '<div style="font-size:12px;color:#e8dcc2;margin-top:4px;line-height:1.7">错认：' + c.mis + '<br>事实：' + c.fact + '</div></div>'
+            + '<div style="margin-top:6px;background:rgba(232,220,194,.04);border-left:2px solid #c9a961;border-radius:3px;padding:6px 10px;font-size:11px;color:#c9a961"><b>收口</b>：' + c.close + '</div>'
+            + '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;font-size:11px;color:#9a8f78">'
+            + '<div style="flex:1;min-width:140px;background:rgba(232,220,194,.04);border-left:2px solid #c58fb0;border-radius:3px;padding:6px 8px"><b style="color:#c58fb0">前置</b>：' + c.pre + '</div>'
+            + '<div style="flex:1;min-width:140px;background:rgba(232,220,194,.04);border-left:2px solid #e06c9f;border-radius:3px;padding:6px 8px"><b style="color:#e06c9f">切入</b>：' + c.cut + '｜代价：' + c.cost + '｜话术：' + c.talk + '｜锚：' + c.anchor + '</div></div>'
+            + '<div style="margin-top:8px;background:rgba(232,220,194,.04);border-left:2px solid #6d6353;border-radius:3px;padding:8px 10px">'
+            + '<div style="font-size:11px;color:#9a8f78"><b>原文（' + c.ch + '·零省略）</b></div>'
+            + '<div style="font-size:12px;color:#e8dcc2;margin-top:3px;line-height:1.7;white-space:pre-wrap">' + c.text + '</div></div>';
+          L.appendChild(box);
+        });
+      };
+      render();
+    });
+  },
+  story: async () => {
+    const d = await wtData('story'); if(!d){ showSection('故事模型', () => { $('#sec-sub').textContent=''; $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    showSection('故事<em>模型</em> · 链路9种', () => { $('#sec-sub').textContent = d.book + ' · 功能位序列走向 · 一段一链'; 
+      const L = $('#listview'); L.innerHTML = '';
+      d.links.forEach(l => {
+        const box = document.createElement('div'); box.className = 'card serif'; box.style.marginBottom = '16px';
+        box.innerHTML = '<div class="no">' + l.band + '</div>'
+          + '<div class="t">' + l.name + '<span class="badge">' + l.e + ' · ' + l.cards + '</span></div>'
+          + '<div class="d">链走向：' + l.seq + '</div>'
+          + '<div class="meta">' + l.desc + '</div><div class="arrow">链路位 · ' + l.band + '</div>';
+        box.onclick = () => go('#/wloop');
+        L.appendChild(box);
+      });
+    });
+  },
+  intro: async () => {
+    const d = await wtData('intro'); if(!d){ showSection('导语分析', () => { $('#sec-sub').textContent=''; $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    showSection('导语<em>分析</em>', () => { $('#sec-sub').textContent = d.book + ' · ' + d.ch + ' · 单独研究位'; 
+      const L = $('#listview'); L.innerHTML = '';
+      const box = document.createElement('div'); box.style.cssText = 'background:rgba(232,220,194,.05);border:1px solid rgba(201,169,97,.18);border-left:3px solid #c9a961;border-radius:6px;padding:14px;margin-bottom:12px';
+      box.innerHTML = '<div style="font-size:11px;color:#c9a961"><b>导语原文</b></div>'
+        + '<div style="font-size:12.5px;color:#e8dcc2;margin-top:6px;line-height:1.8;white-space:pre-wrap">' + d.text + '</div>';
+      L.appendChild(box);
+      d.steps.forEach(s => {
+        const c = document.createElement('div'); c.style.cssText = 'background:rgba(232,220,194,.04);border-left:2px solid #e06c9f;border-radius:3px;padding:10px 12px;margin-bottom:10px';
+        c.innerHTML = '<div style="font-size:12.5px;color:#e8dcc2"><b style="color:#e06c9f">步' + s.s + '·' + s.name + '</b><span style="font-size:11px;color:#9a8f78;margin-left:8px">' + s.pai + '</span></div>'
+          + '<div style="font-size:11.5px;color:#e8dcc2;margin-top:4px;line-height:1.6">' + s.desc + '</div>';
+        L.appendChild(c);
+      });
+      const n = document.createElement('div'); n.style.cssText = 'font-size:11px;color:#9a8f78;padding:6px'; n.textContent = d.note;
+      L.appendChild(n);
+    });
+  },
+  big: async () => {
+    const d = await wtData('big'); if(!d){ showSection('大故事模型', () => { $('#sec-sub').textContent=''; $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    showSection('大故事<em>循环模型</em>', () => { $('#sec-sub').textContent = d.book + ' · 链路上升功能位→整本一个大循环'; 
+      const L = $('#listview'); L.innerHTML = '';
+      const flow = document.createElement('div'); flow.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px';
+      d.loop.forEach((b, i) => {
+        const s = document.createElement('span');
+        s.style.cssText = 'font-size:11.5px;border:1px solid rgba(201,169,97,.4);border-radius:10px;padding:3px 10px;color:#c9a961;white-space:nowrap' + (i === 0 || i === d.loop.length - 1 ? ';border-color:rgba(224,108,159,.5);color:#e06c9f' : '');
+        s.textContent = b;
+        flow.appendChild(s);
+        if(i < d.loop.length - 1){ const a = document.createElement('span'); a.style.cssText = 'color:#6d6353;font-size:11px'; a.textContent = '→'; flow.appendChild(a); }
+      });
+      L.appendChild(flow);
+      d.loopMap.forEach(m => {
+        const c = document.createElement('div'); c.className = 'item serif';
+        c.innerHTML = '<div class="dt">' + m.band + '<span class="badge">' + m.e + '</span></div>'
+          + '<div class="dz">' + m.link + '　·　' + m.pai + '</div><div class="go">→</div>';
+        c.onclick = () => go('#/wloop');
+        L.appendChild(c);
+      });
+      const ah = document.createElement('div'); ah.style.cssText = 'margin-top:14px;font-size:11px;color:#c9a961'; ah.innerHTML = '<b>锚链</b>';
+      L.appendChild(ah);
+      d.anchors.forEach(a => {
+        const c = document.createElement('div'); c.style.cssText = 'background:rgba(232,220,194,.04);border-left:2px solid #d4a017;border-radius:3px;padding:6px 10px;margin-bottom:6px;font-size:11.5px;color:#e8dcc2';
+        c.innerHTML = '<b style="color:#d4a017">' + a.a + '</b>　' + a.x + '（卡' + a.card + '）';
+        L.appendChild(c);
+      });
+      const dn = document.createElement('div'); dn.style.cssText = 'font-size:11px;color:#9a8f78;padding:10px 6px'; dn.textContent = d.desc;
+      L.appendChild(dn);
+    });
+  }
+};
