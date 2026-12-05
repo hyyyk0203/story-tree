@@ -296,7 +296,9 @@ async function route(){
   let head = parts[0] || 'home';   // 12-03 09:41修：let（grid换名重赋——const版=Assignment to constant variable炸全路由=dbt/树全不渲的真根）
   if(head === 'home'){ showHome(); return; }
   if(head === 'dbt' || head === 'tree'){ head = 'grid'; }   if(head === 'yq'){ head = 'yq20'; } if(head === 'books'){ head = 'books12'; }   // 12-03 16:18：yq模块v6=yq5（新文件名——gcore旧缓存清不掉的根治）   // 12-03 09:41用户换名方案：#/tree与#/dbt全走grid新模块（全新URL=浏览器零缓存——同名tree.js被旧?v键缓存串线的根治）   // 12-03 02:32修：#/dbt跨书对照路由归tree模块（对照按钮在树内——head当独立模块找j/mod/dbt.js=模块加载失败）
-  if(!MOD[head]){ try{ await loadMod(head); }catch(e){ if(!MOD[head]){ toast('模块加载失败：' + head); return; } } }   // 12-06 01:55修：竞速另一路已注册成功=不报失败（假警报根治）
+  if(!MOD[head]){ try{ await loadMod(head); }catch(e){ if(!MOD[head]){          // 12-06 01:55修：竞速另一路已注册成功=不报失败（假警报根治）
+      try{ await new Promise(r => setTimeout(r, 1500)); await loadMod(head); }  // 12-06 01:30修：一次竞速败≠判死——静等1.5s自动重试一轮再报
+      catch(e2){ if(!MOD[head]){ toast('模块加载失败：' + head); return; } } } } }
   if(head === 'grid'){ if(MOD.grid && MOD.grid.route) await MOD.grid.route(parts, IX); } else if(MOD[head] && MOD[head].route) await MOD[head].route(parts.slice(1), IX);   // 12-03 09:41修闪根：await渲染完成——route返回时渲染已毕，回位scroll与渲染同帧paint（无先顶再闪跳）
   if(window.__sc !== null && window.__sc !== undefined){ scrollTo(0, window.__sc); window.__sc = null; }   // 渲染完同帧回原位（用户报'返回先顶再闪'的真根=渲染完才延时跳）
 }
@@ -378,9 +380,13 @@ async function loadIndex(){                      // 索引3KB：秒到；数据�
   catch(e){ IX = {beats:[], scan:[], cards:[], lib:[]}; }
 }
 async function checkVer(){                       // 12-03 ver戳：后台协商数据版本——变了自动拉新索引刷新（原链接永久有效·用户铁律）
-  try{
-    const r = await fetch(SOURCES[0] + 'j/ver.txt?ts=' + Date.now(), {cache: 'no-store'});
-    const v = (await r.text()).trim();
+  try{                                          // 12-06 01:30修：ver.txt改主源优先+失败三源竞速（旧版单主源fetch失败即静默吞=用户报"没更新提示"的代码根因）
+    let b;
+    try{ const ctl = new AbortController(); const t1 = setTimeout(() => ctl.abort(), 10000);
+      const r = await fetch(SOURCES[0] + 'j/ver.txt?ts=' + Date.now(), {signal: ctl.signal, cache: 'no-store'});
+      clearTimeout(t1); if(!r.ok) throw new Error('http' + r.status); b = await r.arrayBuffer();
+    }catch(e){ b = await fetchAny('j/ver.txt', true); }
+    const v = (new TextDecoder().decode(b)).trim();
     if(v && v !== VER){
       VER = v; localStorage.setItem('v2ver', v);
       for(const k in MOD) delete MOD[k];         // 12-03 08:52修（用户报'刷新打掉缓存成空壳'）：VER变=数据结构可能变——模块必须全清重拉（旧模块读新索引结构=空壳根因），否则旧html页面里模块缓存锁死永远空壳
