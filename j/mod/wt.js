@@ -11,6 +11,29 @@ const WT_LIBS = [
   ['big', '大故事模型', '链路上升功能位→整本大循环 · 顶格→恢复→维持→对抗→加注→清算→自我→终审→收卷 + 锚链']
 ];
 const WT_MAP = {mat:'mat_YQ2', loop:'loop_YQ2', story:'story_YQ2', intro:'intro_YQ2', big:'big_YQ2'};
+
+/* wt样式自足注入（12-06 02:10修'卡是裸字符没格子'根因）：宿主v2的.card系CSS限定#cards容器罩不住#listview，vault缺tchip系——模块自带全套，两宿主统一 */
+(function(){
+  if(document.getElementById('wtstyle')) return;
+  const st = document.createElement('style'); st.id = 'wtstyle';
+  st.textContent = [
+    '#listview .card{position:relative;background:var(--card,rgba(232,220,194,.045));border:1px solid var(--line,rgba(201,169,97,.18));border-radius:10px;padding:20px 18px;margin-bottom:14px;cursor:pointer;transition:background .2s}',
+    '#listview .card:active{background:var(--cardh,rgba(232,220,194,.085))}',
+    '#listview .card .no{position:absolute;right:16px;top:12px;font-size:12px;color:var(--tx3,#6d6353);letter-spacing:2px}',
+    '#listview .card .t{font-size:18px;letter-spacing:3px;color:var(--paper,#e8dcc2)}',
+    '#listview .card .t em{font-style:normal;color:var(--gold,#c9a961)}',
+    '#listview .card .t .badge{font-size:11px;color:var(--gold2,#b08d57);margin-left:10px;letter-spacing:1px}',
+    '#listview .card .d{font-size:12.5px;color:var(--dim,#9a8f78);margin-top:9px;line-height:1.7}',
+    '#listview .card .arrow{font-size:13px;color:var(--gold2,#b08d57);margin-top:11px}',
+    '.tlayer{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line,rgba(201,169,97,.18))}',
+    '.tll{flex:none;font-size:12px;color:var(--gold,#c9a961);letter-spacing:2px;min-width:56px;padding-top:5px}',
+    '.tchips{display:flex;flex-wrap:wrap;gap:6px;flex:1}',
+    '.tchip{font-size:12px;letter-spacing:1px;padding:3px 11px;border:1px solid var(--goldborder2,rgba(201,169,97,.2));border-radius:13px;cursor:pointer;color:var(--dim,#9a8f78);user-select:none;background:transparent}',
+    '.tchip.on{background:var(--gold,#c9a961);color:#141417;border-color:var(--gold,#c9a961)}'
+  ].join('\n');
+  document.head.appendChild(st);
+})();
+
 const WT_HEAD = {write:'', wt:'', w:'', mat:'mat', wmat:'mat', loop:'loop', wloop:'loop', story:'story', wstory:'story', intro:'intro', wintro:'intro', big:'big', wbig:'big'};
 async function wtData(lib){
   if(window.WTD[lib]) return window.WTD[lib];
@@ -51,7 +74,7 @@ window.MOD.wt = {
   home: () => {
     wtSec('写作<em>区</em>', '五入口 · 先跑一本（爱意尽失）· 分类+卡流', () => {
       const L = $('#listview'); L.innerHTML = '';
-      L.insertAdjacentHTML('afterbegin', '<div style="font-size:11px;color:#d4a017;border:1px dashed rgba(212,160,23,.5);border-radius:4px;padding:4px 10px;margin-bottom:10px;text-align:center">【轮空测试标注】wt模块v7 · 12-06 02:05部署（闪跳真凶修：route改await渲染完才返回）——看到本行=新代码已到你端·链路通</div>');
+      L.insertAdjacentHTML('afterbegin', '<div style="font-size:11px;color:#d4a017;border:1px dashed rgba(212,160,23,.5);border-radius:4px;padding:4px 10px;margin-bottom:10px;text-align:center">【轮空测试标注】wt模块v8 · 12-06 02:10部署（卡格样式自足注入——v2的#cards罩不住listview=裸字符根因）——看到本行=新代码已到你端·链路通</div>');
       WT_LIBS.forEach(c => {
         const d = document.createElement('div'); d.className = 'card serif';
         d.innerHTML = '<div class="no">' + c[0] + '</div><div class="t">' + c[1] + '<span class="badge">' + (c[0]==='loop'?'90卡':c[0]==='mat'?'8框':c[0]==='story'?'9链':c[0]==='big'?'9位大循环':'导语') + '</span></div>'
