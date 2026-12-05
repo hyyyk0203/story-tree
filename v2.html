@@ -201,6 +201,7 @@ footer{margin-top:34px;text-align:center;font-size:11px;color:var(--tx3);letter-
     <div class="hero"><div class="h1">写作<em>驾驶舱</em></div>
       <div class="sub">节拍树 · 每日扫榜 · 拆文库 · 原文库 —— 每次写文，一拉便知</div></div>
     <div id="cards"></div>
+    <div id="wtver" style="margin-top:14px;text-align:center;font-size:11px;color:#c9a961;letter-spacing:1px;line-height:1.8"></div>
     <footer>新站v2 · 架构纯代码 · 数据一册一扔</footer>
   </div>
   <div id="section"><div id="backbtn" onclick="backHome()">←</div>
@@ -259,7 +260,7 @@ async function decMain(p){                      // 12-03第2步抓到架构级bu
 }
 const MODTXT = {};                               // 模块文本内存缓存（进站预热放这——弱网点卡零等待）
 async function warmMods(){                      // 12-03 01:46修：TA实测0.1KB/s网络下script单源加载超时断——三源竞速后台预热进内存
-  for(const n of ['tree','scan','cards','lib','books12','yq20']){
+  for(const n of ['tree','scan','cards','lib','books12','yq20','wt']){    // 12-06 02:15修：wt入预热（旧版点写作区才冷拉=加载失败卡住·多次刷新才进——用户02:02报障根因）
     fetch('https://hyyyk0203.github.io/story-tree/j/mod/' + n + '.js', {cache:'no-store'}).then(r=>r.arrayBuffer()).then((b) => { MODTXT[n] = new TextDecoder().decode(b); }).catch(() => {});   // 12-03 16:18修：模块预热改主源直拉（gcore对@main分支缓存清不掉——竞速旧版赢=新旧来回闪的根）
   }
 }
@@ -334,6 +335,20 @@ function buildHome(){                          // 首页四卡（badge=IX计数�
     '<div class="card serif" onclick="go(\'#/' + c[4] + '\')"><div class="no">' + c[0] + '</div>'
     + '<div class="t">' + c[1] + '<span class="badge">' + c[3] + '</span></div>'
     + '<div class="d">' + c[2] + '</div><div class="arrow">进入 →</div></div>').join('');
+  fetchVer();                                   // 12-06 02:15版本行（用户拍板：首页最下·V9.0递增·只显示最新一次更新）——wtver.txt格式"9.0|更新说明"
+}
+function fetchVer(){
+  const el = $('#wtver'); if(!el) return;
+  const url = 'https://hyyyk0203.github.io/story-tree/j/wtver.txt';
+  fetch(url + '?ts=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then((t) => {
+    const i = t.indexOf('|');
+    el.innerHTML = i > 0 ? ('V' + t.slice(0, i).trim() + ' · ' + t.slice(i + 1).trim()) : '';
+  }).catch(() => {
+    fetch('https://cdn.jsdelivr.net/gh/hyyyk0203/story-tree@main/j/wtver.txt').then(r => r.text()).then((t) => {   // 主源败→jsdelivr兜底
+      const i = t.indexOf('|');
+      el.innerHTML = i > 0 ? ('V' + t.slice(0, i).trim() + ' · ' + t.slice(i + 1).trim()) : '';
+    }).catch(() => {});
+  });
 }
 
 /* ---- 启动：口令→KEY→索引→渲染 ---- */
