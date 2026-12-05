@@ -37,7 +37,8 @@ const WT_MAP = {mat:'mat_YQ2', loop:'loop_YQ2', story:'story_YQ2', intro:'intro_
 const WT_HEAD = {write:'', wt:'', w:'', mat:'mat', wmat:'mat', loop:'loop', wloop:'loop', story:'story', wstory:'story', intro:'intro', wintro:'intro', big:'big', wbig:'big'};
 async function wtData(lib){
   if(window.WTD[lib]) return window.WTD[lib];
-  try{ window.WTD[lib] = await decJSON('j/data/wt/' + WT_MAP[lib] + '.enc?v=' + (window.VER || 'v0')); }   // 12-06 03:40修：缓存键挂VER（旧版键无版本=sessionStorage旧数据永驻挡新数据=0卡渲染炸根因）
+  try{ const wv = await fetch('j/wtver.txt', {cache:'no-store'}).then(r => r.text()).then(t => (t.match(/(\d+\.\d+)/) || ['v0'])[0]).catch(() => 'v0');
+    window.WTD[lib] = await decJSON('j/data/wt/' + WT_MAP[lib] + '.enc?v=' + wv); }   // 12-06 04:35根治：缓存键挂wtver.txt独立版本（wt数据更新必升wtver=键必换新数据必拉——主VER拉取失败落v0致旧数据永驻的根因拔除）
   catch(e){ delete window.WTD[lib]; }        // 12-06 01:55修毒缓存：失败不存null（旧版null一缓存=永远'数据缓存中'只有字没框——用户01:48报障根因），删键下次进自动重拉
   return window.WTD[lib];
 }
