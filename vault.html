@@ -502,13 +502,14 @@ async function pullAll(){
 
 // ---------- hash路由：手机返回键=回上一级 ----------
 function go(h){ if(location.hash === h) route(); else location.hash = h; }
-let _wtLoading = false;
+let _wtLoading = false, _wtWant = null;
 function loadWt(sub){                    // 12-06 写作区：动态载wt.js（一库一文件·改写作区不动vault）
   if(window.MOD && window.MOD.wt){ window.MOD.wt.route(sub); return; }
+  _wtWant = sub;                          // 载入中再导航=记最后意图（锁竞态修复12-06）
   if(_wtLoading) return; _wtLoading = true;
-  const s = document.createElement('script'); s.src = 'j/mod/wt.js?v=' + (window.__wtv || 2);
-  s.onload = () => { _wtLoading = false; (window.MOD.wt ? window.MOD.wt.route(sub) : showSection('写作区', '', () => $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">模块载入异常</div>')); };
-  s.onerror = () => { _wtLoading = false; showSection('写作区', '', () => $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">模块载入失败（待部署）</div>'); };
+  const s = document.createElement('script'); s.src = 'j/mod/wt.js?v=' + (window.__wtv || 4);
+  s.onload = () => { _wtLoading = false; const w = _wtWant || sub; _wtWant = null; (window.MOD.wt ? window.MOD.wt.route(w) : showSection('写作区', () => $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">模块载入异常</div>')); };
+  s.onerror = () => { _wtLoading = false; showSection('写作区', () => $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">模块载入失败（待部署）</div>'); };
   document.body.appendChild(s);
 }
 function route(){
