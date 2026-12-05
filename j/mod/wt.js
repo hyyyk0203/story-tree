@@ -24,6 +24,7 @@ function wtSec(t, s, f){                       // 双壳showSection适配（v2�
 }
 window.MOD.wt = {
   route: async (p) => {
+    window.__wtKick = location.hash || '';          // 12-06 01:50修闪：记已渲染hash——自踢判重用（见文件末wtAutoKick）
     let head = p;
     if(Array.isArray(p)) head = p[0] || '';      // v2: parts.slice(1)
     head = String(head || '');
@@ -200,10 +201,10 @@ window.MOD.wt = {
 };
 
 /* wtAutoKick：v2异步时序兜底（12-06 01:40）——模块注册完400ms后自查hash，#/wt系列且页面仍空=主动渲染（幂等，v2正常route链不受影响） */
-setTimeout(function wtAutoKick(){
+setTimeout(function wtAutoKick(){     // 12-06 01:50修闪：route已为当前hash渲染过（__wtKick同值）=跳过——旧版无条件重渲染=用户报"点进去画面闪烁"根因
   try{
     const h = location.hash || '';
-    if(h.indexOf('#/wt') === 0){
+    if(h.indexOf('#/wt') === 0 && window.__wtKick !== h){
       const lib = h.replace('#/wt', '').split('/').filter(Boolean)[0] || '';
       window.MOD.wt.route([lib]);
     }
