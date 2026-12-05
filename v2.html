@@ -259,6 +259,13 @@ async function decMain(p){                      // 12-03第2步抓到架构级bu
   }catch(e){ return fetchAny(p); }             // 主源挂/超时才走镜像兜底
 }
 const MODTXT = {};                               // 模块文本内存缓存（进站预热放这——弱网点卡零等待）
+async function warmData(){                      // 12-06 02:45卡顿修：wt五数据进站后台预拉sessionStorage（旧版点卡才拉enc=每次卡零点几秒）
+  if(!window.KEY) return;
+  ['mat_YQ2','loop_YQ2','story_YQ2','intro_YQ2','big_YQ2'].forEach((n) => {
+    fetch('https://hyyyk0203.github.io/story-tree/j/data/wt/' + n + '.enc', {cache:'no-store'})
+      .then(r => r.arrayBuffer()).then((b) => { try{ sessionStorage.setItem('dk:j/data/wt/' + n + '.enc', b); }catch(e){} }).catch(() => {});
+  });
+}
 async function warmMods(){                      // 12-03 01:46修：TA实测0.1KB/s网络下script单源加载超时断——三源竞速后台预热进内存
   for(const n of ['tree','scan','cards','lib','books12','yq20','wt']){    // 12-06 02:15修：wt入预热（旧版点写作区才冷拉=加载失败卡住·多次刷新才进——用户02:02报障根因）
     fetch('https://hyyyk0203.github.io/story-tree/j/mod/' + n + '.js', {cache:'no-store'}).then(r=>r.arrayBuffer()).then((b) => { MODTXT[n] = new TextDecoder().decode(b); }).catch(() => {});   // 12-03 16:18修：模块预热改主源直拉（gcore对@main分支缓存清不掉——竞速旧版赢=新旧来回闪的根）
@@ -299,7 +306,8 @@ async function route(){
   if(head === 'dbt' || head === 'tree'){ head = 'grid'; }   if(head === 'yq'){ head = 'yq20'; } if(head === 'books'){ head = 'books12'; }   // 12-03 16:18：yq模块v6=yq5（新文件名——gcore旧缓存清不掉的根治）   // 12-03 09:41用户换名方案：#/tree与#/dbt全走grid新模块（全新URL=浏览器零缓存——同名tree.js被旧?v键缓存串线的根治）   // 12-03 02:32修：#/dbt跨书对照路由归tree模块（对照按钮在树内——head当独立模块找j/mod/dbt.js=模块加载失败）
   if(!MOD[head]){ try{ await loadMod(head); }catch(e){ if(!MOD[head]){          // 12-06 01:55修：竞速另一路已注册成功=不报失败（假警报根治）
       try{ await new Promise(r => setTimeout(r, 1500)); await loadMod(head); }  // 12-06 01:30修：一次竞速败≠判死——静等1.5s自动重试一轮再报
-      catch(e2){ if(!MOD[head]){ toast('模块加载失败：' + head); return; } } } } }
+      catch(e2){ return; } } } }
+   // 12-06 02:45用户拍板：删'模块加载失败'toast（能正常进=静默重试——删内层if后括号5→4）
   if(head === 'grid'){ if(MOD.grid && MOD.grid.route) await MOD.grid.route(parts, IX); } else if(MOD[head] && MOD[head].route) await MOD[head].route(parts.slice(1), IX);   // 12-03 09:41修闪根：await渲染完成——route返回时渲染已毕，回位scroll与渲染同帧paint（无先顶再闪跳）
   if(window.__sc !== null && window.__sc !== undefined){ scrollTo(0, window.__sc); window.__sc = null; }   // 渲染完同帧回原位（用户报'返回先顶再闪'的真根=渲染完才延时跳）
 }
@@ -368,6 +376,7 @@ async function boot(){
   await loadIndex(); await checkVer();          // 12-03 09:12逐行扫重构：索引+版本必须先定——VER未定就route=模块用旧ver键拉旧缓存（空壳窗）+版本未定TI拉旧键。根治'暴力测试空壳几率复现'
   route();                                       // 直渲当前hash页（12-03 09:12修：此前先渲主页再跳=每次刷新闪一下主页）
   warmMods();                                    // 进站预热（12-03 01:46弱网实测0.1KB/s——模块提前后台竞速进内存）
+  warmData();                                    // wt数据同步后台预拉（12-06 02:45卡顿修）
 }
 function gateShow(err){
   $('#gate').style.display = 'flex'; $('#app').style.display = 'none';

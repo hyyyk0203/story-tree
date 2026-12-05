@@ -90,8 +90,9 @@ window.MOD.wt = {
       const bar = document.createElement('div'); bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px';
       const frames = ['全部'].concat(d.frames.map(f => f.f));
       let selF = '全部';
-      const render = () => {
+      const render = () => {                  // 12-06 02:50卡顿修②：Fragment一次性插入（旧版逐appendChild=90卡90次reflow=点卡卡零点几秒）
         L.querySelectorAll('.wmat').forEach(e => e.remove());
+        const FR = document.createDocumentFragment();
         d.frames.forEach(fr => {
           if(selF !== '全部' && fr.f !== selF) return;
           const box = document.createElement('details'); box.className = 'wmat'; box.style.cssText = 'background:rgba(232,220,194,.05);border:1px solid rgba(201,169,97,.18);border-left:3px solid #c9a961;border-radius:6px;padding:12px 14px;margin-bottom:12px';
@@ -103,8 +104,9 @@ window.MOD.wt = {
               + '<div style="font-size:11.5px;color:#e8dcc2;margin-top:4px">原书实例（卡' + it.card + '）：' + it.ex + '</div></div>';
           });
           box.innerHTML = inner;
-          L.appendChild(box);
+          FR.appendChild(box);
         });
+        L.appendChild(FR);
       };
       frames.forEach(t => {
         const c = document.createElement('span'); c.className = 'tchip'; c.textContent = t;
@@ -138,8 +140,9 @@ window.MOD.wt = {
       bar.appendChild(mkLayer('对抗方式', ['名实对抗','误读对抗','模板对抗','自我对抗','量差对抗','断联对抗','位阶反转对抗','模型崩塌对抗','远闻对抗','暖位对抗'], v => { fS.adv = v; render(); }));
       L.appendChild(bar);
       const cnt = document.createElement('div'); cnt.style.cssText = 'font-size:11px;color:#9a8f78;margin-bottom:10px'; L.appendChild(cnt);
-      const render = () => {
+      const render = () => {                   // 12-06 02:50卡顿修②：Fragment化
         L.querySelectorAll('.wloop').forEach(e => e.remove());
+        const FR = document.createDocumentFragment();
         const sel = d.cards.filter(c => (!fS.e || c.e === fS.e) && (!fS.func || c.func === fS.func) && (!fS.adv || c.adv === fS.adv));
         cnt.innerHTML = '筛选出 <b style="color:#c9a961">' + sel.length + '</b> / ' + d.cards.length + ' 卡';
         sel.forEach(c => {
@@ -160,8 +163,9 @@ window.MOD.wt = {
             + '<div style="margin-top:8px;background:rgba(232,220,194,.04);border-left:2px solid #6d6353;border-radius:3px;padding:8px 10px">'
             + '<div style="font-size:11px;color:#9a8f78"><b>原文（' + c.ch + '·零省略）</b></div>'
             + '<div style="font-size:12px;color:#e8dcc2;margin-top:3px;line-height:1.7;white-space:pre-wrap">' + c.text + '</div></div>';
-          L.appendChild(box);
+          FR.appendChild(box);
         });
+        L.appendChild(FR);
       };
       render();
     });
