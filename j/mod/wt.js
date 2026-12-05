@@ -1,6 +1,6 @@
-/* wt.js 写作区（12-06 01:00 · 用户指令：首页第一卡改写作区→五入口）
-   碎片化：数据一库一文件（j/data/wt/{lib}_YQ2.enc·一本一文件·更新单点不动他库）
-   五入口：素材库(8框)/预期循环库(90卡新边界)/故事模型(9链)/导语分析/大故事模型(链路位大循环) */
+/* wt.js 写作区（12-06 01:15 v2双壳版）
+   双壳兼容：v2.html（三参showSection·route(parts,IX)·无_vq）+ vault.html（两参showSection·route(sub)）
+   碎片化：数据一库一文件（j/data/wt/{lib}_YQ2.enc·一本一文件·更新=新册文件不改旧册字节） */
 window.MOD = window.MOD || {};
 window.WTD = {};
 const WT_LIBS = [
@@ -11,16 +11,25 @@ const WT_LIBS = [
   ['big', '大故事模型', '链路上升功能位→整本大循环 · 顶格→恢复→维持→对抗→加注→清算→自我→终审→收卷 + 锚链']
 ];
 const WT_MAP = {mat:'mat_YQ2', loop:'loop_YQ2', story:'story_YQ2', intro:'intro_YQ2', big:'big_YQ2'};
+const WT_HEAD = {write:'', wt:'', w:'', mat:'mat', wmat:'mat', loop:'loop', wloop:'loop', story:'story', wstory:'story', intro:'intro', wintro:'intro', big:'big', wbig:'big'};
 async function wtData(lib){
   if(window.WTD[lib]) return window.WTD[lib];
-  try{ window.WTD[lib] = await decJSON('j/data/wt/' + WT_MAP[lib] + '.enc' + _vq); }
+  try{ window.WTD[lib] = await decJSON('j/data/wt/' + WT_MAP[lib] + '.enc'); }
   catch(e){ window.WTD[lib] = null; }
   return window.WTD[lib];
 }
+function wtSec(t, s, f){                       // 双壳showSection适配（v2三参/vault两参）
+  if(typeof showSection === 'function' && showSection.length === 3){ showSection(t, s, f); }
+  else{ showSection(t, () => { $('#sec-title').innerHTML = t; $('#sec-sub').textContent = s || ''; f(); }); }
+}
 window.MOD.wt = {
   route: async (p) => {
-    if(!p || p === 'w'){ window.MOD.wt.home(); return; }
-    const lib = p.replace('/','').split('/')[0].replace('w','');
+    let head = p;
+    if(Array.isArray(p)) head = p[0] || '';      // v2: parts.slice(1)
+    head = String(head || '');
+    const lib = WT_HEAD[head];
+    if(lib === undefined){ window.MOD.wt.home(); return; }
+    if(!lib){ window.MOD.wt.home(); return; }
     if(lib === 'mat'){ window.MOD.wt.mat(); return; }
     if(lib === 'loop'){ window.MOD.wt.loop(); return; }
     if(lib === 'story'){ window.MOD.wt.story(); return; }
@@ -29,20 +38,20 @@ window.MOD.wt = {
     window.MOD.wt.home();
   },
   home: () => {
-    showSection('写作区', () => { $('#sec-title').innerHTML = '写作<em>区</em>'; $('#sec-sub').textContent = '五入口 · 先跑一本（爱意尽失）· 分类+卡流'; 
+    wtSec('写作<em>区</em>', '五入口 · 先跑一本（爱意尽失）· 分类+卡流', () => {
       const L = $('#listview'); L.innerHTML = '';
       WT_LIBS.forEach(c => {
         const d = document.createElement('div'); d.className = 'card serif';
         d.innerHTML = '<div class="no">' + c[0] + '</div><div class="t">' + c[1] + '<span class="badge">' + (c[0]==='loop'?'90卡':c[0]==='mat'?'8框':c[0]==='story'?'9链':c[0]==='big'?'9位大循环':'导语') + '</span></div>'
           + '<div class="d">' + c[2] + '</div><div class="arrow">进入 →</div>';
-        d.onclick = () => go('#/w' + c[0]);
+        d.onclick = () => go('#/wt/' + c[0]);
         L.appendChild(d);
       });
     });
   },
   mat: async () => {
-    const d = await wtData('mat'); if(!d){ showSection('素材库', () => { $('#sec-sub').textContent=''; $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
-    showSection('素材库', () => { $('#sec-title').innerHTML = '素材<em>库</em> · 8框'; $('#sec-sub').textContent = d.book + ' · 去人名去无意义皆是素材 · 每框一卡'; 
+    const d = await wtData('mat'); if(!d){ wtSec('素材库', '数据缓存中', () => { $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    wtSec('素材<em>库</em> · 8框', d.book + ' · 去人名去无意义皆是素材 · 每框一卡', () => {
       const L = $('#listview'); L.innerHTML = '';
       const bar = document.createElement('div'); bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px';
       const frames = ['全部'].concat(d.frames.map(f => f.f));
@@ -73,8 +82,8 @@ window.MOD.wt = {
     });
   },
   loop: async () => {
-    const d = await wtData('loop'); if(!d){ showSection('预期循环库', () => { $('#sec-sub').textContent=''; $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
-    showSection('预期循环库', () => { $('#sec-title').innerHTML = '预期循环<em>库</em>'; $('#sec-sub').textContent = d.book + ' · 新边界90卡 · 错认×事实 + 功能位/对抗双标签'; 
+    const d = await wtData('loop'); if(!d){ wtSec('预期循环库', '数据缓存中', () => { $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    wtSec('预期循环<em>库</em>', d.book + ' · 新边界90卡 · 错认×事实 + 功能位/对抗双标签', () => {
       const L = $('#listview'); L.innerHTML = '';
       const mkLayer = (label, opts, cb) => {
         const lay = document.createElement('div'); lay.className = 'tlayer';
@@ -124,8 +133,8 @@ window.MOD.wt = {
     });
   },
   story: async () => {
-    const d = await wtData('story'); if(!d){ showSection('故事模型', () => { $('#sec-sub').textContent=''; $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
-    showSection('故事模型', () => { $('#sec-title').innerHTML = '故事<em>模型</em> · 链路9种'; $('#sec-sub').textContent = d.book + ' · 功能位序列走向 · 一段一链'; 
+    const d = await wtData('story'); if(!d){ wtSec('故事模型', '数据缓存中', () => { $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    wtSec('故事<em>模型</em> · 链路9种', d.book + ' · 功能位序列走向 · 一段一链', () => {
       const L = $('#listview'); L.innerHTML = '';
       d.links.forEach(l => {
         const box = document.createElement('div'); box.className = 'card serif'; box.style.marginBottom = '16px';
@@ -133,14 +142,14 @@ window.MOD.wt = {
           + '<div class="t">' + l.name + '<span class="badge">' + l.e + ' · ' + l.cards + '</span></div>'
           + '<div class="d">链走向：' + l.seq + '</div>'
           + '<div class="meta">' + l.desc + '</div><div class="arrow">链路位 · ' + l.band + '</div>';
-        box.onclick = () => go('#/wloop');
+        box.onclick = () => go('#/wt/loop');
         L.appendChild(box);
       });
     });
   },
   intro: async () => {
-    const d = await wtData('intro'); if(!d){ showSection('导语分析', () => { $('#sec-sub').textContent=''; $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
-    showSection('导语分析', () => { $('#sec-title').innerHTML = '导语<em>分析</em>'; $('#sec-sub').textContent = d.book + ' · ' + d.ch + ' · 单独研究位'; 
+    const d = await wtData('intro'); if(!d){ wtSec('导语分析', '数据缓存中', () => { $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    wtSec('导语<em>分析</em>', d.book + ' · ' + d.ch + ' · 单独研究位', () => {
       const L = $('#listview'); L.innerHTML = '';
       const box = document.createElement('div'); box.style.cssText = 'background:rgba(232,220,194,.05);border:1px solid rgba(201,169,97,.18);border-left:3px solid #c9a961;border-radius:6px;padding:14px;margin-bottom:12px';
       box.innerHTML = '<div style="font-size:11px;color:#c9a961"><b>导语原文</b></div>'
@@ -157,8 +166,8 @@ window.MOD.wt = {
     });
   },
   big: async () => {
-    const d = await wtData('big'); if(!d){ showSection('大故事模型', () => { $('#sec-sub').textContent=''; $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
-    showSection('大故事模型', () => { $('#sec-title').innerHTML = '大故事<em>循环模型</em>'; $('#sec-sub').textContent = d.book + ' · 链路上升功能位→整本一个大循环'; 
+    const d = await wtData('big'); if(!d){ wtSec('大故事模型', '数据缓存中', () => { $('#listview').innerHTML = '<div class="serif" style="padding:20px;color:var(--gold2)">数据缓存中…</div>'; }); return; }
+    wtSec('大故事<em>循环模型</em>', d.book + ' · 链路上升功能位→整本一个大循环', () => {
       const L = $('#listview'); L.innerHTML = '';
       const flow = document.createElement('div'); flow.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px';
       d.loop.forEach((b, i) => {
@@ -173,7 +182,7 @@ window.MOD.wt = {
         const c = document.createElement('div'); c.className = 'item serif';
         c.innerHTML = '<div class="dt">' + m.band + '<span class="badge">' + m.e + '</span></div>'
           + '<div class="dz">' + m.link + '　·　' + m.pai + '</div><div class="go">→</div>';
-        c.onclick = () => go('#/wloop');
+        c.onclick = () => go('#/wt/loop');
         L.appendChild(c);
       });
       const ah = document.createElement('div'); ah.style.cssText = 'margin-top:14px;font-size:11px;color:#c9a961'; ah.innerHTML = '<b>锚链</b>';

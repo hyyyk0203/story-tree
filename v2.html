@@ -326,6 +326,7 @@ function buildHome(){                          // 首页四卡（badge=IX计数�
     ['04','原文<em>库</em>','按入库时间归档 · 书名搜索 · 全文在线可读',
       n('lib') ? n('lib') + '本' : '等待入藏', 'lib'],
     ['05','典籍<em>书库</em>','学习讲故事的经典书籍 · txt/PDF在线读 · EPUB建设位','书架已立·待首批藏书', 'books'],
+    ['06','写作<em>区</em>','五入口：素材8框 · 循环90卡 · 故事模型 · 导语分析 · 大故事循环（新边界体系）','1本实测 · 90卡', 'wt'],
   ];
   $('#cards').innerHTML = C.map((c) =>
     '<div class="card serif" onclick="go(\'#/' + c[4] + '\')"><div class="no">' + c[0] + '</div>'
