@@ -83,86 +83,94 @@ window.MOD.wt = {
       });
     });
   },
-  mat: async () => {
+  mat: async () => {                       // V4：一类小分类一张卡·胶囊列同类·点胶囊出原文（12-06 03:30重跑）
     const d = await wtData('mat'); if(!d){ wtRetry('mat', '素材<em>库</em>'); return; }
-    wtSec('素材<em>库</em> · 8框', d.book + ' · 去人名去无意义皆是素材 · 每框一卡', () => {
+    wtSec('素材<em>库</em>', d.book + ' · 小分类一卡 · 点胶囊出原文', () => {
       const L = $('#listview'); L.innerHTML = '';
-      const bar = document.createElement('div'); bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px';
-      const frames = ['全部'].concat(d.frames.map(f => f.f));
-      let selF = '全部';
-      const render = () => {                  // 12-06 02:50卡顿修②：Fragment一次性插入（旧版逐appendChild=90卡90次reflow=点卡卡零点几秒）
-        L.querySelectorAll('.wmat').forEach(e => e.remove());
-        const FR = document.createDocumentFragment();
-        d.frames.forEach(fr => {
-          if(selF !== '全部' && fr.f !== selF) return;
-          const box = document.createElement('details'); box.className = 'wmat'; box.style.cssText = 'background:rgba(232,220,194,.05);border:1px solid rgba(201,169,97,.18);border-left:3px solid #c9a961;border-radius:6px;padding:12px 14px;margin-bottom:12px';
-          let inner = '<summary style="cursor:pointer;font-size:15px;color:#c9a961;font-weight:600">' + fr.f + '<span style="font-size:11px;color:#9a8f78;margin-left:8px">' + fr.desc + ' · ' + fr.items.length + '件</span></summary>';
-          fr.items.forEach(it => {
-            inner += '<div style="margin-top:10px;background:rgba(232,220,194,.04);border-left:2px solid #c58fb0;border-radius:3px;padding:8px 10px">'
-              + '<div style="font-size:13px;color:#e8dcc2"><b>' + it.name + '</b><span style="font-size:10.5px;color:#9a8f78;margin-left:6px">' + it.prop + '</span></div>'
-              + '<div style="font-size:11.5px;color:#9a8f78;margin-top:4px">对抗用法：' + it.use + '｜变体：' + it.vars + '</div>'
-              + '<div style="font-size:11.5px;color:#e8dcc2;margin-top:4px">原书实例（卡' + it.card + '）：' + it.ex + '</div></div>';
-          });
-          box.innerHTML = inner;
-          FR.appendChild(box);
+      const FR = document.createDocumentFragment();
+      d.cats.forEach(cat => {
+        const box = document.createElement('details'); box.className = 'wmat';
+        box.style.cssText = 'background:rgba(232,220,194,.05);border:1px solid rgba(201,169,97,.18);border-left:3px solid #c9a961;border-radius:6px;padding:12px 14px;margin-bottom:12px';
+        let h = '<summary style="cursor:pointer;font-size:15px;color:#c9a961;font-weight:600">' + cat.cat
+          + '<span style="font-size:11px;color:#9a8f78;margin-left:8px">' + cat.items.length + '件</span></summary>'
+          + '<div style="font-size:11px;color:#9a8f78;margin:6px 0 10px">标准：' + cat.std + '</div>';
+        h += '<div style="display:flex;flex-wrap:wrap;gap:6px">';
+        cat.items.forEach(it => {
+          h += '<span class="tchip mchip" data-src="' + (it.src||'').replace(/"/g,'') + '" data-card="' + it.card + '" style="cursor:pointer">' + it.v + '</span>';
         });
-        L.appendChild(FR);
-      };
-      frames.forEach(t => {
-        const c = document.createElement('span'); c.className = 'tchip'; c.textContent = t;
-        if(t === '全部') c.classList.add('on');
-        c.onclick = () => { selF = t; bar.querySelectorAll('.tchip').forEach(x => x.classList.remove('on')); c.classList.add('on'); render(); };
-        bar.appendChild(c);
+        h += '</div><div class="msrc" style="display:none;font-size:11.5px;color:#e8dcc2;background:rgba(232,220,194,.04);border-left:2px solid #c58fb0;border-radius:3px;padding:8px 10px;margin-top:10px"></div>';
+        box.innerHTML = h;
+        box.querySelectorAll('.mchip').forEach(ch => {
+          ch.onclick = (ev) => { ev.stopPropagation();
+            const src = box.querySelector('.msrc');
+            box.querySelectorAll('.mchip').forEach(x => x.classList.remove('on'));
+            if(src.style.display === 'block' && src.dataset.cur === ch.dataset.src){ src.style.display = 'none'; return; }
+            ch.classList.add('on');
+            src.style.display = 'block'; src.dataset.cur = ch.dataset.src;
+            src.innerHTML = '<b style="color:#c9a961">卡' + ch.dataset.card + ' 原文：</b>' + (ch.dataset.src || '（源数据未带原文——下轮补）');
+          };
+        });
+        FR.appendChild(box);
       });
-      L.appendChild(bar); render();
+      L.appendChild(FR);
     });
   },
-  loop: async () => {
+  loop: async () => {                      // V4：名分/实际·删收口·空不显·结构公式行·胶囊可点（12-06 03:30重跑）
     const d = await wtData('loop'); if(!d){ wtRetry('loop', '预期循环<em>库</em>'); return; }
-    wtSec('预期循环<em>库</em>', d.book + ' · 新边界90卡 · 错认×事实 + 功能位/对抗双标签', () => {
+    wtSec('预期循环<em>库</em>', d.book + ' · 90卡 · 名分/实际 + 结构公式', () => {
       const L = $('#listview'); L.innerHTML = '';
+      const fS = {e:null, adv:null, cutk:null};
+      const uniq = (arr) => arr.filter((v,i,a) => a.indexOf(v) === i);
       const mkLayer = (label, opts, cb) => {
         const lay = document.createElement('div'); lay.className = 'tlayer';
         lay.innerHTML = '<div class="tll">' + label + '</div><div class="tchips"></div>';
-        const box = lay.querySelector('.tchips');
+        const bx = lay.querySelector('.tchips');
         ['全部'].concat(opts).forEach(t => {
           const c = document.createElement('span'); c.className = 'tchip'; c.textContent = t;
           if(t === '全部') c.classList.add('on');
-          c.onclick = () => { box.querySelectorAll('.tchip').forEach(x => x.classList.remove('on')); c.classList.add('on'); cb(t === '全部' ? null : t); };
-          box.appendChild(c);
+          c.onclick = () => { bx.querySelectorAll('.tchip').forEach(x => x.classList.remove('on')); c.classList.add('on'); cb(t === '全部' ? null : t); };
+          bx.appendChild(c);
         });
         return lay;
       };
-      const fS = {e:null, func:null, adv:null};
       const bar = document.createElement('div'); bar.style.marginBottom = '14px';
-      bar.appendChild(mkLayer('段', ['E1','E2','E3','E4','E5','E6','E7','E8','E9'], v => { fS.e = v; render(); }));
-      bar.appendChild(mkLayer('功能位', ['决断位','落空位','逼应位','话术位','违背位','意外位','站队位','过渡位','内心判词位','收束件位','轻装位','施舍位','拒施位','暗器位','离场收束位','暖过渡位','暗伤链位','暖收位','安眠收位','前置触发位'], v => { fS.func = v; render(); }));
-      bar.appendChild(mkLayer('对抗方式', ['名实对抗','误读对抗','模板对抗','自我对抗','量差对抗','断联对抗','位阶反转对抗','模型崩塌对抗','远闻对抗','暖位对抗'], v => { fS.adv = v; render(); }));
+      bar.appendChild(mkLayer('段', uniq(d.cards.map(c => c.e)), v => { fS.e = v; render(); }));
+      bar.appendChild(mkLayer('对抗', uniq(d.cards.map(c => c.adv)), v => { fS.adv = v; render(); }));
+      bar.appendChild(mkLayer('切入', uniq(d.cards.map(c => c.cutk)), v => { fS.cutk = v; render(); }));
       L.appendChild(bar);
       const cnt = document.createElement('div'); cnt.style.cssText = 'font-size:11px;color:#9a8f78;margin-bottom:10px'; L.appendChild(cnt);
-      const render = () => {                   // 12-06 02:50卡顿修②：Fragment化
+      const render = () => {
         L.querySelectorAll('.wloop').forEach(e => e.remove());
         const FR = document.createDocumentFragment();
-        const sel = d.cards.filter(c => (!fS.e || c.e === fS.e) && (!fS.func || c.func === fS.func) && (!fS.adv || c.adv === fS.adv));
+        const sel = d.cards.filter(c => (!fS.e || c.e === fS.e) && (!fS.adv || c.adv === fS.adv) && (!fS.cutk || c.cutk === fS.cutk));
         cnt.innerHTML = '筛选出 <b style="color:#c9a961">' + sel.length + '</b> / ' + d.cards.length + ' 卡';
         sel.forEach(c => {
-          const box = document.createElement('details'); box.className = 'wloop'; box.style.cssText = 'background:rgba(232,220,194,.05);border:1px solid rgba(201,169,97,.18);border-left:3px solid #c9a961;border-radius:6px;padding:12px 14px;margin-bottom:10px';
-          box.innerHTML =
-            '<summary style="cursor:pointer"><span style="color:#b08d57;font-weight:600">卡' + c.n + '</span>'
-            + '<span style="color:#e8dcc2;margin-left:8px">' + c.title + '</span>'
-            + '<span style="font-size:11px;color:#c9a961;margin-left:8px">' + c.e + '·' + c.pai + '</span>'
-            + '<span style="font-size:10.5px;border:1px solid rgba(224,108,159,.5);border-radius:10px;padding:1px 8px;color:#e06c9f;margin-left:8px;white-space:nowrap">' + c.func + '</span>'
-            + '<span style="font-size:10.5px;border:1px solid rgba(127,184,201,.5);border-radius:10px;padding:1px 8px;color:#7fb8c9;margin-left:6px;white-space:nowrap">' + c.adv + '</span></summary>'
-            + '<div style="margin-top:9px;background:rgba(232,220,194,.04);border-left:2px solid #7fb8c9;border-radius:3px;padding:8px 10px">'
-            + '<div style="font-size:11px;color:#7fb8c9"><b>错认 × 事实（对抗本体）</b></div>'
-            + '<div style="font-size:12px;color:#e8dcc2;margin-top:4px;line-height:1.7">错认：' + c.mis + '<br>事实：' + c.fact + '</div></div>'
-            + '<div style="margin-top:6px;background:rgba(232,220,194,.04);border-left:2px solid #c9a961;border-radius:3px;padding:6px 10px;font-size:11px;color:#c9a961"><b>收口</b>：' + c.close + '</div>'
-            + '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;font-size:11px;color:#9a8f78">'
-            + '<div style="flex:1;min-width:140px;background:rgba(232,220,194,.04);border-left:2px solid #c58fb0;border-radius:3px;padding:6px 8px"><b style="color:#c58fb0">前置</b>：' + c.pre + '</div>'
-            + '<div style="flex:1;min-width:140px;background:rgba(232,220,194,.04);border-left:2px solid #e06c9f;border-radius:3px;padding:6px 8px"><b style="color:#e06c9f">切入</b>：' + c.cut + '｜代价：' + c.cost + '｜话术：' + c.talk + '｜锚：' + c.anchor + '</div></div>'
-            + '<div style="margin-top:8px;background:rgba(232,220,194,.04);border-left:2px solid #6d6353;border-radius:3px;padding:8px 10px">'
-            + '<div style="font-size:11px;color:#9a8f78"><b>原文（' + c.ch + '·零省略）</b></div>'
-            + '<div style="font-size:12px;color:#e8dcc2;margin-top:3px;line-height:1.7;white-space:pre-wrap">' + c.text + '</div></div>';
+          const box = document.createElement('details'); box.className = 'wloop';
+          box.style.cssText = 'background:rgba(232,220,194,.05);border:1px solid rgba(201,169,97,.18);border-left:3px solid #c9a961;border-radius:6px;padding:12px 14px;margin-bottom:10px';
+          let h = '<summary style="cursor:pointer;display:block">'
+            + '<span style="color:#b08d57;font-weight:600">卡' + c.n + '</span>'
+            + '<span style="color:#e8dcc2;margin:0 8px">' + c.t + '</span>'
+            + '<span class="tchip" data-k="e" style="margin-left:6px">' + c.e + '</span>'
+            + '<span class="tchip" data-k="adv" style="margin-left:4px">' + c.adv + '</span>';
+          if(c.anch) h += '<span style="font-size:10.5px;color:#c58fb0;margin-left:8px">◆' + c.anch + '</span>';
+          h += '</summary>';
+          h += '<div style="margin-top:8px;font-size:12.5px;line-height:1.9">'
+            + '<div>名分·<em style="color:#c9a961">' + c.mf + '</em></div>'
+            + '<div>实际·<span style="color:#e8dcc2">' + c.fact + '</span></div>';
+          if(c.maint && c.maint !== '—') h += '<div>维持·<span style="color:#9a8f78">' + c.maint + '</span></div>';
+          if(c.pre && c.pre.indexOf('无前置') !== 0) h += '<div>前置·<span style="color:#9a8f78">' + c.pre + '</span></div>';
+          h += '<div>切入·<span style="color:#9a8f78">' + c.cut + '</span>（' + c.cutk + '）</div>'
+            + '<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(201,169,97,.15)">结构公式：';
+          c.struct.forEach((su, i) => {
+            if(i > 0) h += '，';
+            h += '<span class="tchip gchip" style="margin:0 2px" data-mat="1" title="跳素材库">' + su.v + '</span>';
+          });
+          h += '</div></div>';
+          box.innerHTML = h;
+          box.querySelectorAll('summary .tchip').forEach(t => t.onclick = (ev) => { ev.stopPropagation();
+            const k = t.dataset.k, v = t.textContent;
+            fS[k] = (fS[k] === v) ? null : v; render(); });
+          box.querySelectorAll('.gchip').forEach(t => t.onclick = (ev) => { ev.stopPropagation(); go('#/wt/mat'); });
           FR.appendChild(box);
         });
         L.appendChild(FR);
