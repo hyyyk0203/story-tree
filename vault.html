@@ -481,6 +481,20 @@ function fastStart(){
     }, true);
   }
   buildHome(); route(); pullAll();
+  wtVerCheck();   // 12-06 更新提示条（用户三令：升ver+提示+数据三查缺一不许报完成）
+}
+function wtVerCheck(){
+  fetch('j/ver.txt?_t=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(v => {
+    v = v.trim(); if(!v) return;
+    const old = localStorage.getItem('cockpit_ver');
+    if(!old){ localStorage.setItem('cockpit_ver', v); return; }
+    if(old === v) return;
+    const bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:rgba(201,169,97,.95);color:#15130f;text-align:center;padding:8px 12px;font-size:13px;cursor:pointer;font-family:\'Songti SC\',\'Noto Serif SC\',serif';
+    bar.textContent = '〔 数据已更新 · v' + old + '→v' + v + ' 〕点击刷新加载新版 →';
+    bar.onclick = () => { localStorage.setItem('cockpit_ver', v); location.href = 'vault.html?v=' + v + location.hash; };
+    document.body.appendChild(bar);
+  }).catch(() => {});
 }
 async function pullAll(){
   if(window.__pulling || DATA._loaded) return; window.__pulling = true;
