@@ -120,7 +120,7 @@ window.MOD.wt = {
     const d = await wtData('loop'); if(!d){ wtRetry('loop', '预期循环<em>库</em>'); return; }
     wtSec('预期循环<em>库</em>', d.book + ' · 纯原文真跑 · ' + d.cards.length + '卡（进行中：导语+第1章前段）', () => {
       const L = $('#listview'); L.innerHTML = '';
-      const fS = {e:null, iat:null, cutk:null};
+      const fS = {e:null, iat:null, cutk:null, sk:null};
       const uniq = a => a.filter((v,i,x) => x.indexOf(v) === i);
       const mkLayer = (label, opts, cb) => {
         const lay = document.createElement('div'); lay.className = 'tlayer';
@@ -139,13 +139,14 @@ window.MOD.wt = {
       bar.appendChild(mkLayer('段', uniq(d.cards.map(c => c.e)), v => { fS.e = v; render(); }));
       bar.appendChild(mkLayer('信息位类型', iatypes, v => { fS.iat = v; render(); }));
       bar.appendChild(mkLayer('切入', uniq(d.cards.map(c => (c.cut.match(/^(时间|场景|事件|状态|内心|承接)/) || [''])[0])).filter(Boolean), v => { fS.cutk = v; render(); }));
+      bar.appendChild(mkLayer('技巧模型', uniq(d.cards.map(c => c.skill)), v => { fS.sk = v; render(); }));
       L.appendChild(bar);
       const cnt = document.createElement('div'); cnt.style.cssText = 'font-size:11px;color:#9a8f78;margin-bottom:10px'; L.appendChild(cnt);
       const chip = (txt, k, v) => '<span class="tchip kchip" data-k="' + k + '" data-v="' + (v || '') + '" style="margin:0 2px;cursor:pointer">' + txt + '</span>';
       const render = () => {
         L.querySelectorAll('.wloop').forEach(e => e.remove());
         const FR = document.createDocumentFragment();
-        const sel = d.cards.filter(c => (!fS.e || c.e === fS.e) && (!fS.iat || c.ia.a[0] === fS.iat || c.ia.b[0] === fS.iat) && (!fS.cutk || c.cut.indexOf(fS.cutk) === 0));
+        const sel = d.cards.filter(c => (!fS.e || c.e === fS.e) && (!fS.iat || c.ia.a[0] === fS.iat || c.ia.b[0] === fS.iat) && (!fS.cutk || c.cut.indexOf(fS.cutk) === 0) && (!fS.sk || c.skill === fS.sk));
         cnt.innerHTML = '筛选出 <b style="color:#c9a961">' + sel.length + '</b> / ' + d.cards.length + ' 卡 · 源=纯原文';
         sel.forEach(c => {
           const box = document.createElement('details'); box.className = 'wloop';
@@ -154,7 +155,7 @@ window.MOD.wt = {
           h += '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">';
           h += '<div style="flex:1;min-width:210px;background:rgba(232,220,194,.04);border-left:2px solid #c9a961;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#c9a961"><b>预期原文（预期开始→预期结束）</b></div><div style="font-size:12px;color:#e8dcc2;line-height:1.7;margin-top:4px;white-space:pre-wrap">' + c.exp + '</div></div>';
           h += '<div style="flex:1;min-width:210px;background:rgba(232,220,194,.04);border-left:2px solid #7fb8c9;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#7fb8c9"><b>信息位对抗</b></div><div style="font-size:12px;color:#e8dcc2;margin-top:4px">' + c.ia.a[0] + '：' + c.ia.a[1] + chip('⇄','ia',c.ia.a[0]) + '<br>' + c.ia.b[0] + '：' + c.ia.b[1] + chip('⇄','ia',c.ia.b[0]) + '</div></div>';
-          h += '<div style="flex:1;min-width:210px;background:rgba(232,220,194,.04);border-left:2px solid #e06c9f;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#e06c9f"><b>循环技巧</b></div><div style="font-size:12px;color:#e8dcc2;margin-top:4px">' + c.skill + '<br><span style="color:#9a8f78">收效：' + c.res + '</span></div></div>';
+          h += '<div style="flex:1;min-width:210px;background:rgba(232,220,194,.04);border-left:2px solid #e06c9f;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#e06c9f"><b>循环技巧</b> <span class="tchip kchip" data-k="sk" data-v="' + c.skill + '" style="cursor:pointer">⇄</span></div><div style="font-size:12.5px;color:#c9a961;margin-top:4px;font-weight:600">' + c.skill + '</div><div style="font-size:11.5px;color:#e8dcc2;margin-top:3px">' + (c.skillx||'') + '</div><div style="font-size:11px;color:#9a8f78;margin-top:4px">收效：' + c.res + '</span></div></div>';
           h += '</div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">';
           if(c.anchor) h += '<div style="flex:2;min-width:210px;background:rgba(232,220,194,.04);border-left:2px solid #d4a017;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#d4a017"><b>锚点句</b></div><div style="font-size:12px;color:#e8dcc2;margin-top:3px">' + c.anchor + '</div></div>';
           if(c.pre && c.pre.indexOf('无前置') !== 0) h += '<div style="flex:1;min-width:160px;background:rgba(232,220,194,.04);border-left:2px solid #c58fb0;border-radius:3px;padding:8px 10px"><div style="font-size:11px;color:#c58fb0"><b>前置位</b></div><div style="font-size:12px;color:#e8dcc2;margin-top:3px">' + c.pre + '</div></div>';

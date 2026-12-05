@@ -303,7 +303,8 @@ async function route(){
   const parts = (location.hash || '#/home').replace('#/', '').split('/');
   let head = parts[0] || 'home';   // 12-03 09:41修：let（grid换名重赋——const版=Assignment to constant variable炸全路由=dbt/树全不渲的真根）
   if(head === 'home'){ showHome(); return; }
-  if(head === 'dbt' || head === 'tree'){ head = 'grid'; }   if(head === 'yq'){ head = 'yq20'; } if(head === 'books'){ head = 'books12'; }   // 12-03 16:18：yq模块v6=yq5（新文件名——gcore旧缓存清不掉的根治）   // 12-03 09:41用户换名方案：#/tree与#/dbt全走grid新模块（全新URL=浏览器零缓存——同名tree.js被旧?v键缓存串线的根治）   // 12-03 02:32修：#/dbt跨书对照路由归tree模块（对照按钮在树内——head当独立模块找j/mod/dbt.js=模块加载失败）
+  if(head === 'dbt' || head === 'tree'){ head = 'grid'; }   if(head === 'books'){ head = 'books12'; }
+  if(head === 'yq' || head === 'yq20'){ location.hash = '#/wt/loop'; return; }   // 12-06 04:55用户拍板：预期构建入口=循环库（原yq树下线）   // 12-03 16:18：yq模块v6=yq5（新文件名——gcore旧缓存清不掉的根治）   // 12-03 09:41用户换名方案：#/tree与#/dbt全走grid新模块（全新URL=浏览器零缓存——同名tree.js被旧?v键缓存串线的根治）   // 12-03 02:32修：#/dbt跨书对照路由归tree模块（对照按钮在树内——head当独立模块找j/mod/dbt.js=模块加载失败）
   if(!MOD[head]){ try{ await loadMod(head); }catch(e){ if(!MOD[head]){          // 12-06 01:55修：竞速另一路已注册成功=不报失败（假警报根治）
       try{ await new Promise(r => setTimeout(r, 1500)); await loadMod(head); }  // 12-06 01:30修：一次竞速败≠判死——静等1.5s自动重试一轮再报
       catch(e2){ return; } } } }
@@ -328,8 +329,8 @@ function showSection(title, sub, fill){         // 二级页统一入口（全�
 function buildHome(){                          // 首页四卡（badge=IX计数，索引到货即亮）
   const n = (k) => (IX && IX[k] && IX[k].length) || 0;
   const C = [
-    ['01','预期<em>构建</em>','七本合并一棵树 · 带位→目的→族→手法 · 预备拍/锚点步骤/前置联动/标错',
-      '七本 · 442卡', 'yq'],   // 12-03 10:14用户拍板：分类数用'类'（2类·1335拍——'本'是书数歧义）
+    ['01','预期<em>构建</em>','纯原文预期循环卡 · 折叠三卡 · 信息位对抗⇄类型调度 · 循环技巧模型 · 锚点句',
+      '爱意尽失 · 真跑中', 'wt/loop'],   // 12-06 04:55用户拍板：循环库搬入预期构建入口（原yq树清空下线——历史在git随时召回））
     ['02','每日<em>扫榜</em>','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新',
       n('scan') ? n('scan') + '晚存档' : '等待入藏', 'scan'],
     ['03','拆文<em>库</em>','V32拍卡在线研读 · 拍级四槽 × 场级升维',
@@ -337,7 +338,6 @@ function buildHome(){                          // 首页四卡（badge=IX计数�
     ['04','原文<em>库</em>','按入库时间归档 · 书名搜索 · 全文在线可读',
       n('lib') ? n('lib') + '本' : '等待入藏', 'lib'],
     ['05','典籍<em>书库</em>','学习讲故事的经典书籍 · txt/PDF在线读 · EPUB建设位','书架已立·待首批藏书', 'books'],
-    ['06','写作<em>区</em>','五入口：素材8框 · 循环90卡 · 故事模型 · 导语分析 · 大故事循环（新边界体系）','1本实测 · 90卡', 'wt'],
   ];
   $('#cards').innerHTML = C.map((c) =>
     '<div class="card serif" onclick="go(\'#/' + c[4] + '\')"><div class="no">' + c[0] + '</div>'
