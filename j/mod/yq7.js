@@ -13,12 +13,12 @@ const BANDD = {'蓄虐带':'伤害戏·起程→执行之间','引爆带':'秘�
 const DWO = ['起程型','复走型','执行型','登程型','切断型','终格宣言型','新生活开摆型','幸福大节点型','幸福终格型'];
 async function ensureYQ(bi){
   if(window.YQD[bi]) return window.YQD[bi];
-  const p = 'j/data/yq/' + (YQMAP[bi] || 'YQ09') + '.enc?v=34';
+  const p = 'j/data/yq/' + (YQMAP[bi] || 'YQ09') + '.enc?v=' + (typeof VER !== 'undefined' ? VER : 34);   // 12-05修：v=34写死=ver.txt升号后用户端缓存永远旧数据（更新失败的根因之一）——改用v2壳的VER（j/ver.txt驱动，ver升=缓存键变=新数据自动穿）
   try{ window.YQD[bi] = await decJSON(p); }catch(e){ window.YQD[bi] = null; }
   return window.YQD[bi];
 }
 async function ensureAll(){
-  for(let i = 0; i < 7; i++) await ensureYQ(i);
+  await Promise.all([0,1,2,3,4,5,6].map(ensureYQ));   // 12-05修：串行逐本await=7个enc依次排队拉取（537KB逐个等）=预期构建加载慢的真凶——改7本并行拉取，一轮往返全到
   if(window.YQBM.length) return;
   for(let i = 0; i < 7; i++){
     const d = window.YQD[i]; if(!d || !d.cards) continue;
