@@ -197,3 +197,14 @@ window.MOD.wt = {
     });
   }
 };
+
+/* wtAutoKick：v2异步时序兜底（12-06 01:40）——模块注册完400ms后自查hash，#/wt系列且页面仍空=主动渲染（幂等，v2正常route链不受影响） */
+setTimeout(function wtAutoKick(){
+  try{
+    const h = location.hash || '';
+    if(h.indexOf('#/wt') === 0){
+      const lib = h.replace('#/wt', '').split('/').filter(Boolean)[0] || '';
+      window.MOD.wt.route([lib]);
+    }
+  }catch(e){}
+}, 400);
