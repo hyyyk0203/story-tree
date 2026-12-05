@@ -296,7 +296,7 @@ async function route(){
   let head = parts[0] || 'home';   // 12-03 09:41修：let（grid换名重赋——const版=Assignment to constant variable炸全路由=dbt/树全不渲的真根）
   if(head === 'home'){ showHome(); return; }
   if(head === 'dbt' || head === 'tree'){ head = 'grid'; }   if(head === 'yq'){ head = 'yq20'; } if(head === 'books'){ head = 'books12'; }   // 12-03 16:18：yq模块v6=yq5（新文件名——gcore旧缓存清不掉的根治）   // 12-03 09:41用户换名方案：#/tree与#/dbt全走grid新模块（全新URL=浏览器零缓存——同名tree.js被旧?v键缓存串线的根治）   // 12-03 02:32修：#/dbt跨书对照路由归tree模块（对照按钮在树内——head当独立模块找j/mod/dbt.js=模块加载失败）
-  if(!MOD[head]){ try{ await loadMod(head); }catch(e){ toast('模块加载失败：' + head); return; } }
+  if(!MOD[head]){ try{ await loadMod(head); }catch(e){ if(!MOD[head]){ toast('模块加载失败：' + head); return; } } }   // 12-06 01:55修：竞速另一路已注册成功=不报失败（假警报根治）
   if(head === 'grid'){ if(MOD.grid && MOD.grid.route) await MOD.grid.route(parts, IX); } else if(MOD[head] && MOD[head].route) await MOD[head].route(parts.slice(1), IX);   // 12-03 09:41修闪根：await渲染完成——route返回时渲染已毕，回位scroll与渲染同帧paint（无先顶再闪跳）
   if(window.__sc !== null && window.__sc !== undefined){ scrollTo(0, window.__sc); window.__sc = null; }   // 渲染完同帧回原位（用户报'返回先顶再闪'的真根=渲染完才延时跳）
 }
