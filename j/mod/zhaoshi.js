@@ -20,7 +20,8 @@ MOD.zhaoshi = {
     const on = this.f[k] === v;
     return '<span class="tchip' + (on ? ' on' : '') + '" onclick="MOD.zhaoshi.pick(\'' + k + '\',' + (v === undefined ? 'undefined' : "'" + v + "'") + ')">' + v + (n !== undefined && v !== undefined ? '<span class="tn">' + n + '</span>' : '') + '</span>';
   },
-  allChip(k, n){ return this.chip(k, undefined, n).replace('undefined', '全部'); },
+  allChip(k, n){ const on = this.f[k] === undefined;
+    return '<span class="tchip' + (on ? ' on' : '') + '" onclick="MOD.zhaoshi.pick(\'' + k + '\',undefined)">全部' + (n !== undefined ? '<span class="tn">' + n + '</span>' : '') + '</span>'; },
   pick(k, v){ if(v === undefined || this.f[k] === v) delete this.f[k]; else this.f[k] = v; this.render(); },
   render(){
     const D = this.D, self = this;
