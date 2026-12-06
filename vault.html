@@ -543,6 +543,7 @@ function route(){
     const need = {tree:'beats'}; if(!((DATA.beats || []).length)){ showSection('缓存中', () => {}); return; }
     dbtView(bi, bn, ax); return;
   }
+  if(head === 'zhaoshi'){ showSection('出招接招库', renderZhaoshi); return; }   // 12-06 出招接招库（iframe挂静态页·墨金风）
   if(head === 'write' || /^w(mat|loop|story|intro|big)$/.test(head)){ loadWt(head); return; }   // 12-06 写作区五入口（wt.js独立mod·碎片化）
   if(head === 'home'){ showHome(); return; }
   if(head === 'tree'){
@@ -613,6 +614,7 @@ function buildHome(){
     ['02','每日扫榜','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新，按日期归档', scOk ? DATA.scan.length + '日存档' : '扫榜缓存中…','进入','scan'],
     ['03','拆文库','V32拍卡在线研读 · 拍级四槽（事件/天平/预期/账本）× 场级升维', cdOk ? nscenes + '场' : '拆文缓存中…','研读','cards'],
     ['04','原文库','按入库时间归档 · 书名关键词搜索 · 全文在线可读', lbOk ? total + '本' : '原文缓存中…','读','lib'],
+    ['05','出招接招库','赛道入口 · 招式卡 / 谱系 / 规律 三层研读 · 原文对照 · 行号可查', '2赛道 · 19招 · 7谱 · 10规律','进入','zhaoshi'],
   ];
   $('#cards').innerHTML = C.map(c =>
     '<div class="card serif" data-go="#/' + c[5] + '"><div class="no">' + c[0] + '</div>'
@@ -627,6 +629,13 @@ function renderTree(){
   $('#sec-sub').textContent = '7本 ' + (DATA.tags ? (DATA.tags.entries.length + (DATA.tags.bookletEntries ? DATA.tags.bookletEntries.length : 0)) : 0) + '条 · 追妻火葬场行为素材库 · 点条目展开原文';
   const L = $('#listview'); L.innerHTML = '';
   const f = document.createElement('iframe'); f.className = 'treeframe'; f.src = TREEURL;
+  L.appendChild(f);
+}
+function renderZhaoshi(){
+  $('#sec-title').innerHTML = '出招<em>接招</em>库';
+  $('#sec-sub').textContent = '赛道入口 · 招式卡 / 谱系 / 规律 · 原文对照研读';
+  const L = $('#listview'); L.innerHTML = '';
+  const f = document.createElement('iframe'); f.className = 'treeframe'; f.src = 'zhaoshi.html';
   L.appendChild(f);
 }
 function renderScanList(){
