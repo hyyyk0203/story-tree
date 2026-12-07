@@ -371,7 +371,8 @@ async function boot(){
   KEY = await derive(stored);
   $('#gate').style.display = 'none'; $('#app').style.display = 'block';   // 12-03修bug2：先渲染后取数（刷新黑屏根治——渲染永不等网络）
   $('#sec-title').innerHTML = '载入<em>中</em>…'; $('#sec-sub').textContent = '';
-  await loadIndex(); await checkVer();          // 12-03 09:12逐行扫重构：索引+版本必须先定——VER未定就route=模块用旧ver键拉旧缓存（空壳窗）+版本未定TI拉旧键。根治'暴力测试空壳几率复现'
+  await loadIndex(); await checkVer(); checkWtver();   // 12-07 21:57用户令：wtver升版也toast（更新提示扩为全版本触发）
+                                             // 12-03 09:12逐行扫重构：索引+版本必须先定——VER未定就route=模块用旧ver键拉旧缓存（空壳窗）+版本未定TI拉旧键。根治'暴力测试空壳几率复现'
   route();                                       // 直渲当前hash页（12-03 09:12修：此前先渲主页再跳=每次刷新闪一下主页）
   warmMods();                                    // 进站预热（12-03 01:46弱网实测0.1KB/s——模块提前后台竞速进内存）
   warmData();                                    // wt数据同步后台预拉（12-06 02:45卡顿修）
@@ -400,6 +401,20 @@ async function loadIndex(){                      // 索引3KB：秒到；数据�
     const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
     IX = JSON.parse(new TextDecoder().decode(pt)); window._dver = IX.dver || '20'; }   // 12-03 15:48修bug：_dver=数据版本戳（TB/TI等未变数据文件固定键=继续热缓存）
   catch(e){ IX = {beats:[], scan:[], cards:[], lib:[]}; }
+}
+async function checkWtver(){                    // 12-07 21:57用户令：更新提示扩大范围——wtver每次升版也toast（原仅数据ver变才提示）
+  try{
+    let b;
+    try{ const ctl = new AbortController(); const t1 = setTimeout(() => ctl.abort(), 10000);
+      const r = await fetch(SOURCES[0] + 'j/wtver.txt?ts=' + Date.now(), {signal: ctl.signal, cache: 'no-store'});
+      clearTimeout(t1); if(!r.ok) throw new Error('http' + r.status); b = await r.arrayBuffer();
+    }catch(e){ b = await fetchAny('j/wtver.txt', true); }
+    const v = (new TextDecoder().decode(b).match(/(\d+\.\d+)/) || [''])[0];
+    if(!v) return;
+    const seen = localStorage.getItem('wtverSeen');
+    if(v !== seen && !window._wtToasted){ window._wtToasted = 1; toast('网站已更新 · V' + v); }   // 首访记基准版·之后每次升版必提示（一会话一提示防刷屏）
+    localStorage.setItem('wtverSeen', v);
+  }catch(e){}
 }
 async function checkVer(){                       // 12-03 ver戳：后台协商数据版本——变了自动拉新索引刷新（原链接永久有效·用户铁律）
   try{                                          // 12-06 01:30修：ver.txt改主源优先+失败三源竞速（旧版单主源fetch失败即静默吞=用户报"没更新提示"的代码根因）
