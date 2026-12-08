@@ -1,85 +1,143 @@
-/* 拆文库模块（2026-12-03 01:38用户拍板：场详情渲染照搬旧版vault模板——用户认证舒服那套）
-   结构：IX.cards = [{f:'C01.enc', name:'爱意离港', nv:40}]——一本一册、旧册永不改 */
-const hl = s => String(s).replace(/【([^】]+)】/g, '<b>【$1】</b>');   // 【】加粗高亮（旧版同款）
+/* 拆文库模块 v2 —— 分析报告库（2026-12-08 V32拍卡退役·新体系上线）
+   三级浏览：#/cards 仓库列表 → #/cards/<r> 报告列表 → #/cards/<r>/<t> 报告逐条研读
+   数据：j/data/anrl/ 三级碎片——v.txt(库版本号·明文·库索引的缓存键源) + ix.enc(库索引)
+        + <仓库>/<报告>.enc（一报告一enc·AES-GCM·m7b3ascb派生·报告缓存键=内容hash存于索引行）
+   增量铁律：新仓库/新报告 = 新enc + 索引行（产线：shared/分析报告库产线/gen_anrl.py），
+        本模块零结构改动——按索引行渲染，未来情节仓/技巧仓/新书报告自动出现。
+   展示：站点原生样式逐条呈现（类别分组 · 原文对照 + 要点 + 分析） */
 MOD.cards = {
-  cache: {},
-  route(parts, IX){
-    if(parts.length >= 2 && /^\d+$/.test(parts[0]) && /^\d+$/.test(parts[1])) return this.scene(+parts[0], +parts[1]);
-    if(parts.length && /^\d+$/.test(parts[0])) return this.book(+parts[0]);
-    this.list();
+  cache: {}, IX: null, IXV: null,
+  esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); },
+  ln(a){ if(!a || !a.length) return '';
+    if(a.length === 1) return '行' + a[0];
+    const out = []; for(let i = 0; i < a.length; i++){                       /* 连续行号折叠为区间 */
+      if(i > 0 && a[i] === a[i-1] + 1){ if(out[out.length-1] !== '–') out.push('–'); }
+      else out.push(String(a[i]));
+    }
+    return '行' + out.join('').replace(/–/g, '-'); },
+
+  async route(parts){
+    if(!await this.loadIx()){ this.fail('库索引拉取失败'); return; }
+    const r = parts.length && /^\d+$/.test(parts[0]) ? +parts[0] : null;
+    if(r == null || !this.IX.repos[r]) return this.list();
+    if(parts.length < 2 || !/^\d+$/.test(parts[1])) return this.rlist(r);
+    const t = +parts[1];
+    if(!this.IX.repos[r].reports[t]){ toast('报告不存在'); return this.rlist(r); }
+    return this.report(r, t);
   },
-  list(){
-    const cards = (IX && IX.cards) || [];
-    showSection('拆文<em>库</em>', 'V32拍卡在线研读 · 拍级四槽 × 场级升维 · 原生网页渲染', (L) => {
-      if(!cards.length){ L.innerHTML = '<div class="tempty">拆文库暂未入藏——册子入藏后此处即现</div>'; return; }
-      cards.forEach((c, i) => {
+
+  async loadIx(){                                /* v.txt(明文库版本号) → 索引enc缓存键 → decJSON */
+    if(this.IX && this.IXV != null) return true;
+    try{
+      const v = await this.fetchText('j/data/anrl/v.txt');
+      if(v == null || v !== this.IXV){                                          /* 库版本号变=重拉索引 */
+        this.IX = await decJSON('j/data/anrl/ix.enc?vs=' + v);
+        this.IXV = v; this.cache = {};
+      }
+      return true;
+    }catch(e){ return false; }
+  },
+  async fetchText(p){                            /* 明文小文件：主源no-store直拉（fetchVer同款模式） */
+    const ctl = new AbortController(); const t1 = setTimeout(() => ctl.abort(), 10000);
+    try{ const r = await fetch('https://hyyyk0203.github.io/story-tree/' + p + '?ts=' + Date.now(),
+        {signal: ctl.signal, cache: 'no-store'});
+      clearTimeout(t1); if(!r.ok) throw new Error('http' + r.status);
+      return (await r.text()).trim();
+    }catch(e){ clearTimeout(t1); return null; }
+  },
+
+  fail(msg){
+    showSection('拆文<em>库</em>', '分析报告库 · 小仓库分级浏览', (L) => {
+      L.innerHTML = '<div class="tempty">' + this.esc(msg) + '</div>'
+        + '<div class="endcap serif" onclick="MOD.cards.retry()"><span>〔 重试 〕</span></div>';
+    });
+  },
+  retry(){ this.IX = null; this.IXV = null; this.route([]); },
+
+  list(){                                        /* —— 一级：仓库列表 —— */
+    showSection('拆文<em>库</em>', '分析报告库 · ' + this.IX.repos.length + '仓在库 · 新仓库持续建设中', (L) => {
+      this.IX.repos.forEach((rp, i) => {
+        const n = rp.reports.length;
         const d = document.createElement('div'); d.className = 'item serif';
-        d.innerHTML = '<div class="dt" style="min-width:40px">V32</div>'
-          + '<div class="dz">《' + c.name + '》全书拍卡</div>'
-          + '<div class="dz" style="flex:0">' + (c.nv || 0) + '场</div><div class="go">研读 →</div>';
+        d.innerHTML = '<div class="dt" style="min-width:40px">仓' + String(i+1).padStart(2,'0') + '</div>'
+          + '<div class="dz">' + this.esc(rp.name) + (rp.desc ? ' · ' + this.esc(rp.desc) : '') + '</div>'
+          + '<div class="dz" style="flex:0;font-size:11.5px;color:var(--dim)">' + n + '报告</div><div class="go">进入 →</div>';
         d.onclick = () => go('#/cards/' + i);
         L.appendChild(d);
       });
+      const tip = document.createElement('div'); tip.className = 'tempty';
+      tip.textContent = '—— 情节仓 · 技巧仓 建设中，新仓库 = 新索引行自动入列 ——';
+      L.appendChild(tip);
     });
   },
-  async book(i){
-    let b = this.cache['b' + i];
-    if(!b){ try{ b = await decJSON('j/data/cards/' + IX.cards[i].f); this.cache['b' + i] = b; }catch(e){ b = null; } }
-    showSection('拆文<em>库</em> · ' + (IX.cards[i].name || ''), 'V32全书拍卡 · ' + (b ? b.scenes.length : (IX.cards[i].nv || 0)) + '场 · 点场进拍卡研读', (L) => {
-      if(!b){ L.innerHTML = '<div class="tempty">该册拉取失败</div>'
-        + '<div class="endcap serif" onclick="MOD.cards.book(' + i + ')"><span>〔 重试 〕</span></div>'; return; }
-      b.scenes.forEach((sc, si) => {
+
+  rlist(r){                                      /* —— 二级：仓库内报告列表 —— */
+    const rp = this.IX.repos[r];
+    showSection('拆文<em>库</em> · ' + this.esc(rp.name), this.esc(rp.desc || '') + ' · ' + rp.reports.length + '份报告', (L) => {
+      rp.reports.forEach((t, ti) => {
         const d = document.createElement('div'); d.className = 'item serif';
-        d.innerHTML = '<div class="dt" style="min-width:48px">场' + String(sc.no).padStart(2, '0') + '</div>'
-          + '<div class="dz" style="flex:1">《' + (sc['题'] || '') + '》</div>'
-          + '<div class="dz" style="flex:0;font-size:11.5px;color:var(--dim)">' + (sc['规格'] || '') + '</div><div class="go">→</div>';
-        d.onclick = () => go('#/cards/' + i + '/' + si);
+        d.innerHTML = '<div class="dt" style="min-width:52px">' + this.esc(t.book || '') + '</div>'
+          + '<div class="dz">' + this.esc(t.title) + '</div>'
+          + '<div class="dz" style="flex:0;font-size:11.5px;color:var(--dim)">' + (t.count || 0) + '条</div><div class="go">研读 →</div>';
+        d.onclick = () => go('#/cards/' + r + '/' + ti);
         L.appendChild(d);
       });
     });
   },
-  async scene(i, si){
-    let b = this.cache['b' + i];
-    if(!b){ try{ b = await decJSON('j/data/cards/' + IX.cards[i].f); this.cache['b' + i] = b; }catch(e){ b = null; } }
-    const sc = b && b.scenes[si]; if(!sc){ toast('场不存在'); return; }
-    showSection('拆文<em>库</em> · ' + (IX.cards[i].name || '') + ' · 场' + String(sc.no).padStart(2, '0'),
-      '《' + (sc['题'] || '') + '》 · ' + (sc['规格'] || ''), (L, V) => {
+
+  async report(r, ti){                           /* —— 三级：报告逐条研读（127条·类别分组·原文对照+要点+分析）—— */
+    const rp = this.IX.repos[r], t = rp.reports[ti];
+    let D = this.cache[r + '/' + ti];
+    if(!D){
+      try{ D = await decJSON('j/data/anrl/' + t.file + '?vs=' + t.vs); this.cache[r + '/' + ti] = D; }
+      catch(e){ toast('报告拉取失败，重试中'); return this.report(r, ti); }
+    }
+    showSection('拆文<em>库</em> · ' + this.esc(rp.name), this.esc(t.title) + ' · ' + this.esc(t.brief || ''), (L, V) => {
       L.style.display = 'none'; V.style.display = 'block';
-      let html = '<div class="scenehead serif"><div class="st">场' + String(sc.no).padStart(2, '0') + ' 《' + (sc['题'] || '') + '》</div>'
-        + '<div class="sm">' + (sc['场景'] || '') + '</div></div><div class="rule" style="margin:18px 0"></div>';
-      if(sc['镜头'] && sc['镜头'].length){
-        html += '<div class="og-title serif">原文全景 · 镜头流</div>';
-        sc['镜头'].forEach((m) => {
-          const no = m[0], type = m[1] || '', text = m[3] || '', la = m[4] || '', ta = m[5] || '';
-          html += '<div class="og-row"><div class="og-meta"><span class="og-no serif">镜' + no + '</span>'
-            + (type ? '<span class="og-type">' + type + '</span>' : '') + '</div>'
-            + '<div class="og-text serif">' + text + '</div>'
-            + (la ? '<div class="og-la">▸ ' + la + '</div>' : '')
-            + (ta ? '<div class="og-ta">◆ ' + ta + '</div>' : '')
+      let h = '<div class="scenehead serif"><div class="st">' + this.esc(D.title) + '</div>'
+        + '<div class="sm">' + this.esc(D.brief || '') + '</div></div><div class="rule" style="margin:18px 0"></div>';
+
+      /* —— 报告底账（人物与口径信息）—— */
+      const M = D.meta || {};
+      const mkeys = ['女主', '主要人物', '题材', '行号体系', '来源', '核对方法'];
+      h += '<div class="lvl"><div class="lt2">报告底账</div>';
+      mkeys.forEach((k) => { if(M[k]) h += '<div class="kv"><div class="kk">' + this.esc(k) + '</div><div class="vv">' + this.esc(M[k]) + '</div></div>'; });
+      Object.keys(M).forEach((k) => { if(mkeys.indexOf(k) < 0) h += '<div class="kv"><div class="kk">' + this.esc(k) + '</div><div class="vv">' + this.esc(M[k]) + '</div></div>'; });
+      h += '</div>';
+
+      /* —— 逐条研读：按类别分组（原文对照 ▸要点 ◆分析）—— */
+      (D.cats || []).forEach((c) => {
+        const its = D.items.filter((x) => x['类别'] === c.name);
+        h += '<div class="og-title serif" style="margin-top:34px">' + this.esc(c.name)
+          + ' <span style="letter-spacing:1px;font-size:11px">' + its.length + '条</span></div>';
+        its.forEach((it) => {
+          h += '<div class="og-row"><div class="og-meta"><span class="og-no serif">' + this.esc(it['编号']) + '</span>'
+            + (it['细分'] ? '<span class="og-type">' + this.esc(it['细分']) + '</span>' : '')
+            + (it['行号'] ? '<span class="og-type">' + this.esc(this.ln(it['行号'])) + '</span>' : '')
             + '</div>';
+          (it['原文'] || []).forEach((tx) => { h += '<div class="og-text serif">' + this.esc(tx) + '</div>'; });
+          if(it['要点']) h += '<div class="og-la">▸ ' + this.esc(it['要点']) + '</div>';
+          if(it['分析']) h += '<div class="og-ta">◆ ' + this.esc(it['分析']) + '</div>';
+          h += '</div>';
         });
-      }
-      if(sc.beats && sc.beats.length){
-        html += '<div class="og-title serif" style="margin-top:34px">拍级 · 招式说明书</div>';
-        sc.beats.forEach((bt) => {
-          html += '<div class="beat"><div class="bh"><div class="bn serif">拍' + bt.n + '</div>'
-            + '<div class="bt2">' + (bt['类型'] || '') + '</div><div class="by">行' + (bt['行'] || '') + '</div></div>';
-          for(const k of ['事件', '天平', '预期', '账本']){
-            if(bt[k]) html += '<div class="slot"><div class="sk serif">' + k + '</div><div class="sv">' + hl(bt[k]) + '</div></div>';
-          }
-          html += '</div>';
+      });
+
+      /* —— 附录：分章覆盖 —— */
+      if(D.chapters && D.chapters.length){
+        h += '<div class="lvl" style="margin-top:30px"><div class="lt2">分章覆盖</div>';
+        D.chapters.forEach((ch) => {
+          h += '<div class="kv"><div class="kk">' + this.esc(ch['章节']) + '</div><div class="vv">'
+            + this.esc(ch['行区间']) + ' · ' + (ch['条目数'] || 0) + '条 · 命中' + (ch['命中行数'] || 0) + '/' + (ch['区间行数'] || 0) + '行</div></div>';
         });
+        h += '</div>';
       }
-      if(sc['升维'] && sc['升维'].length){
-        html += '<div class="lvl"><div class="lt2">场级升维 · 组合战报</div>';
-        sc['升维'].forEach((kv) => { html += '<div class="kv"><div class="kk">' + kv[0] + '</div><div class="vv">' + hl(kv[1]) + '</div></div>'; });
-        html += '</div>';
-      }
-      html += '<div class="endcap serif" style="display:flex;gap:34px;justify-content:center">'
-        + (si > 0 ? '<span onclick="go(\'#/cards/' + i + '/' + (si - 1) + '\')">〔 上一场 〕</span>' : '')
-        + '<span onclick="history.back()">〔 场列表 〕</span>'
-        + (si < b.scenes.length - 1 ? '<span onclick="go(\'#/cards/' + i + '/' + (si + 1) + '\')">〔 下一场 〕</span>' : '') + '</div>';
-      V.innerHTML = html;
+
+      h += '<div class="endcap serif" style="display:flex;gap:34px;justify-content:center">'
+        + (ti > 0 ? '<span onclick="go(\'#/cards/' + r + '/' + (ti-1) + '\')">〔 上一份 〕</span>' : '')
+        + '<span onclick="go(\'#/cards/' + r + '\')">〔 报告列表 〕</span>'
+        + (ti < rp.reports.length - 1 ? '<span onclick="go(\'#/cards/' + r + '/' + (ti+1) + '\')">〔 下一份 〕</span>' : '')
+        + '</div>';
+      V.innerHTML = h;
     });
   }
 };
