@@ -79,7 +79,7 @@ MOD.repo = {
       IX.repos.forEach(rp => {
         h += '<div class="repo" style="--c:' + (rp.c || '#B4433A') + '">'
           + (rp.pending ? '<span class="rpend">待拍板 ' + rp.pending + '</span>' : '')
-          + '<div class="rh3"><span class="rbadge" style="background:' + (rp.c || '#B4433A') + '">' + this.esc(rp.badge) + '</span>' + this.esc(rp.name) + '</div>'
+          + '<div class="rh3" data-act="goRepo" data-key="' + rp.id + '"><span class="rbadge" style="background:' + (rp.c || '#B4433A') + '">' + this.esc(rp.badge) + '</span>' + this.esc(rp.name) + '<span class="rgo">→</span></div>'
           + '<div class="rduty">' + this.mk(rp.duty) + '</div><ul>';
         (rp.cats || []).forEach(c => {
           h += '<li>' + (c.file ? '<span data-act="goCat" data-key="' + rp.id + '/' + c.id + '" class="catlink">' + this.esc(c.name) + '</span>' : '<span class="catdim">' + this.esc(c.name) + '</span>')
@@ -321,6 +321,9 @@ MOD.repo = {
 #repoRoot .repo{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c,#B4433A);border-radius:10px;padding:14px 16px 12px;position:relative}
 #repoRoot .repo.ext{border:1.5px dashed var(--line);border-left:1.5px dashed var(--line);background:transparent}
 #repoRoot .rh3{font-size:15px;font-weight:700;color:var(--paper);display:flex;align-items:center;gap:7px;margin-bottom:5px}
+#repoRoot .repo[data-act]>.rh3{cursor:pointer}
+#repoRoot .repo[data-act]>.rh3:active{opacity:.75}
+#repoRoot .rgo{margin-left:auto;color:var(--gold2);font-size:13px;opacity:.85}
 #repoRoot .rbadge{color:#fff;font-size:11.5px;border-radius:5px;padding:1px 8px;letter-spacing:1px}
 #repoRoot .rpend{position:absolute;top:10px;right:12px;background:rgba(176,122,42,.14);color:#B07A2A;border:1px solid rgba(176,122,42,.4);font-size:10px;border-radius:10px;padding:0 8px}
 #repoRoot .rduty{font-size:11.5px;color:var(--dim);line-height:1.75;margin-bottom:8px}
