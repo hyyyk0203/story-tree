@@ -333,6 +333,7 @@ function buildHome(){                          // 首页四卡（badge=IX计数�
     ['03','原文<em>库</em>','按入库时间归档 · 书名搜索 · 全文在线可读',
       n('lib') ? n('lib') + '本' : '等待入藏', 'lib'],
     ['04','典籍<em>书库</em>','学习讲故事的经典书籍 · txt/PDF在线读 · EPUB建设位','书架已立·待首批藏书', 'books'],
+    ['05','体系<em>馆</em>','三层体系五件套 · 拆书研读＋写作装配出剧情卡 · 独立数据域','29位·模型7·写法132', 'sys'],
   ];
   $('#cards').innerHTML = C.map((c) =>
     '<div class="card serif" onclick="go(\'#/' + c[4] + '\')"><div class="no">' + c[0] + '</div>'
