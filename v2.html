@@ -264,7 +264,7 @@ async function warmData(){                      // 12-06 02:45卡顿修：wt五�
   // 13.4大扫除：wt五数据已随循环库下线，预热清空（历史：12-06 02:45卡顿修引入）
 }
 async function warmMods(){                      // 12-03 01:46修：TA实测0.1KB/s网络下script单源加载超时断——三源竞速后台预热进内存
-  for(const n of ['scan','cards','lib','books12']){    // 13.4大扫除：tree/yq20/wt下线出预热（历史：12-06 02:15修曾入wt）
+  for(const n of ['scan','cards','lib','books12','repo']){    // 13.8库上站：repo入预热（历史：12-06 02:15修曾入wt）
     fetch('https://hyyyk0203.github.io/story-tree/j/mod/' + n + '.js', {cache:'no-store'}).then(r=>r.arrayBuffer()).then((b) => { MODTXT[n] = new TextDecoder().decode(b); }).catch(() => {});   // 12-03 16:18修：模块预热改主源直拉（gcore对@main分支缓存清不掉——竞速旧版赢=新旧来回闪的根）
   }
 }
@@ -334,6 +334,7 @@ function buildHome(){                          // 首页四卡（badge=IX计数�
       n('lib') ? n('lib') + '本' : '等待入藏', 'lib'],
     ['04','典籍<em>书库</em>','学习讲故事的经典书籍 · txt/PDF在线读 · EPUB建设位','书架已立·待首批藏书', 'books'],
     ['05','体系<em>馆</em>','三层体系五件套 · 拆书研读＋写作装配出剧情卡 · 独立数据域','29位·模型7·写法132', 'sys'],
+    ['06','模型<em>总库</em>','大仓库 → 小仓库 → 二级分类 → 卡 · 叙事模型/技巧/解法/事件 · 首仓：叙事模型库','四段式·卡墙6', 'repo'],
   ];
   $('#cards').innerHTML = C.map((c) =>
     '<div class="card serif" onclick="go(\'#/' + c[4] + '\')"><div class="no">' + c[0] + '</div>'
