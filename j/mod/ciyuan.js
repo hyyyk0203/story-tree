@@ -161,7 +161,7 @@ MOD.ciyuan = {
     const head = '《'+this.META[this.CUR].book+'》词元校对 · '+this.META[this.CUR].label+' · '+this.META[this.CUR].status+' · 共'+ids.length+'行修改';
     if(ids.length===0) return head+'\n（无修改）';
     return head + '\n' + ids.map(i=>{
-      const e = EDITS[i], parts = [];
+      const e = EDITS[this.CUR][i], parts = [];
       if('scene' in e) parts.push('景：'+(this.baseVal(i,'scene')||'（原空）')+' → '+(e['scene']||'（清空）'));
       if('plot' in e) parts.push('剧：'+(this.baseVal(i,'plot')||'（原空）')+' → '+(e['plot']||'（清空）'));
       return '行'+this.DATA[this.CUR][i][0]+'｜'+parts.join(' ； ');
