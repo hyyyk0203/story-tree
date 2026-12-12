@@ -123,6 +123,7 @@ MOD.ciyuan = {
       if(EDITS[this.CUR] && EDITS[this.CUR][i]){ delete EDITS[this.CUR][i][t]; if(Object.keys(EDITS[this.CUR][i]).length===0) delete EDITS[this.CUR][i]; }
     } else {
       if(!EDITS[this.CUR]) EDITS[this.CUR] = {};
+      if(!EDITS[this.CUR][i]) EDITS[this.CUR][i] = {};
       EDITS[this.CUR][i][t] = nv;
     }
     localStorage.setItem('ciyuan_edits_v3', JSON.stringify(EDITS));
