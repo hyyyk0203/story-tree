@@ -3,22 +3,61 @@
    功能：原文×词元左右一行对一行 · 景/剧双轨 · 逗号隔开 · AI初筛+人工复核 · localStorage持久 · 一键导出本轮修改
    流程：AI筛→作者改（黄标留痕）→导出发回→合并进enc→重推 */
 MOD.ciyuan = {
-  DATA: null, META: null,
+  IX: null, DATA: {}, META: {}, CUR: null,
   async route(parts, IX){
-    if(!this.DATA){
-      try{
-        const d = await decJSON('j/data/ciyuan/C01.enc?vs=1');
-        this.DATA = d.rows; this.META = {book: d.book, range: d.range};
-      }catch(e){ toast('词元数据加载失败'); return; }
+    if(!this.IX){
+      try{ this.IX = await decJSON('j/data/ciyuan/IX.enc?vs=3'); }catch(e){ toast('词元索引加载失败'); return; }
     }
-    this.main();
+    const bk = parts[0], pid = parts[1];
+    if(!bk) return this.bookList();
+    if(!pid) return this.partList(bk);
+    return this.proof(bk, pid);
   },
-  main(){
+  bookList(){
     const M = this;
-    showSection('词元<em>校对</em>', M.META.book + ' · ' + M.META.range + ' · ' + M.DATA.length + '行 · 上＝场景 下＝剧情 · 逗号隔开 · 点行修改 · 保存自动跳下一格', (L, V) => {
+    showSection('词元<em>校对</em>', '原文×词元 · 景/剧双轨 · AI初筛+人工复核 · 选书进入', (L, V) => {
+      const wrap = document.createElement('div'); wrap.className = 'cywrap';
+      wrap.innerHTML = M.IX.books.map(b => `
+        <div class="cybook" onclick="go('#/ciyuan/${b.bk}')">
+          <div class="cybook-t">《${b.t}》<span class="cybadge">${b.total}行 · ${b.parts.length}分章</span></div>
+          <div class="cybook-d">${b.parts.map(p => p.label + '(' + (p.status === '已校准' ? '✓已校' : '未校') + ')').join(' · ')}</div>
+          <div class="cyarrow">进入 →</div>
+        </div>`).join('');
+      L.appendChild(wrap);
+    });
+  },
+  partList(bk){
+    const b = this.IX.books.find(x => x.bk === bk);
+    if(!b){ toast('书不存在'); return; }
+    showSection('词元<em>校对</em>', '《' + b.t + '》 · 全本' + b.total + '行 · 点分章进入校对', (L, V) => {
+      const wrap = document.createElement('div'); wrap.className = 'cywrap';
+      wrap.innerHTML = `<div class="cyback" onclick="go('#/ciyuan')">← 返回书架</div>` + b.parts.map(p => `
+        <div class="cypart" onclick="go('#/ciyuan/${bk}/${p.id}')">
+          <div class="cypart-t">${p.label}<span class="cybadge ${p.status === '已校准' ? 'ok' : ''}">${p.status}</span></div>
+          <div class="cybook-d">行${p.lo}-${p.hi} · ${p.n}行</div>
+          <div class="cyarrow">校对 →</div>
+        </div>`).join('');
+      L.appendChild(wrap);
+    });
+  },
+  async proof(bk, pid){
+    const b = this.IX.books.find(x => x.bk === bk);
+    const p = b && b.parts.find(x => x.id === pid);
+    if(!p){ toast('分章不存在'); return; }
+    if(!this.DATA[pid]){
+      try{
+        const d = await decJSON('j/data/ciyuan/' + p.f + '?vs=3');
+        this.DATA[pid] = d.rows;
+      }catch(e){ toast('分章数据加载失败'); return; }
+    }
+    this.META[pid] = {book: b.t, bk: bk, label: p.label, status: p.status};
+    const M = this;
+    showSection('词元<em>校对</em>', '《' + b.t + '》' + p.label + ' · ' + p.n + '行 · ' + p.status + ' · 上＝场景 下＝剧情 · 逗号隔开 · 点行修改 · 保存自动跳下一格', (L, V) => {
       const wrap = document.createElement('div'); wrap.className = 'cywrap';
       wrap.innerHTML = `
         <div class="cybar">
+          <div class="cyback" onclick="go('#/ciyuan/${bk}')">← 分章列表</div>
+          <span class="cybadge ${p.status === '已校准' ? 'ok' : ''}">${p.status}</span>
           <span class="cystat" id="cyStat"></span>
           <button class="cybtn cypri" onclick="MOD.ciyuan.openExport()">一键导出修改</button>
           <button class="cybtn" onclick="MOD.ciyuan.clearEdits()">清空本轮修改</button>
@@ -28,13 +67,14 @@ MOD.ciyuan = {
           <tbody id="cyTb"></tbody>
         </table></div>`;
       L.appendChild(wrap);
+      M.CUR = pid;
       M.render();
     });
   },
   render(){
     const M = this;
     let html = '';
-    M.DATA.forEach((row,i)=>{
+    M.DATA[M.CUR].forEach((row,i)=>{
       const [no,src,bs,bp] = row;
       const sCh = M.isChanged(i,'scene'), pCh = M.isChanged(i,'plot');
       html += '<tr><td class="cyno">'+no+'</td><td class="cysrc">'+esc(src)+'</td>'
@@ -44,7 +84,7 @@ MOD.ciyuan = {
         + '</td></tr>';
     });
     document.getElementById('cyTb').innerHTML = html;
-    const n = Object.keys(EDITS).length;
+    const n = Object.keys(EDITS[M.CUR] || {}).length;
     const el = document.getElementById('cyStat');
     if(el) el.textContent = n>0 ? '已修改 '+n+' 行' : '尚未修改';
   },
@@ -67,7 +107,7 @@ MOD.ciyuan = {
       + '<div class="cyeditbar">'
       + '<button class="cybtn cypri cysm" onclick="event.stopPropagation();MOD.ciyuan.commitEdit(true)">✓ 保存·下一个</button>'
       + '<button class="cybtn cysm" onclick="event.stopPropagation();MOD.ciyuan.cancelEdit()">✕ 取消</button>'
-      + '<span class="cyhint">行'+this.DATA[i][0]+' · '+label+' · 逗号隔开 · Ctrl+Enter保存</span></div>';
+      + '<span class="cyhint">行'+this.DATA[this.CUR][i][0]+' · '+label+' · 逗号隔开 · Ctrl+Enter保存</span></div>';
     const ta = urow.querySelector('.cyeditor');
     ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
     ta.onkeydown = e => { if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); this.commitEdit(true); } };
@@ -80,31 +120,31 @@ MOD.ciyuan = {
     CYEDI = {i:-1, t:null};
     const base = this.baseVal(i,t);
     if(nv === base){
-      if(EDITS[i]){ delete EDITS[i][t]; if(Object.keys(EDITS[i]).length===0) delete EDITS[i]; }
+      if(EDITS[this.CUR] && EDITS[this.CUR][i]){ delete EDITS[this.CUR][i][t]; if(Object.keys(EDITS[this.CUR][i]).length===0) delete EDITS[this.CUR][i]; }
     } else {
-      if(!EDITS[i]) EDITS[i] = {};
-      EDITS[i][t] = nv;
+      if(!EDITS[this.CUR]) EDITS[this.CUR] = {};
+      EDITS[this.CUR][i][t] = nv;
     }
-    localStorage.setItem('ciyuan_edits_v2', JSON.stringify(EDITS));
+    localStorage.setItem('ciyuan_edits_v3', JSON.stringify(EDITS));
     this.render();
-    if(saveJump && i+1 < this.DATA.length) this.startEdit(i+1, t);
+    if(saveJump && i+1 < this.DATA[this.CUR].length) this.startEdit(i+1, t);
   },
   cancelEdit(){ CYEDI = {i:-1, t:null}; this.render(); },
   clearEdits(){
     if(!confirm('清空本轮全部修改（恢复AI初筛版）？')) return;
-    EDITS = {}; localStorage.removeItem('ciyuan_edits_v2'); this.render(); toast('已清空');
+    EDITS = {}; localStorage.setItem('ciyuan_edits_v3', JSON.stringify(EDITS)); this.render(); toast('已清空');
   },
-  baseVal(i,t){ return t==='scene' ? this.DATA[i][2] : this.DATA[i][3]; },
-  curVal(i,t){ const e = EDITS[i]; return (e && (t in e)) ? e[t] : this.baseVal(i,t); },
-  isChanged(i,t){ const e = EDITS[i]; return !!(e && (t in e)); },
+  baseVal(i,t){ return t==='scene' ? this.DATA[this.CUR][i][2] : this.DATA[this.CUR][i][3]; },
+  curVal(i,t){ const e = EDITS[this.CUR] && EDITS[this.CUR][i]; return (e && (t in e)) ? e[t] : this.baseVal(i,t); },
+  isChanged(i,t){ const e = EDITS[this.CUR] && EDITS[this.CUR][i]; return !!(e && (t in e)); },
   openExport(){
-    const ids = Object.keys(EDITS).map(Number).sort((a,b)=>a-b);
+    const ids = Object.keys(EDITS[this.CUR] || {}).map(Number).sort((a,b)=>a-b);
     const body = document.getElementById('cyExpBody');
     if(ids.length===0){ body.innerHTML = '<div class="cyexpl">本轮没有修改。点击右侧「景/剧」行进行修改，保存后再导出。</div>'; }
     else {
       body.innerHTML = ids.map(i=>{
-        const e = EDITS[i];
-        let out = '<div class="cyexpl"><b>行'+this.DATA[i][0]+'</b>〔'+esc(this.DATA[i][1].slice(0,16))+'…〕';
+        const e = EDITS[this.CUR][i];
+        let out = '<div class="cyexpl"><b>行'+this.DATA[this.CUR][i][0]+'</b>〔'+esc(this.DATA[this.CUR][i][1].slice(0,16))+'…〕';
         if('scene' in e) out += '<br><span class="cyulab sc">景</span>'+(this.baseVal(i,'scene')?'<span class="cyold">'+esc(this.baseVal(i,'scene'))+'</span> → ':'（原空）→ ')+(e['scene']===''?'（清空）':esc(e['scene']));
         if('plot' in e) out += '<br><span class="cyulab pl">剧</span>'+(this.baseVal(i,'plot')?'<span class="cyold">'+esc(this.baseVal(i,'plot'))+'</span> → ':'（原空）→ ')+(e['plot']===''?'（清空）':esc(e['plot']));
         return out+'</div>';
@@ -114,14 +154,14 @@ MOD.ciyuan = {
   },
   closeExport(){ document.getElementById('cyMask').classList.remove('show'); },
   expText(){
-    const ids = Object.keys(EDITS).map(Number).sort((a,b)=>a-b);
-    const head = '《'+this.META.book+'》词元校对 · '+this.META.range+' · 共'+ids.length+'行修改';
+    const ids = Object.keys(EDITS[this.CUR] || {}).map(Number).sort((a,b)=>a-b);
+    const head = '《'+this.META[this.CUR].book+'》词元校对 · '+this.META[this.CUR].label+' · '+this.META[this.CUR].status+' · 共'+ids.length+'行修改';
     if(ids.length===0) return head+'\n（无修改）';
     return head + '\n' + ids.map(i=>{
       const e = EDITS[i], parts = [];
       if('scene' in e) parts.push('景：'+(this.baseVal(i,'scene')||'（原空）')+' → '+(e['scene']||'（清空）'));
       if('plot' in e) parts.push('剧：'+(this.baseVal(i,'plot')||'（原空）')+' → '+(e['plot']||'（清空）'));
-      return '行'+this.DATA[i][0]+'｜'+parts.join(' ； ');
+      return '行'+this.DATA[this.CUR][i][0]+'｜'+parts.join(' ； ');
     }).join('\n');
   },
   copyExp(){
@@ -134,13 +174,13 @@ MOD.ciyuan = {
     const blob = new Blob([this.expText()], {type:'text/plain;charset=utf-8'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = '词元校对_' + this.META.book + '_' + this.META.range + '.txt';
+    a.download = '词元校对_' + this.META[this.CUR].book + '_' + this.META[this.CUR].label + '.txt';
     a.click(); URL.revokeObjectURL(a.href);
   }
 };
 /* 模块级状态 */
 let EDITS = {}, CYEDI = {i:-1, t:null};
-try { EDITS = JSON.parse(localStorage.getItem('ciyuan_edits_v2') || '{}'); } catch(e) { EDITS = {}; }
+try { EDITS = JSON.parse(localStorage.getItem('ciyuan_edits_v3') || '{}'); } catch(e) { EDITS = {}; }
 function fbCopy(t){
   const ta = document.createElement('textarea');
   ta.value = t; document.body.appendChild(ta); ta.select();
@@ -152,6 +192,15 @@ function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
 (function(){
   const css = document.createElement('style');
   css.textContent = `
+  .cybook{padding:14px 16px;border:1px solid var(--line,#d9d2c0);border-radius:8px;margin:10px 0;cursor:pointer;background:var(--card,#fffdf8)}
+  .cybook:hover,.cypart:hover{border-color:var(--gold2,#c9962e)}
+  .cybook-t,.cypart-t{font-size:16px;font-weight:600;color:var(--tx,#2d2a24);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .cybook-d{font-size:12px;color:var(--dim,#8a8272);margin-top:6px;line-height:1.7}
+  .cyarrow{font-size:12px;color:var(--gold2,#c9962e);margin-top:6px}
+  .cypart{padding:13px 16px;border:1px solid var(--line,#d9d2c0);border-radius:8px;margin:10px 0;cursor:pointer;background:var(--card,#fffdf8)}
+  .cybadge{display:inline-block;font-size:11px;border-radius:10px;padding:2px 10px;border:1px solid var(--line,#d9d2c0);color:var(--dim,#8a8272);font-weight:400}
+  .cybadge.ok{background:#e2eee6;color:#3a6b4f;border-color:#b7d4c2}
+  .cyback{display:inline-block;font-size:12px;color:var(--gold2,#c9962e);cursor:pointer;margin-right:6px}
   .cybar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
   .cystat{font-size:13px;color:var(--gold2, #c9962e);font-weight:600}
   .cybtn{border:1px solid var(--line,#d9d2c0);background:transparent;color:var(--tx,#2d2a24);padding:7px 16px;border-radius:6px;font-size:14px;cursor:pointer}
