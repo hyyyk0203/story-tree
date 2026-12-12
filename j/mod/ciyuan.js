@@ -151,6 +151,8 @@ MOD.ciyuan = {
         return out+'</div>';
       }).join('');
     }
+    document.getElementById('cyExpSel').value = this.expText();
+    document.getElementById('cyExpSel').style.display = 'none';
     document.getElementById('cyMask').classList.add('show');
   },
   closeExport(){ document.getElementById('cyMask').classList.remove('show'); },
@@ -167,19 +169,29 @@ MOD.ciyuan = {
   },
   copyExp(){
     const t = this.expText();
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(t).then(()=>toast('已复制'),()=>fbCopy(t));
-    } else fbCopy(t);
+    const sel = document.getElementById('cyExpSel');
+    const done = ()=>toast('已复制 ' + idsLen() + ' 行');
+    const fail = ()=>{ sel.style.display = 'block'; sel.focus(); sel.select(); toast('自动复制不可用——文字已全选，请长按选区复制'); };
+    const tryExec = ()=>{
+      try{
+        sel.style.display = 'block'; sel.value = t; sel.focus(); sel.select();
+        if(document.execCommand('copy')){ sel.style.display = 'none'; done(); return; }
+        fail();
+      }catch(e){ fail(); }
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+      navigator.clipboard.writeText(t).then(done, tryExec);
+    } else tryExec();
   },
-  downloadExp(){
-    const blob = new Blob([this.expText()], {type:'text/plain;charset=utf-8'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = '词元校对_' + this.META[this.CUR].book + '_' + this.META[this.CUR].label + '.txt';
-    a.click(); URL.revokeObjectURL(a.href);
-  }
+  selAll(){
+    const sel = document.getElementById('cyExpSel');
+    sel.style.display = 'block'; sel.focus(); sel.select();
+    toast('已全选——长按选区复制');
+  },
+
 };
 /* 模块级状态 */
+function idsLen(){ return Object.keys(EDITS[MOD.ciyuan.CUR] || {}).length; }
 let EDITS = {}, CYEDI = {i:-1, t:null};
 try { EDITS = JSON.parse(localStorage.getItem('ciyuan_edits_v3') || '{}'); } catch(e) { EDITS = {}; }
 function fbCopy(t){
@@ -243,8 +255,9 @@ function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
   mask.className = 'cymask'; mask.id = 'cyMask';
   mask.onclick = function(ev){ if(ev.target===mask) MOD.ciyuan.closeExport(); };
   mask.innerHTML = '<div class="cypanel"><h2>本轮修改导出（只含有更改的格子）</h2><div class="cyexpbody" id="cyExpBody"></div>'
+    + '<textarea id="cyExpSel" readonly style="display:none;width:92%;height:180px;margin:0 4%;padding:8px;font-size:13px;font-family:monospace;border:1px solid var(--line,#d9d2c0);border-radius:6px;background:var(--bg,#fff);color:var(--tx,#2d2a24)"></textarea>'
     + '<div class="cyfoot"><button class="cybtn cypri" onclick="MOD.ciyuan.copyExp()">复制全部</button>'
-    + '<button class="cybtn" onclick="MOD.ciyuan.downloadExp()">下载txt</button>'
+    + '<button class="cybtn" onclick="MOD.ciyuan.selAll()">全选文本</button>'
     + '<button class="cybtn" onclick="MOD.ciyuan.closeExport()">关闭</button></div></div>';
   document.body.appendChild(mask);
 })();
