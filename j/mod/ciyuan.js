@@ -97,6 +97,7 @@ MOD.ciyuan = {
   },
   startEdit(i,t){
     if(CYEDI.i===i && CYEDI.t===t) return;
+    _cyLastSel = '';
     if(CYEDI.i>=0) this.commitEdit(false);
     CYEDI = {i, t};
     const val = this.curVal(i,t);
@@ -130,7 +131,7 @@ MOD.ciyuan = {
     this.render();
     if(saveJump && i+1 < this.DATA[this.CUR].length) this.startEdit(i+1, t);
   },
-  cancelEdit(){ CYEDI = {i:-1, t:null}; this.render(); },
+  cancelEdit(){ CYEDI = {i:-1, t:null}; _cyLastSel = ''; this.render(); },
   clearEdits(){
     if(!confirm('清空本轮全部修改（恢复AI初筛版）？')) return;
     EDITS = {}; localStorage.setItem('ciyuan_edits_v3', JSON.stringify(EDITS)); this.render(); toast('已清空');
@@ -192,6 +193,38 @@ MOD.ciyuan = {
 };
 /* 模块级状态 */
 function idsLen(){ return Object.keys(EDITS[MOD.ciyuan.CUR] || {}).length; }
+/* ---- 划选摘字（方案B）：编辑态时左侧原文系统选词→自动加入右格 ---- */
+let _cySelTimer = null, _cyLastSel = '';
+function cyInsertSel(sel){
+  const ta = document.getElementById('cyEd');
+  if(!ta) return;
+  const pos = ta.selectionStart || ta.value.length;
+  const before = ta.value.slice(0, pos).replace(/\s+$/, '');
+  const addComma = before !== '' && !/[，,]$/.test(before);
+  const ins = (addComma ? '，' : '') + sel;
+  const end = ta.selectionEnd || pos;
+  ta.value = ta.value.slice(0, pos) + ins + ta.value.slice(end);
+  const np = pos + ins.length;
+  try{ ta.setSelectionRange(np, np); }catch(e){}
+  toast('已加入：' + sel);
+}
+document.addEventListener('selectionchange', function(){
+  if(CYEDI.i < 0) return;
+  clearTimeout(_cySelTimer);
+  _cySelTimer = setTimeout(function(){
+    try{
+      const sn = window.getSelection();
+      if(!sn || sn.isCollapsed) return;
+      const sel = sn.toString().trim();
+      if(!sel || sel === _cyLastSel) return;
+      const srcCell = document.querySelectorAll('#cyTb td.cysrc')[CYEDI.i];
+      const anchor = sn.anchorNode;
+      if(!srcCell || !anchor || !srcCell.contains(anchor)) return;
+      _cyLastSel = sel;
+      cyInsertSel(sel);
+    }catch(e){}
+  }, 450);
+});
 let EDITS = {}, CYEDI = {i:-1, t:null};
 try { EDITS = JSON.parse(localStorage.getItem('ciyuan_edits_v3') || '{}'); } catch(e) { EDITS = {}; }
 function fbCopy(t){
@@ -225,7 +258,7 @@ function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
   .cytbl th{position:sticky;top:0;background:var(--card,#efe8d8);font-size:12px;color:var(--dim,#6b6152);padding:8px 6px;text-align:left;z-index:5}
   .cytbl td{border-top:1px solid var(--line,#ece5d4);padding:8px 10px;vertical-align:top;font-size:14px;line-height:1.7}
   .cyno{width:38px;color:var(--dim,#a89c82);font-size:12px;text-align:center;font-family:monospace;padding-top:11px}
-  .cysrc{width:40%;color:var(--tx,#4a4438)}
+  .cysrc{width:40%;color:var(--tx,#4a4438);user-select:text;-webkit-user-select:text}
   .cyunit{min-width:200px;padding:6px 8px}
   .cyrow{display:block;cursor:pointer;border-radius:5px;padding:3px 6px;margin:2px 0}
   .cyrow:hover{background:rgba(201,150,46,.08)}
