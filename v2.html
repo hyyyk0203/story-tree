@@ -333,7 +333,7 @@ function buildHome(){                          // 首页四卡（badge=IX计数�
     ['03','原文<em>库</em>','按入库时间归档 · 书名搜索 · 全文在线可读',
       n('lib') ? n('lib') + '本' : '等待入藏', 'lib'],
     ['04','典籍<em>书库</em>','学习讲故事的经典书籍 · txt/PDF在线读 · EPUB建设位','书架已立·待首批藏书', 'books'],
-    ['05','导语<em>分析</em>','全书卡 · 一本导语＝一张卡 · 账/图/笔三层 · 流量池','40本', '~quanshu.html'],
+    ['05','导语<em>分析</em>','全书卡 · 一本导语＝一张卡 · 账/图/笔三层 · 流量池','41本', '~quanshu.html'],
   ];
   $('#cards').innerHTML = C.map((c) =>
     '<div class="card serif" onclick="' + (c[4][0] === '~' ? "location.href='" + c[4].slice(1) + "'" : "go('#/" + c[4] + "')") + '"><div class="no">' + c[0] + '</div>'
