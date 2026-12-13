@@ -333,9 +333,10 @@ function buildHome(){                          // 首页四卡（badge=IX计数�
     ['03','原文<em>库</em>','按入库时间归档 · 书名搜索 · 全文在线可读',
       n('lib') ? n('lib') + '本' : '等待入藏', 'lib'],
     ['04','典籍<em>书库</em>','学习讲故事的经典书籍 · txt/PDF在线读 · EPUB建设位','书架已立·待首批藏书', 'books'],
+    ['05','卖点<em>收集</em>','追妻线卖点卡 · ★主卖点 · 四格切换 · 账格预登记 · 后进在前','40本', '~maidianka.html'],
   ];
   $('#cards').innerHTML = C.map((c) =>
-    '<div class="card serif" onclick="go(\'#/' + c[4] + '\')"><div class="no">' + c[0] + '</div>'
+    '<div class="card serif" onclick="' + (c[4][0] === '~' ? "location.href='" + c[4].slice(1) + "'" : "go('#/" + c[4] + "')") + '"><div class="no">' + c[0] + '</div>'
     + '<div class="t">' + c[1] + '<span class="badge">' + c[3] + '</span></div>'
     + '<div class="d">' + c[2] + '</div><div class="arrow">进入 →</div></div>').join('');
   fetchVer();                                   // 12-06 02:15版本行（用户拍板：首页最下·V9.0递增·只显示最新一次更新）——wtver.txt格式"9.0|更新说明"
