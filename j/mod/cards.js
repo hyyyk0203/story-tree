@@ -8,6 +8,7 @@ MOD.cards = {
     if(parts && parts[0] === '1') return this.issue1();
     if(parts && parts[0] === '2') return this.issue2();
     if(parts && parts[0] === '3') return this.issue3();
+    if(parts && parts[0] === '4') return this.issue4();
     return this.shelf();
   },
 
@@ -35,8 +36,74 @@ MOD.cards = {
     });
   },
 
+
+  issue4(){
+    showSection('体系<em>刊物</em>', '体系刊物 · 第四期 · 心跳模型论+画面论', (L, V) => {
+      L.innerHTML = this.paper4();
+      V.style.display = 'none';
+      window.scrollTo(0, 0);
+    });
+  },
+
+  paper4(){
+    const G = '#c9a961', DIM = '#9a8f78';
+    const h2 = (t) => '<div style="margin:26px 0 10px;font-size:16px;color:#e8dcc2;font-weight:600;letter-spacing:1px;border-left:3px solid ' + G + ';padding-left:10px">' + t + '</div>';
+    const p = (t) => '<div style="font-size:12.5px;line-height:2.1;color:#b8ab8f;margin:6px 0">' + t + '</div>';
+    const li = (t) => '<div style="font-size:12.5px;line-height:2;color:#b8ab8f;margin:4px 0;padding-left:14px;position:relative"><span style="position:absolute;left:0;color:' + G + '">·</span>' + t + '</div>';
+    const tb = (head, rows) => '<div style="border:1px solid rgba(201,169,97,.2);border-radius:8px;overflow:hidden;margin:10px 0"><table style="width:100%;border-collapse:collapse;font-size:12px;color:#b8ab8f"><tr style="background:rgba(201,169,97,.08)">' + head.map((x) => '<td style="padding:7px 10px;color:' + G + '">' + x + '</td>').join('') + '</tr>' + rows.map((r) => '<tr style="border-top:1px solid rgba(201,169,97,.1)">' + r.map((c, i) => '<td style="padding:7px 10px;' + (i === 0 ? 'color:#d8cba8' : '') + '">' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';
+    return '<div style="max-width:720px;margin:0 auto;padding:6px 2px 30px">'
+      + '<div style="text-align:center;padding:16px 0 8px"><div style="font-size:11px;letter-spacing:5px;color:' + DIM + '">体 系 刊 物 · 第 四 期</div>'
+      + '<div style="font-size:22px;color:' + G + ';letter-spacing:3px;margin:10px 0">心跳模型论 + 画面论</div>'
+      + '<div style="font-size:12px;color:' + DIM + '">双心跳 · 主次交接 · 契合链 · 混装 · 画面解耦 · 严格拆全标准 · 三级词库 · 爱意离港35单元实拆</div></div>'
+
+      + h2('总纲')
+      + p('<b style="color:#e8dcc2">一个人=一套行为逻辑库。遇不同的事，走不同的模型。男女主的反应互为输入，循环成链。</b>')
+      + p('男主在跳，女主也在跳——全书两个模型同时运行，不是卡点前一个卡点后一个。卡点的本质是<b style="color:' + G + '">主导权交接</b>：卡点前女主模型主导（读者跟她受，攒情绪），卡点后男主模型主导（读者看他悔，收情绪）。')
+
+      + h2('一、心跳模型论六条')
+      + li('<b style="color:#d8cba8">双模型</b>：男主女主各有逻辑库，全程同时运行。')
+      + li('<b style="color:#d8cba8">主次交接</b>：卡点不是换模型，是主导权换位。')
+      + li('<b style="color:#d8cba8">内部分类</b>：模型不止压力一种——已立压力/希望/日常三类。压力=遭受压力时的反应（女主的压力来自男主的伤害，男主的压力来自女配的需求）；希望=看到出路的反应（触发→行动加速）；日常=非冲突走位（端粥问冷暖——日常里见排序，排序里见伤害）。')
+      + li('<b style="color:#d8cba8">契合链</b>：她的反应是他的输入，他的反应又是她的输入。已验最硬一条：<b style="color:' + G + '">她的超预期顺从=他的恼怒触发器</b>——他期待哭闹挽留（旧模型验证九年），她给平静顺从，他的模型读不懂，只能恼怒。卡点后整条链反向转。')
+      + li('<b style="color:#d8cba8">混装论</b>：主模型之下可局部借用别的模型。规律：首次伤害走全套，重复伤害走捷径——验证在第一波做完，账验过的场景跳过感慨回忆（触决式混装）。边界：只动表层路径，不动底层逻辑。')
+      + li('<b style="color:#d8cba8">画面解耦</b>：画面不归属模型，归属由触发条件定。同一画面换模型走=新剧情，不用新素材。')
+
+      + h2('二、契合链实证（爱意离港）')
+      + tb(['她的反应', '他的对应反应', '验次'], [
+        ['超出预期顺从（180度鞠躬道满三遍歉）', '恼怒：“装这副恶心至极的可怜样给谁看”', '一验·单元3'],
+        ['超出预期顺从（"抽吧，抽完就让我离开"）', '冷怒+想逼问"闹够没有"', '二验·单元4'],
+        ['平静祝福（"祝你孩子平平安安"）', '赏赐式给台阶："我的孩子就是你的孩子"', '单元1'],
+        ['疏远（"我自己来"/"你不认识"）', '怔住→恼怒："给你点颜色开染坊"', '单元5'],
+        ['不接电话不回短信', '烦躁+反复点开信箱"学会摆谱拿乔了"', '单元10'],
+        ['朋友圈祝福评论', '立刻打电话（她不接）', '单元6']])
+
+      + h2('三、画面解耦实证（一只平安镯·四种模型走过）')
+      + tb(['模型', '触发', '画面用法'], [
+        ['压力转移', '女配做噩梦', '要镯——"你开个价"'],
+        ['赏赐框架', '她交出镯子（顺从达标）', '"我的孩子就是你的孩子"'],
+        ['惩罚升级', '镯子碎了（她背锅）', '拖跪玉石碎片上道歉'],
+        ['诀别祝福（她的模型）', '她决定走', '"祝你肚子里的孩子，平平安安"']])
+      + p('画面与模型解耦的建库推论：画面库按实物/场景收，矩阵式挂模型——写文时先定模型再挑画面，同一画面换模型走就是新剧情。')
+
+      + h2('四、严格拆七格口径')
+      + p('单元边界=<b style="color:' + G + '">张力输入→释放落点</b>（张力输入=新伤害/新信息/新压力进场；释放落点=这一波张力被接住的位置）。导语不拆，正文从第一章起。每单元必齐：')
+      + li('①行区间（原文可回查）②边界 ③原文全铺零省略')
+      + li('④男主模型（本单元走了哪几条逻辑·白话）⑤女主模型（标注四槽：伤害→感慨→回忆→行动，缺槽=混装）⑥女配模型')
+      + li('⑦热点画面（导语热词逻辑：画面+热在哪）')
+      + p('条目三态：已有条目（引用名）／新条目（当场立定义）／混装（标借了谁+为什么）。')
+
+      + h2('五、三级标准词库')
+      + p('<b style="color:#d8cba8">一级·模型名</b>（思考层）：男主系——压力转移/惩罚升级/赏赐框架/撒娇误读/日常关怀/压力源反转/否认/降级清算/赎罪自虐/竞争失措/终局乞求；女主系——伤害感慨回忆行动/超预期顺从/希望/诀别祝福/暗线撤离/清账仪式/新生/触决式混装；女配系——娇弱触发/挑衅试探/暴力孤注。')
+      + p('<b style="color:#d8cba8">二级·路径判定</b>（落格层）：完整走/缺感慨/缺回忆/触决式/契合验次/功能拍/主导交接。')
+      + p('<b style="color:#d8cba8">三级·画面热标</b>（入库层）：遗物亲情物/金钱羞辱/性暴力前科/实物扣押/座位政治/信物易主/公开处刑/身体付账。')
+
+      + h2('六、实拆成果')
+      + p('《爱意离港》全书576行拆为<b style="color:' + G + '">35单元</b>，全部入库拆文库（站内02卡）。男主卡点前6条+卡点后5条逻辑、女主8条、女配3条，契合链6对，热点画面40+条——每条挂原文行号可回查。')
+      + '<div style="text-align:center;padding:18px 0;font-size:11px;color:#6b6152;letter-spacing:2px">— 第四期完 · 标准随拆随立 · 新条目跑书验证后入库 —</div></div>';
+  },
+
   shelf(){
-    showSection('体系<em>刊物</em>', '刊架 · 三期 · 标准固化——走偏时回来翻', (L, V) => {
+    showSection('体系<em>刊物</em>', '刊架 · 四期 · 标准固化——走偏时回来翻', (L, V) => {
       L.innerHTML = this.shelfHtml();
       V.style.display = 'none';
       window.scrollTo(0, 0);
@@ -63,6 +130,7 @@ MOD.cards = {
       + card('01', '叙事账本体系 · 体系1.0', '叙事账本体系刊 · 创刊号', '三层体系（卖点→六模型→账格+连接件）· 核心定律：他记恶、他扑空、她死心、账翻案 · 五册全本验证', '含三层架构图 · 账格全表 · 跨书定律', 'cards/1')
       + card('02', '导语分析体系 · 全标准', '导语分析体系 · 第二期', '一本导语＝一笔账＝一张卡 · 账/图/笔三层 · 流量池三问 · 成长词库四柜 · 每日SOP · 双遍对照法', '十一章全标准 · 全部附示范', 'cards/2')
       + card('03', '流量池双锚体系 · 全标准', '流量池双锚体系 · 第三期', '导语=短剧投流素材 · 词锚四条 · 画面锚两类 · 人性三钩 · 一级思考/二级判定/三级入库 · 三本实跑示范', '三级标准 · 已收词库 · 实跑全文', 'cards/3')
+      + card('04', '心跳模型论+画面论 · 全标准', '心跳模型论 · 第四期', '双心跳模型 · 主次交接 · 契合链 · 混装论 · 画面解耦 · 严格拆七格 · 三级词库 · 爱意离港35单元实拆', '理论+标准+词库+实拆', 'cards/4')
       + '</div>';
   },
 

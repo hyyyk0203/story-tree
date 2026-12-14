@@ -264,7 +264,7 @@ async function warmData(){                      // 12-06 02:45卡顿修：wt五�
   // 13.4大扫除：wt五数据已随循环库下线，预热清空（历史：12-06 02:45卡顿修引入）
 }
 async function warmMods(){                      // 12-03 01:46修：TA实测0.1KB/s网络下script单源加载超时断——三源竞速后台预热进内存
-  for(const n of ['scan','cards','lib','books12']){    // 13.16改版：repo/sys/ciyuan三馆下线（12-13用户令），预热同步收窄
+  for(const n of ['scan','cards','lib','books12','chaiwen']){    // 13.16改版：repo/sys/ciyuan三馆下线（12-13用户令），预热同步收窄
     fetch('https://hyyyk0203.github.io/story-tree/j/mod/' + n + '.js', {cache:'no-store'}).then(r=>r.arrayBuffer()).then((b) => { MODTXT[n] = new TextDecoder().decode(b); }).catch(() => {});   // 12-03 16:18修：模块预热改主源直拉（gcore对@main分支缓存清不掉——竞速旧版赢=新旧来回闪的根）
   }
 }
@@ -328,12 +328,14 @@ function buildHome(){                          // 首页四卡（badge=IX计数�
   const C = [
     ['01','每日<em>扫榜</em>','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新',
       n('scan') ? n('scan') + '晚存档' : '等待入藏', 'scan'],
-    ['02','体系<em>刊物</em>','叙事账本体系 · 科研论文规格 · 十四账格×六模型×卖点四层',
-      '刊架·01创刊号/02导语体系', 'cards'],
+    ['02','拆文<em>库</em>','严格拆 · 心跳模型论+画面论 · 一本一拆 · 原文全铺+三人心跳模型+热点画面',
+      '爱意离港·35单元已入库', 'chaiwen'],
     ['03','例文<em>库</em>','按入库时间归档 · 书名搜索 · 全文在线可读',
       n('lib') ? n('lib') + '本' : '等待入藏', 'lib'],
     ['04','典籍<em>书库</em>','学习讲故事的经典书籍 · txt/PDF在线读 · EPUB建设位','书架已立·待首批藏书', 'books'],
     ['05','导语<em>分析</em>','全书卡 · 一本导语＝一张卡 · 账/图/笔三层 · 流量池','<span id=qscount>…</span>', '~quanshu.html'],
+    ['06','体系<em>刊物</em>','叙事账本体系 · 科研论文规格 · 四期刊架',
+      '01创刊号/02导语/03流量池/04心跳模型', 'cards'],
   ];
   $('#cards').innerHTML = C.map((c) =>
     '<div class="card serif" onclick="' + (c[4][0] === '~' ? "location.href='" + c[4].slice(1) + "?t=" + Date.now() + "'" : "go('#/" + c[4] + "')") + '"><div class="no">' + c[0] + '</div>'
