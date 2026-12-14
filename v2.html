@@ -336,7 +336,7 @@ function buildHome(){                          // 首页四卡（badge=IX计数�
     ['05','导语<em>分析</em>','全书卡 · 一本导语＝一张卡 · 账/图/笔三层 · 流量池','<span id=qscount>…</span>', '~quanshu.html'],
   ];
   $('#cards').innerHTML = C.map((c) =>
-    '<div class="card serif" onclick="' + (c[4][0] === '~' ? "location.href='" + c[4].slice(1) + "'" : "go('#/" + c[4] + "')") + '"><div class="no">' + c[0] + '</div>'
+    '<div class="card serif" onclick="' + (c[4][0] === '~' ? "location.href='" + c[4].slice(1) + "?v=" + VER + "'" : "go('#/" + c[4] + "')") + '"><div class="no">' + c[0] + '</div>'
     + '<div class="t">' + c[1] + '<span class="badge">' + c[3] + '</span></div>'
     + '<div class="d">' + c[2] + '</div><div class="arrow">进入 →</div></div>').join('');
   fetchVer();                                   // 12-06 02:15版本行（用户拍板：首页最下·V9.0递增·只显示最新一次更新）——wtver.txt格式"9.0|更新说明"
