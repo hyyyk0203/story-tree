@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>全书卡 · 40本</title><style>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>全书卡</title><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:#0d0b08;font-family:Georgia,"Songti SC",serif;margin:0;padding:0 0 30px}
 .tabbar{position:sticky;top:0;z-index:99;background:rgba(13,11,8,.97);border-bottom:1px solid rgba(201,169,97,.3);display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px 12px;backdrop-filter:blur(6px)}.tabbar{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
@@ -1579,5 +1579,7 @@ function render(){
   window.scrollTo(0,0);
 }
 render();
+document.title='全书卡 · '+document.querySelectorAll('[data-name]').length+'本';
+
 </script>
 </body></html>

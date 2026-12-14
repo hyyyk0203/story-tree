@@ -199,7 +199,7 @@ footer{margin-top:34px;text-align:center;font-size:11px;color:var(--tx3);letter-
     <span class="relock" onclick="localStorage.removeItem('v2pw');location.reload()">换口令</span></div>
   <div id="home">
     <div class="hero"><div class="h1">写作<em>驾驶舱</em></div>
-      <div class="sub">体系刊物 · 每日扫榜 · 原文库 —— 每次写文，一拉便知</div></div>
+      <div class="sub">体系刊物 · 每日扫榜 · 例文库 —— 每次写文，一拉便知</div></div>
     <div id="cards"></div>
     <div id="wtver" style="margin-top:14px;text-align:center;font-size:11px;color:#c9a961;letter-spacing:1px;line-height:1.8"></div>
     <footer>新站v2 · 架构纯代码 · 数据一册一扔</footer>
@@ -333,7 +333,7 @@ function buildHome(){                          // 首页四卡（badge=IX计数�
     ['03','原文<em>库</em>','按入库时间归档 · 书名搜索 · 全文在线可读',
       n('lib') ? n('lib') + '本' : '等待入藏', 'lib'],
     ['04','典籍<em>书库</em>','学习讲故事的经典书籍 · txt/PDF在线读 · EPUB建设位','书架已立·待首批藏书', 'books'],
-    ['05','导语<em>分析</em>','全书卡 · 一本导语＝一张卡 · 账/图/笔三层 · 流量池','43本', '~quanshu.html'],
+    ['05','导语<em>分析</em>','全书卡 · 一本导语＝一张卡 · 账/图/笔三层 · 流量池','<span id=qscount>…</span>', '~quanshu.html'],
   ];
   $('#cards').innerHTML = C.map((c) =>
     '<div class="card serif" onclick="' + (c[4][0] === '~' ? "location.href='" + c[4].slice(1) + "'" : "go('#/" + c[4] + "')") + '"><div class="no">' + c[0] + '</div>'
@@ -447,4 +447,10 @@ const _route = route;   // 防抖：同hash 30ms内不重跑（双事件兜底�
 route = function(){ if(location.hash === _lastRoute && Date.now() - (route._t || 0) < 30) return;
   _lastRoute = location.hash; route._t = Date.now(); return _route.apply(this, arguments); };
 boot();
-</script></body></html>
+</script><script>
+fetch('quanshu.html').then(r=>r.text()).then(t=>{
+  var n=(t.match(/data-name=/g)||[]).length;
+  var el=document.getElementById('qscount'); if(el) el.textContent=n+'本';
+}).catch(()=>{var el=document.getElementById('qscount'); if(el) el.textContent='';});
+</script>
+</body></html>
