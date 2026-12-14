@@ -7,6 +7,7 @@ MOD.cards = {
   async route(parts){
     if(parts && parts[0] === '1') return this.issue1();
     if(parts && parts[0] === '2') return this.issue2();
+    if(parts && parts[0] === '3') return this.issue3();
     return this.shelf();
   },
 
@@ -26,8 +27,16 @@ MOD.cards = {
     });
   },
 
+  issue3(){
+    showSection('体系<em>刊物</em>', '体系刊物 · 第三期 · 流量池双锚体系', (L, V) => {
+      L.innerHTML = this.paper3();
+      V.style.display = 'none';
+      window.scrollTo(0, 0);
+    });
+  },
+
   shelf(){
-    showSection('体系<em>刊物</em>', '刊架 · 两期 · 标准固化——走偏时回来翻', (L, V) => {
+    showSection('体系<em>刊物</em>', '刊架 · 三期 · 标准固化——走偏时回来翻', (L, V) => {
       L.innerHTML = this.shelfHtml();
       V.style.display = 'none';
       window.scrollTo(0, 0);
@@ -53,7 +62,37 @@ MOD.cards = {
       + '<div style="font-size:13px;color:' + DIM + ';margin-top:8px;line-height:1.9">定期出刊 · 每期固化一套完整标准<br>往后研究走偏时，回刊对表</div></div>'
       + card('01', '叙事账本体系 · 体系1.0', '叙事账本体系刊 · 创刊号', '三层体系（卖点→六模型→账格+连接件）· 核心定律：他记恶、他扑空、她死心、账翻案 · 五册全本验证', '含三层架构图 · 账格全表 · 跨书定律', 'cards/1')
       + card('02', '导语分析体系 · 全标准', '导语分析体系 · 第二期', '一本导语＝一笔账＝一张卡 · 账/图/笔三层 · 流量池三问 · 成长词库四柜 · 每日SOP · 双遍对照法', '十一章全标准 · 全部附示范', 'cards/2')
+      + card('03', '流量池双锚体系 · 全标准', '流量池双锚体系 · 第三期', '导语=短剧投流素材 · 词锚四条 · 画面锚两类 · 人性三钩 · 一级思考/二级判定/三级入库 · 三本实跑示范', '三级标准 · 已收词库 · 实跑全文', 'cards/3')
       + '</div>';
+  },
+
+
+  paper3(){
+    const G = '#c9a961', DIM = '#9a8f78';
+    const h = '<div style="max-width:680px;margin:0 auto;padding:6px 14px 30px">'
+      + '<div style="text-align:center;padding:18px 0 8px">'
+      + '<div style="font-size:11px;letter-spacing:6px;color:' + DIM + '">体 系 刊 物</div>'
+      + '<div style="font-size:25px;letter-spacing:5px;color:' + G + ';font-weight:600;margin:10px 0">流量池双锚体系 · 词锚与画面锚</div>'
+      + '<div style="font-size:12px;color:' + DIM + ';letter-spacing:1px;line-height:1.9">第三期 · 2026-12-15<br>导语拿什么抓人——本刊把流量池的标准完整固化：一级怎么想、二级怎么判、三级跑过入库</div>'
+      + '</div>'
+
+      + "<div style=\"margin:26px 0 0\"><div style=\"font-size:12px;color:#c9a961;letter-spacing:2px\">第一章</div><div style=\"font-size:16.5px;color:#e8dcc2;font-weight:600;margin:4px 0 10px\">定性 · 导语就是短剧投流素材</div><div style=\"font-size:13px;line-height:2;color:#4a4238\">导语与短视频、短剧投流素材同构：<span style=\"color:#c9a961\">3秒决定去留，停留决定流量</span>。行业验证过的规律——前3秒必出强冲突；认知负荷必须接近零（约定词自带全民联想）；标题必须带具体物或金额（院子/火锅/七块五，0.3秒要一个具体画面）；人性底层是<span style=\"color:#c9a961\">越禁忌越引流、冲突最值钱、情绪最带量</span>。导语几百字就是一屏素材：这一面抓不住人，这本就是废导语。</div></div>"
+
+      + "<div style=\"margin:26px 0 0\"><div style=\"font-size:12px;color:#c9a961;letter-spacing:2px\">第二章</div><div style=\"font-size:16.5px;color:#e8dcc2;font-weight:600;margin:4px 0 10px\">一级标准 · 怎么想</div><div style=\"font-size:13px;line-height:2;color:#4a4238\">思考核心一句话：<span style=\"color:#c9a961\">这个词/画面扔出去，读者脑子里能不能自动放电影</span>。能放=流量锚，不能=废词。<br><br>每个词过三问：<br>① 挂没挂<span style=\"color:#c9a961\">人性钩</span>？——性、暴力、爽，三钩之一。<br>② 有没有<span style=\"color:#c9a961\">零解释成本</span>？——不用上下文，一秒懂。<br>③ 是不是<span style=\"color:#c9a961\">具体物/动作/金额</span>？——拒绝抽象主题。<br><br>三钩总库：<span style=\"color:#c9a961\">性</span>=禁忌、侍寝、暧昧、婚嫁、争宠；<span style=\"color:#c9a961\">暴力</span>=器物伤害、身体伤害、羞辱动作、死亡实物；<span style=\"color:#c9a961\">爽</span>=金额、反击、身份反差、打脸。</div></div>"
+
+      + "<div style=\"margin:26px 0 0\"><div style=\"font-size:12px;color:#c9a961;letter-spacing:2px\">第三章</div><div style=\"font-size:16.5px;color:#e8dcc2;font-weight:600;margin:4px 0 10px\">二级标准 · 怎么判</div><div style=\"font-size:13px;line-height:2;color:#4a4238\"><span style=\"color:#c9a961\">词锚四条</span>（全过才算）：①挂三钩之一 ②零解释成本（约定词优先：翻牌子✓，翻一块铜牌✗）③具体物/动作/金额优先 ④禁抽象评价（温柔刀✗）禁元叙述（两个字✗）。<br><br><span style=\"color:#c9a961\">词锚格式</span>：俗词 · 原文具体说法——俗词抓人，具体说法保原文（例：哑巴老公·缄默症）。<br><br><span style=\"color:#c9a961\">画面锚两类</span>（能引发联想即过）：<br>冲突型——情绪最高点一瞬（打翻药碗/当众喂虾/推回火场）；<br>满足型——补偿幻想（四季恩爱/送桃花酥，被偏爱的代入感本身留人）。<br><br><span style=\"color:#c9a961\">配置量</span>：每卡词锚2-4个+画面锚2-3个。<br><br><span style=\"color:#c9a961\">钩位规则</span>：引爆点不限于开头（3秒钩、最后一行钩都行），但全篇必须有一个引爆点，且引爆点前不许泄气。</div></div>"
+
+      + "<div style=\"margin:26px 0 0\"><div style=\"font-size:12px;color:#c9a961;letter-spacing:2px\">第四章</div><div style=\"font-size:16.5px;color:#e8dcc2;font-weight:600;margin:4px 0 10px\">三级标准 · 跑过入库</div><div style=\"font-size:13px;line-height:2;color:#4a4238\">每按一级思考、二级判定跑完一本书：合格词锚进对应子类、合格画面进画面库，<span style=\"color:#c9a961\">每条标注出处书名</span>（可回查原文）。新卡跑词先查库——同钩同子类有现成词可复用，没有再新造。库越跑越厚，词不偏移。<br><br>已收词库：<br><span style=\"color:#c9a961\">性·禁忌</span>=共侍一夫｜<span style=\"color:#c9a961\">性·侍寝机制</span>=翻牌子｜<span style=\"color:#c9a961\">性·暧昧驱逐</span>=挡桃花｜<span style=\"color:#c9a961\">性·婚嫁</span>=花轿、和亲<br><span style=\"color:#c9a961\">暴力·器物</span>=洗脚水、下药｜<span style=\"color:#c9a961\">暴力·身体</span>=偷心脏、尸骨｜<span style=\"color:#c9a961\">暴力·羞辱动作</span>=当众喂虾、推回火场<br><span style=\"color:#c9a961\">爽·金额</span>=五千万、八位数支票｜<span style=\"color:#c9a961\">爽·反击</span>=砸镜头、换锁｜<span style=\"color:#c9a961\">爽·身份反差</span>=哑巴老公·缄默症</div></div>"
+
+      + "<div style=\"margin:26px 0 0\"><div style=\"font-size:12px;color:#c9a961;letter-spacing:2px\">第五章</div><div style=\"font-size:16.5px;color:#e8dcc2;font-weight:600;margin:4px 0 10px\">实跑示范 · 三本两型</div><div style=\"font-size:13px;line-height:2;color:#4a4238\">"
+      + "<span style=\"color:#c9a961\">《我等梨花开》</span>（3秒钩+蓄力双打）——词锚：共侍一夫（性·禁忌）/翻牌子（性·零解释）/下药（暴力）/开春（死亡倒计时）；画面锚：四季恩爱（满足型）/打翻药碗（冲突型）/桃花酥（错币）/铜牌沉池（死心仪式）。第1句挂人、2-4句零成本立规则、第5句拉信息缺口，三句各干一件事。<br><br>"
+      + "<span style=\"color:#c9a961\">《哑巴老公》</span>（3秒人设钩+爽点密度）——词锚：哑巴老公·缄默症（身份反差）/嘴替（零解释约定词）/挡桃花（性）/五千万（具体金额）；画面锚：砸记者镜头（爽）/手语女人整理袖口（反转不着一字）/兴冲冲结跑路费（悲情变喜剧）。<br><br>"
+      + "<span style=\"color:#c9a961\">《北境三年》</span>（悬念蓄力+最后一行引爆）——词锚：和亲/登基/尸骨/花轿（花轿与尸骨的组合是全篇最大反差）；画面锚：城门笑成一团（笑声越暖越刺）/一根手指不许碰（讽刺）/尸骨摆在花轿里（引爆点）。钩不在开头在结尾——对应行业悬念型（素材钩子占比51%的最大类）。</div></div>"
+
+      + "<div style=\"margin:30px 0 0;padding:14px 16px;border:1px solid rgba(201,169,97,.25);border-radius:10px;background:#151310;font-size:12.5px;line-height:2;color:#b8ab8f\">本刊标准来源：短剧投流投放规律＋短视频黄金3秒方法论＋三本导语实跑验证。走偏时回来翻：先过三问，再查词库，最后才新造。</div>"
+
+      + '</div>';
+    return h;
   },
 
   paper1(){
