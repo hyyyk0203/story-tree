@@ -1887,12 +1887,13 @@ function pg(i){cur=i;render();}
 function render(){
   var all=document.querySelectorAll('.qsk');
   var vis=[];
-  all.forEach(function(c){
+  for(var _i=0;_i<all.length;_i++){
+    var c=all[_i];
     var nm=c.getAttribute('data-name')+c.getAttribute('data-bid');
     var ok=!kw||nm.indexOf(kw)>-1;
     c.style.display='none';
     if(ok)vis.push(c);
-  });
+  }
   var pages=Math.max(1,Math.ceil(vis.length/PER));
   if(cur>=pages)cur=pages-1;
   var st=cur*PER;
