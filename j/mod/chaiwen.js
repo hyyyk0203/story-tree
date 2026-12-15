@@ -46,7 +46,7 @@ MOD.chaiwen = {
         + (u.edge ? '<div style="padding:7px 13px 0;font-size:11px;color:var(--tx3);line-height:1.8">边界：' + this.esc(u.edge) + '</div>' : '')
         + secT('原 文', '零省略') + box('<div style="font-size:13px;line-height:2;color:var(--paper);padding:4px 0">' + u.text.map((t) => this.esc(t)).join('<br>') + '</div>')
         + secT('叙事模型', '模型名入库 · 同式同名 · 骨架词组合')
-        + box('<div style="font-size:15px;color:var(--gold);font-weight:600;letter-spacing:1px;padding:2px 0">' + this.esc(u.mname) + ' <span style="font-size:11px;color:var(--tx3);font-weight:400;letter-spacing:0;margin-left:8px">' + this.esc(u.mformula) + '</span></div>' + u.mrows.map((m) => mrow(m[0], m[1])).join(''))
+        + box('<div style="font-size:15px;color:var(--gold);font-weight:600;letter-spacing:1px;padding:2px 0">' + this.esc(u.mname) + ' <span style="font-size:11px;color:var(--tx3);font-weight:400;letter-spacing:0;margin-left:8px">' + this.esc(u.mformula) + '</span></div>' + (u.rows||u.mrows||[]).map((m) => mrow(m[0], m[1])).join(''))
         + secT('底 色', '高位=卡点前给伤害 · 低位=承受伤害 · 载体=助高位 · 支援者=助低位 · 只写逻辑不评作用')
         + box(person('high', u.high) + person('low', u.low) + person('carrier', u.carrier) + person('supporter', u.supporter)
           + (u.aud.length ? person('观众', u.aud) : ''))
