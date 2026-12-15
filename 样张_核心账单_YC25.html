@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>全书卡</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0d0b08;font-family:Georgia,"Songti SC",serif;margin:0;padding:0 0 30px}
+.tabbar{position:sticky;top:0;z-index:99;background:rgba(13,11,8,.97);border-bottom:1px solid rgba(201,169,97,.3);display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px 12px;backdrop-filter:blur(6px)}.tabbar{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ntab{font-family:inherit;font-size:12.5px;padding:8px 2px;border-radius:6px;border:1px solid rgba(201,169,97,.45);color:#c9a961;background:transparent;cursor:pointer;letter-spacing:1px;text-align:center}
+.ntab:last-child{margin-right:0}
+.ntab.on{background:#c9a961;color:#0d0b08;font-weight:600}
+.page{display:none;max-width:680px;margin:0 auto;padding:22px 14px 0}
+.page.on{display:block;animation:fi .18s ease}
+@keyframes fi{from{opacity:.35}to{opacity:1}}
+.ptitle{color:#c9a961;font-size:20px;letter-spacing:4px;text-align:center;font-weight:600;margin:0}
+.psub{text-align:center;font-size:11.5px;color:#9a8f78;letter-spacing:2px;margin:10px 0 22px;line-height:1.8}
+.wrap{max-width:680px;margin:0 auto}h1{color:#c9a961;font-size:21px;letter-spacing:4px;text-align:center;font-weight:600;margin:0}.sub{text-align:center;font-size:11.5px;color:#9a8f78;letter-spacing:2px;margin:10px 0 26px;line-height:1.8}.sk:active{filter:brightness(.85)}
+
+.wrap{max-width:680px;margin:0 auto}
+h1{color:#c9a961;font-size:20px;letter-spacing:4px;text-align:center;font-weight:600;margin:0}
+.sub{text-align:center;font-size:11.5px;color:#9a8f78;letter-spacing:2px;margin:10px 0 24px;line-height:1.8}
+.bcard{border:1px solid rgba(201,169,97,.35);border-radius:10px;background:#151310;overflow:hidden;margin-bottom:22px}
+.pa{padding:11px 14px;border-bottom:1px solid rgba(201,169,97,.1)}
+.ph{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.pno{font-size:12px;color:#c9a961;letter-spacing:1px;white-space:nowrap}
+.zg{font-size:11px;color:#e8dcc2;background:rgba(255,255,255,.06);padding:2px 8px;border-radius:3px;border:1px solid rgba(201,169,97,.25)}
+.mx{font-size:11px;color:#0d0b08;background:#c9a961;padding:2px 8px;border-radius:3px;font-weight:600}
+.ptxt{font-size:13.5px;line-height:1.85;color:#d8cdb4}
+.chain{padding:14px 16px;background:rgba(201,169,97,.05);border-top:1px solid rgba(201,169,97,.2)}
+.chain .t{font-size:11px;letter-spacing:3px;color:#c9a961;margin-bottom:8px}
+.chain .c{font-size:13px;line-height:1.9;color:#e8dcc2}
+.note{font-size:11.5px;color:#9a8f78;line-height:1.8;padding:10px 16px;border-top:1px solid rgba(201,169,97,.12)}
+
+.wrap{max-width:680px;margin:0 auto}
+h1{color:#c9a961;font-size:20px;letter-spacing:4px;text-align:center;font-weight:600;margin:0}
+.sub{text-align:center;font-size:11.5px;color:#9a8f78;letter-spacing:2px;margin:10px 0 24px;line-height:1.8}
+.bcard{border:1px solid rgba(201,169,97,.35);border-radius:10px;background:#151310;overflow:hidden;margin-bottom:22px}
+.hd{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid rgba(201,169,97,.2);flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 7px;border:1px solid #c9a961;border-radius:3px;color:#c9a961;white-space:nowrap}
+.sec{padding:14px 16px;border-bottom:1px solid rgba(201,169,97,.12)}
+.st{font-size:11px;letter-spacing:3px;color:#c9a961;margin-bottom:10px}
+.tabs input{display:none}
+.tabs label{font-size:12px;padding:4px 14px;border-radius:5px;border:1px solid rgba(201,169,97,.4);color:#9a8f78;margin:0 6px 8px 0;display:inline-block;cursor:pointer}
+.panes .pane{display:none}
+
+
+
+
+.meta{font-size:11.5px;color:#9a8f78;line-height:1.8;margin-bottom:8px}
+.meta b{color:#c9a961;font-weight:600}
+.pts{font-size:12px;color:#e8dcc2;line-height:1.9;margin-top:10px;padding:10px 12px;background:rgba(201,169,97,.06);border:1px solid rgba(201,169,97,.2);border-radius:6px}
+.note{font-size:11.5px;color:#9a8f78;line-height:1.8;padding:10px 16px;border-top:1px solid rgba(201,169,97,.12)}
+
+.wrap{max-width:680px;margin:0 auto}
+h1{color:#c9a961;font-size:20px;letter-spacing:4px;text-align:center;font-weight:600;margin:0}
+.sub{text-align:center;font-size:11.5px;color:#9a8f78;letter-spacing:2px;margin:10px 0 24px;line-height:1.8}
+.bcard{border:1px solid rgba(201,169,97,.35);border-radius:10px;background:#151310;overflow:hidden;margin-bottom:22px}
+.hd{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid rgba(201,169,97,.2);flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 7px;border:1px solid #c9a961;border-radius:3px;color:#c9a961;white-space:nowrap}
+.sec{padding:14px 16px;border-bottom:1px solid rgba(201,169,97,.12)}
+.st{font-size:11px;letter-spacing:3px;color:#c9a961;margin-bottom:10px}
+.tabs input{display:none}
+.tabs label{font-size:12px;padding:4px 14px;border-radius:5px;border:1px solid rgba(201,169,97,.4);color:#9a8f78;margin:0 6px 8px 0;display:inline-block;cursor:pointer}
+.panes .pane{display:none}
+
+
+
+
+.usg{font-size:11.5px;color:#9a8f78;line-height:1.8;margin-top:10px;padding-top:8px;border-top:1px solid rgba(201,169,97,.12)}
+.c{font-size:13px;line-height:1.9;color:#e8dcc2}
+.note{font-size:11.5px;color:#9a8f78;line-height:1.8;padding:10px 16px;border-top:1px solid rgba(201,169,97,.12)}
+.row2{padding:10px 0;border-bottom:1px dashed rgba(201,169,97,.15)}.ph2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.rt2{font-size:13.5px;line-height:1.85;color:#d8cdb4}.row2 .rn{font-size:12px;color:#c9a961;letter-spacing:1px;white-space:nowrap}.row2 .rz{font-size:11px;color:#e8dcc2;background:rgba(255,255,255,.06);padding:2px 8px;border-radius:3px;border:1px solid rgba(201,169,97,.25)}body{background:#0d0b08;font-family:Georgia,"Songti SC",serif;margin:0;padding:24px 14px}
+.wrap{max-width:680px;margin:0 auto}
+h1{color:#c9a961;font-size:20px;letter-spacing:4px;text-align:center;font-weight:600;margin:0}
+.sub{text-align:center;font-size:11.5px;color:#9a8f78;letter-spacing:2px;margin:10px 0 24px;line-height:1.8}
+.bcard{border:1px solid rgba(201,169,97,.35);border-radius:10px;background:#151310;overflow:hidden;margin-bottom:22px}
+.hd{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid rgba(201,169,97,.2);flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 7px;border:1px solid #c9a961;border-radius:3px;color:#c9a961;white-space:nowrap}
+.sec{padding:14px 16px;border-bottom:1px solid rgba(201,169,97,.12)}
+.st{font-size:11px;letter-spacing:3px;color:#c9a961;margin-bottom:10px}
+.c{font-size:13px;line-height:1.9;color:#e8dcc2}
+.row2{padding:10px 0;border-bottom:1px dashed rgba(201,169,97,.15)}
+.ph2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.rt2{font-size:13.5px;line-height:1.85;color:#d8cdb4}
+.rn{font-size:12px;color:#c9a961;letter-spacing:1px;white-space:nowrap}
+.rz{font-size:11px;color:#e8dcc2;background:rgba(255,255,255,.06);padding:2px 8px;border-radius:3px;border:1px solid rgba(201,169,97,.25)}
+.note{font-size:11.5px;color:#9a8f78;line-height:1.8;padding:10px 16px;border-top:1px solid rgba(201,169,97,.12)}body{background:#0d0b08;font-family:Georgia,"Songti SC",serif;margin:0;padding:24px 14px}
+.wrap{max-width:680px;margin:0 auto}
+h1{color:#c9a961;font-size:20px;letter-spacing:4px;text-align:center;font-weight:600;margin:0}
+.sub{text-align:center;font-size:11.5px;color:#9a8f78;letter-spacing:2px;margin:10px 0 24px;line-height:1.8}
+.bcard{border:1px solid rgba(201,169,97,.35);border-radius:10px;background:#151310;overflow:hidden;margin-bottom:22px}
+.hd{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid rgba(201,169,97,.2);flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 7px;border:1px solid #c9a961;border-radius:3px;color:#c9a961;white-space:nowrap}
+.sec{padding:14px 16px;border-bottom:1px solid rgba(201,169,97,.12)}
+.st{font-size:11px;letter-spacing:3px;color:#c9a961;margin-bottom:10px}
+.c{font-size:13px;line-height:1.9;color:#e8dcc2}
+.row2{padding:10px 0;border-bottom:1px dashed rgba(201,169,97,.15)}
+.ph2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.rt2{font-size:13.5px;line-height:1.85;color:#d8cdb4}
+.rn{font-size:12px;color:#c9a961;letter-spacing:1px;white-space:nowrap}
+.rz{font-size:11px;color:#e8dcc2;background:rgba(255,255,255,.06);padding:2px 8px;border-radius:3px;border:1px solid rgba(201,169,97,.25)}
+.note{font-size:11.5px;color:#9a8f78;line-height:1.8;padding:10px 16px;border-top:1px solid rgba(201,169,97,.12)}
+.blk{font-size:11px;letter-spacing:3px;color:#c9a961;padding:9px 16px 7px;border-bottom:1px solid rgba(201,169,97,.15);background:rgba(201,169,97,.05)}
+.blk em{font-style:normal;color:#9a8f78;letter-spacing:0;font-size:10.5px;margin-left:8px}
+.nav{position:sticky;top:0;z-index:9;background:rgba(13,11,8,.97);border-bottom:1px solid rgba(201,169,97,.3);padding:10px 12px}
+.nav input{width:100%;box-sizing:border-box;background:#151310;border:1px solid rgba(201,169,97,.4);border-radius:5px;color:#e8dcc2;font-size:13px;padding:8px 12px;outline:none;margin-bottom:8px}
+.pgs{display:flex;gap:8px;justify-content:center}
+.pgbtn{font-size:12px;color:#c9a961;border:1px solid rgba(201,169,97,.4);border-radius:3px;padding:4px 12px;cursor:pointer;background:none}
+.pgbtn.on{background:#c9a961;color:#151310;font-weight:600}
+.pginf{text-align:center;font-size:11px;color:#9a8f78;margin-top:6px}
+</style><body style="background:#15130f;color:#e8dcc2;font-family:serif"><div style="max-width:760px;margin:0 auto;padding:14px 16px">
+<div class="hd"><span style="font-size:13px;color:#c9a961;letter-spacing:1px">YC-25</span><span style="font-size:14px;color:#e8dcc2;font-weight:600;flex:1 1 0;min-width:0;line-height:1.5">烬中雾信</span><span class="tag" style="flex-shrink:0">点众12.14</span></div>
+<div class="blk">定账 · 卖点<em>账面：这本书卖什么</em></div>
+<div style="padding:12px 16px"><div style="font-size:13px;line-height:1.8;color:#e8dcc2;padding:10px 14px;border-left:3px solid #c9a961;background:rgba(201,169,97,.07);margin-bottom:10px">火场里妈妈把她推回去拿姐姐的相册，前男友背走妹妹说“你去阳台等我回来救你”——救她出来的是消防员，而她在相册里翻出一张收养证明，姓名栏写的是妹妹的名字。</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag" style="font-size:10.5px"><b style="color:#c9a961;font-weight:600">画面：</b>火场被推回去拿相册</span><span class="tag" style="font-size:10.5px"><b style="color:#c9a961;font-weight:600">人设：</b>被牺牲亲女×合谋全家</span><span class="tag" style="font-size:10.5px"><b style="color:#c9a961;font-weight:600">装置：</b>相册里的收养证明</span><span class="tag" style="font-size:10.5px"><b style="color:#c9a961;font-weight:600">信息差：</b>被收养的才是妹妹</span></div>
+<div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(201,169,97,.25)"><div style="font-size:11px;color:#c9a961;letter-spacing:2px;margin-bottom:6px">核心账单 <em style="font-style:normal;color:#8a7d63;font-size:10px;letter-spacing:0">谁欠了谁什么账 · 一个词定性</em></div><div style="font-size:12.5px;line-height:1.9;color:#d8cba8"><b style="color:#c9a961">共谋偏心</b>——妈妈、前男友、妹妹全家合谋，火场牺牲她保妹妹；收养证明揭开更狠一层：被收养的是妹妹，全家牺牲亲女保养女。</div></div>
+<div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(201,169,97,.25)"><div style="font-size:11px;color:#c9a961;letter-spacing:2px;margin-bottom:6px">故事模型 <em style="font-style:normal;color:#8a7d63;font-size:10px;letter-spacing:0">起承转合各一拍</em></div><div style="font-size:12px;line-height:1.9;color:#b8ab8f"><span style="color:#c9a961">起</span> 全家逼她上亲情修复综艺（道德绑架开局）<br><span style="color:#c9a961">承</span> 火场记忆回放——被推回去拿相册、前男友背走妹妹（账的现场）<br><span style="color:#c9a961">转</span> 相册里翻出收养证明（身份炸弹引爆）<br><span style="color:#c9a961">合</span> 牺牲她的理由都不成立——清算开始</div></div>
+<div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(201,169,97,.25)"><div style="font-size:11px;color:#c9a961;letter-spacing:2px;margin-bottom:6px">流量词 <em style="font-style:normal;color:#8a7d63;font-size:10px;letter-spacing:0">俗词 · 原文具体说法</em></div><div class="row2" style="margin-bottom:2px"><div class="ph2" style="padding:4px 0"><span class="rn" style="font-size:12px">亲情修复综艺</span></div><div class="rt2" style="font-size:12px"><span style="color:#c9a961">猎奇·零解释</span>——全家逼她上节目"给家里一个解释"</div></div><div class="row2" style="margin-bottom:2px"><div class="ph2" style="padding:4px 0"><span class="rn" style="font-size:12px">火场</span></div><div class="rt2" style="font-size:12px"><span style="color:#c9a961">暴力</span>——妈妈把她推回去拿相册</div></div><div class="row2" style="margin-bottom:2px"><div class="ph2" style="padding:4px 0"><span class="rn" style="font-size:12px">收养证明</span></div><div class="rt2" style="font-size:12px"><span style="color:#c9a961">悬念·实物</span>——相册里翻出的身份炸弹</div></div><div style="font-size:11px;color:#c9a961;letter-spacing:2px;margin:8px 0 6px">流量画面 <em style="font-style:normal;color:#8a7d63;font-size:10px;letter-spacing:0">冲突型 / 满足型</em></div><div class="row2" style="margin-bottom:2px"><div class="ph2" style="padding:4px 0"><span class="rn" style="font-size:12px">火场弃救</span></div><div class="rt2" style="font-size:12px"><span style="color:#c9a961">冲突型</span>——跑到了门口，被亲妈推回火海</div></div><div class="row2" style="margin-bottom:2px"><div class="ph2" style="padding:4px 0"><span class="rn" style="font-size:12px">收养证明姓名栏</span></div><div class="rt2" style="font-size:12px"><span style="color:#c9a961">引爆</span>——写的不是她，是沈佳宜</div></div></div></div><div class="blk">原文 · 完整导语<em>按原书逐行</em></div>
+<div class="sec" style="border:none"><div style="font-size:13.5px;line-height:2.1;color:#d8cdb4;white-space:pre-wrap;padding:6px 16px">在大西北待了五年。
+我回江城参加项目验收会。
+父母在会场外堵住我，要我参加一档亲情修复综艺。
+“这么多年了，你总该给家里一个解释。”
+录制第一天，主持人问我，为什么五年都不肯回家。
+姐姐先红了眼。
+“她一直介意自己是领养的。”
+前男友谢屿白跟着叹气。
+“那次佳宜的生日宴失火，我们先救了她姐姐，她就记到了现在。”
+爸爸看向我。
+“你最后不也没事了？”
+“你姐姐有哮喘，我们先顾她，有什么错？”
+他们说的先顾姐姐。
+是起火后，我明明已经跑到了门口。
+姐姐却忽然哭起来，说她的全家福相册还在卧室。
+妈妈一把将我推了回去。
+“你去拿，你姐姐不能再受刺激了。”
+等我找到相册，火已经封住了出口。
+隔着翻涌的烟，谢屿白背着姐姐叫我：“阿雾，你去阳台等，我马上回来救你。”
+我信了。
+抱着相册，一直等到阳台的玻璃炸裂。
+最后救我出来的，是消防员。
+住院那几天，所有人忙着陪姐姐做心理疏导。
+没人知道，我在那本相册里翻出了一张收养证明。
+被收养人的姓名栏里。
+写的不是我，是沈佳宜。</div></div>
+<div class="blk">账链 · 模型<em>账：事件标＝动作形态</em></div>
+<div class="sec" style="border:none"><div class="row2"><div class="ph2"><span class="rn">拍1</span><span class="rz">排除（记账）</span><span class="rz">记账</span></div><div class="rt2">父母在会场外堵住我，要我参加一档亲情修复综艺。</div></div><div class="row2"><div class="ph2"><span class="rn">拍2</span><span class="rz">错币（记账）</span><span class="rz">记账</span></div><div class="rt2">“她一直介意自己是领养的。”——姐姐抢先卖惨定调</div></div><div class="row2"><div class="ph2"><span class="rn">拍3</span><span class="rz">错币（记账）</span><span class="rz">记账</span></div><div class="rt2">前男友帮腔“我们先救了她姐姐，她就记到了现在”</div></div><div class="row2"><div class="ph2"><span class="rn">拍4</span><span class="rz">打压（记账）</span><span class="rz">记账</span></div><div class="rt2">“你最后不也没事了？”</div></div><div class="row2"><div class="ph2"><span class="rn">拍5</span><span class="rz">打压（记账）</span><span class="rz">记账</span></div><div class="rt2">“你姐姐有哮喘，我们先顾她，有什么错？”</div></div><div class="row2"><div class="ph2"><span class="rn">拍6</span><span class="rz">剥夺（记账）</span><span class="rz">记账</span></div><div class="rt2">妈妈一把将我推了回去：“你去拿。”</div></div><div class="row2"><div class="ph2"><span class="rn">拍7</span><span class="rz">错币（记账）</span><span class="rz">记账</span></div><div class="rt2">谢屿白背着姐姐叫我：“阿雾，你去阳台等，我马上回来救你。”</div></div><div class="row2"><div class="ph2"><span class="rn">拍8</span><span class="rz">剥夺（记账）</span><span class="rz">记账</span></div><div class="rt2">抱着相册，一直等到阳台的玻璃炸裂。</div></div><div class="row2"><div class="ph2"><span class="rn">拍9</span><span class="rz">排除（记账）</span><span class="rz">记账</span></div><div class="rt2">住院那几天，所有人忙着陪姐姐做心理疏导。</div></div><div class="row2"><div class="ph2"><span class="rn">拍10</span><span class="rz">—（翻案）</span><span class="rz">翻案</span></div><div class="rt2">相册里翻出收养证明——被收养人是沈佳宜（实物证物定性翻转）</div></div></div>
+</div><div class="bcard qsk" data-name="海棠折尽，世子别追了" </div></body>
