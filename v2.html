@@ -336,6 +336,8 @@ function buildHome(){                          // 首页四卡（badge=IX计数�
     ['05','导语<em>分析</em>','全书卡 · 一本导语＝一张卡 · 账/图/笔三层 · 流量池','<span id=qscount>…</span>', '~quanshu.html'],
     ['06','体系<em>刊物</em>','叙事账本体系 · 科研论文规格 · 四期刊架',
       '01创刊号/02导语/03流量池/04心跳模型', 'cards'],
+    ['07','素材<em>检索</em>','五库：卖点/账单/流量词/画面/账格方式 · 类目为纲锚句为底',
+      '54本聚合 · 写作翻查', '~sucai.html'],
   ];
   $('#cards').innerHTML = C.map((c) =>
     '<div class="card serif" onclick="' + (c[4][0] === '~' ? "location.href='" + c[4].slice(1) + "?t=" + Date.now() + "'" : "go('#/" + c[4] + "')") + '"><div class="no">' + c[0] + '</div>'
