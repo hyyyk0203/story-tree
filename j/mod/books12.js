@@ -377,8 +377,7 @@ body.light .bkk-root{
 
   function closeBook(view) {
     view.end();
-    if (history.length > 1) history.back();
-    else backShelf();
+    backShelf();   // 12-17用户令:站内返回不退出网站
   }
 
   function beginView() {

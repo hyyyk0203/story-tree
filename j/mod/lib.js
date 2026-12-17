@@ -1003,8 +1003,7 @@ body.light .lbk-root{
     );
     const end = el('div', 'lbk-end');
     end.appendChild(button('', '← 合卷', function () {
-      if (window.history.length > 1) window.history.back();
-      else go('#/lib');
+      go('#/lib');   // 12-17用户令:站内返回不退出网站
     }));
     const next = books[gi + 1];
     if (next) end.appendChild(link('', '下一篇　' + next.t + ' →', '#/lib/' + (gi + 1)));

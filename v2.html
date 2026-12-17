@@ -313,7 +313,7 @@ function toggleDayNight(){
 /* ---- 路由（#hash，模块各自渲染二级页） ---- */
 window.loadMod = loadMod;   // 12-03 15:48：全局化（老yq.js壳转发yq4用）
 function go(h){ if(location.hash === h) route(); else location.hash = h; }
-function backHome(){ if(history.length > 1) history.back(); else go('#/home'); }
+function backHome(){ go('#/home'); }   // 12-17用户令：站内返回永不退出网站——back在深链/哨兵场景会直接退出,一律go
 async function route(){
   const parts = (location.hash || '#/home').replace('#/', '').split('/');
   let head = parts[0] || 'home';   // 12-03 09:41修：let（grid换名重赋——const版=Assignment to constant variable炸全路由=dbt/树全不渲的真根）
@@ -425,12 +425,14 @@ async function boot(){
   if(!stored){ gateShow(); return; }
   KEY = await derive(stored);
   $('#gate').style.display = 'none'; $('#app').style.display = 'block';   // 12-03修bug2：先渲染后取数（刷新黑屏根治——渲染永不等网络）
-  $('#sec-title').innerHTML = '载入<em>中</em>…'; $('#sec-sub').textContent = '';
-  await loadIndex(); await checkVer(); checkWtver();   // 12-07 21:57用户令：wtver升版也toast（更新提示扩为全版本触发）
-                                             // 12-03 09:12逐行扫重构：索引+版本必须先定——VER未定就route=模块用旧ver键拉旧缓存（空壳窗）+版本未定TI拉旧键。根治'暴力测试空壳几率复现'
+  // 12-17刷新提速（用户令：刷新卡空白要修）：IX缓存优先秒渲——校验后台化,不再阻塞首屏
+  await loadIndexFast();
   route();                                       // 直渲当前hash页（12-03 09:12修：此前先渲主页再跳=每次刷新闪一下主页）
   warmMods();                                    // 进站预热（12-03 01:46弱网实测0.1KB/s——模块提前后台竞速进内存）
   warmData();                                    // wt数据同步后台预拉（12-06 02:45卡顿修）
+  try{ history.pushState({sn:1}, '', location.href); }catch(e){}   // 12-17返回哨兵（用户令：首页也要按两次返回才退出网站）
+  refreshIx();                                   // 后台：ver协商+ix比对,变了重渲（不阻塞首屏）
+  checkWtver();
 }
 function gateShow(err){
   $('#gate').style.display = 'flex'; $('#app').style.display = 'none';
@@ -451,6 +453,32 @@ async function tryPw(){
   }catch(e){ gateShow(true); }
 }
 $('#pw').addEventListener('keydown', (e) => { if(e.key === 'Enter') tryPw(); });
+async function loadIndexFast(){                 // 12-17刷新提速：localStorage缓存优先（键含VER——ver变自动失效）,无缓存走网络并存缓存
+  try{
+    const c = localStorage.getItem('ixc:' + VER);
+    if(c){ IX = JSON.parse(c); window._dver = IX.dver || '20'; return; }
+  }catch(e){}
+  await loadIndex();
+  try{ localStorage.setItem('ixc:' + VER, JSON.stringify(IX)); }catch(e){}
+}
+async function refreshIx(){                      // 12-17：后台校验（原boot里await checkVer阻塞首屏的根源）
+  const v0 = VER;
+  await checkVer();
+  if(VER !== v0){                               // ver变=数据结构可能变：清ix缓存重拉重渲
+    try{ localStorage.removeItem('ixc:' + v0); }catch(e){}
+    await loadIndexFast();
+    route();
+    return;
+  }
+  try{                                          // ver没变也核一次ix内容（防只重写ix不升ver的旁路更新）
+    const b = await decMain('j/data/ix.enc' + IXQ);
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
+    const nx = JSON.parse(new TextDecoder().decode(pt));
+    if(JSON.stringify(nx) !== JSON.stringify(IX)){ IX = nx; window._dver = IX.dver || '20';
+      try{ localStorage.setItem('ixc:' + VER, JSON.stringify(IX)); }catch(e){}
+      route(); }
+  }catch(e){}
+}
 async function loadIndex(){                      // 索引3KB：秒到；数据更新=只重写此文件
   try{ const b = await decMain('j/data/ix.enc' + IXQ);
     const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
