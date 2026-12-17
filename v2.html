@@ -183,6 +183,9 @@ body{background:var(--bg);color:var(--paper);font-family:"Songti SC","STSong","S
 .endcap span{color:var(--gold);font-size:13px;letter-spacing:3px;cursor:pointer}
 /* ============ 通用 ============ */
 #section{display:none}
+#updbar{display:none;position:fixed;left:0;right:0;top:0;z-index:98;background:var(--card);border-bottom:1.5px solid var(--gold);padding:12px 44px 12px 16px;font-size:13px;color:var(--gold);letter-spacing:1px;line-height:1.7;box-shadow:0 3px 14px rgba(0,0,0,.5)}
+#updbar .ub-x{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:1px solid var(--line);border-radius:50%;color:var(--dim);font-size:14px;line-height:24px;text-align:center;cursor:pointer;user-select:none}
+#updbar .ub-x:active{background:var(--cardh)}
 #toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--cardh);
   border:1px solid var(--line);color:var(--paper);font-size:13px;padding:9px 18px;border-radius:8px;
   z-index:50;display:none;letter-spacing:1px}
@@ -227,6 +230,7 @@ body.light #rackwrap{--k:#252722;--d:#6c6e65;--l:#d8d4c9;--r:#b84b36;--s:#382c19
       <div class="sec-sub" id="sec-sub"></div></div>
     <div id="listview"></div><div id="viewer" style="display:none"></div></div>
 </div>
+<div id="updbar"><span id="updbar-txt"></span><span class="ub-x" onclick="hideUpdbar()">×</span></div>
 <div id="toast"></div>
 <script>
 /* ============ v2核心壳：加载器/解密/三源竞速/路由/主题 ============ */
@@ -239,6 +243,13 @@ let KEY = null, IX = null;                     // IX=总索引（ix.enc，唯一
 let VER = localStorage.getItem('v2ver') || '6';     // 12-03 01:38用户铁律落地：数据版本号（j/ver.txt）驱动一切缓存键——原链接永久有效（12-03 01:46修：此声明此前遗失=warmMods/loadMod里VER未定义→"模块加载失败"的真凶）
 const IXQ = '?v=' + VER;   // 索引键=ver号（ver变=新数据自动穿缓存）
 const MOD = {};                                // 模块注册表（各j/mod/*.js往里挂）
+function showUpdbar(m){                       // 12-17用户令:更新提示是坚持每期更新的动力——常驻横幅,不点×不掉,绝不错过
+  try{ if(sessionStorage.getItem('updbar:' + m)) return; }catch(e){}
+  const bar = $('#updbar'); $('#updbar-txt').textContent = m;
+  bar.style.display = 'block';
+  try{ sessionStorage.setItem('updbar:' + m, '1'); }catch(e){}
+}
+function hideUpdbar(){ $('#updbar').style.display = 'none'; }
 const toast = (m) => { const t = $('#toast'); t.textContent = m; t.style.display = 'block';
   clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 2200); };
 
@@ -497,7 +508,7 @@ async function checkWtver(){                    // 12-07 21:57用户令：更新
     const v = (new TextDecoder().decode(b).match(/(\d+\.\d+)/) || [''])[0];
     if(!v) return;
     const seen = localStorage.getItem('wtverSeen');
-    if(v !== seen && !window._wtToasted){ window._wtToasted = 1; toast('网站已更新 · V' + v); }   // 首访记基准版·之后每次升版必提示（一会话一提示防刷屏）
+    if(v !== seen && !window._wtToasted){ window._wtToasted = 1; toast('网站已更新 · V' + v); showUpdbar('网站已更新 · V' + v + ' · 本次:排头压缩/返回修复/刷新提速'); }   // 首访记基准版·之后每次升版必提示（横幅常驻防错过——12-17用户令）
     localStorage.setItem('wtverSeen', v);
   }catch(e){}
 }
@@ -518,7 +529,7 @@ async function checkVer(){                       // 12-03 ver戳：后台协商�
       const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
       IX = JSON.parse(new TextDecoder().decode(pt)); window._dver = IX.dver || '20';
       buildHome(); if(location.hash !== '#/home' && location.hash !== '') route();
-      toast('数据已更新');
+      toast('数据已更新'); showUpdbar('扫榜数据已更新 · 最新一晚已入藏,刷新可见');
     }
   }catch(e){}
 }
