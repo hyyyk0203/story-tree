@@ -2,7 +2,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>写作驾驶舱</title>
+<title>写作研习所</title>
 <style>
 /* ============ 新站v2·干净主壳（2026-12-03用户拍板重写） ============
    纪律：①架构纯代码不轻改 ②数据一册一扔旧文件永不改 ③模块化j/mod/*.js各管各的
@@ -187,20 +187,38 @@ body{background:var(--bg);color:var(--paper);font-family:"Songti SC","STSong","S
   border:1px solid var(--line);color:var(--paper);font-size:13px;padding:9px 18px;border-radius:8px;
   z-index:50;display:none;letter-spacing:1px}
 footer{margin-top:34px;text-align:center;font-size:11px;color:var(--tx3);letter-spacing:2px}
+
+/* ============ 七卷书封（12-17改版） ============ */
+#rack a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+#rackwrap{--k:#e7e4da;--d:#a5a69b;--l:#373b34;--r:#e17a62;--s:#0009;--f:'Songti SC',STSong,'Noto Serif SC',SimSun,serif;--m:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body.light #rackwrap{--k:#252722;--d:#6c6e65;--l:#d8d4c9;--r:#b84b36;--s:#382c192b}
+.rackbar{display:flex;justify-content:flex-end;gap:6px;margin-bottom:26px}
+.rackbar button{font-size:12px;letter-spacing:1px;color:var(--dim);background:none;border:1px solid transparent;padding:5px 13px;cursor:pointer}
+.rackbar button.on{color:var(--r);border-color:var(--l)}
+#rack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px clamp(20px,2.35vw,36px)}.book{display:block;min-width:0;animation:enter .7s both;animation-delay:calc(var(--i)*80ms);perspective:1100px}.cv{position:relative;aspect-ratio:300/410;container-type:inline-size;isolation:isolate;color:var(--c);background:#e4d6bb;box-shadow:1px 2px 2px var(--s),3px 6px 0 -3px #b6aa91,5px 9px 0 -5px #73644c,4px 15px 23px -7px var(--s);transform-origin:left center;transition:transform .5s,box-shadow .5s;border-radius:2px}canvas{width:100%;height:100%;position:absolute;inset:0;z-index:-1}.cv:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#100b0545,transparent 1.2%,#ffffff21 2.1%,#00000017 3.5%,#00000028 4.2%,#ffffff28 4.7%,transparent 6.5%,transparent 99.5%,#0002);box-shadow:inset 0 0 0 1px #201c1517}.type{position:absolute;left:11%;top:7.8%;right:6%}.num{display:flex;align-items:center;gap:3cqw;font:500 3.45cqw var(--m);letter-spacing:.34cqw}.num i{width:9cqw;height:1px;background:currentColor;opacity:.65}.num small{font-size:3.15cqw;letter-spacing:.4cqw}.type h2{margin-top:4.3cqw;font:700 13.4cqw/1.15 var(--f);letter-spacing:1.2cqw;white-space:nowrap}.cap{margin-top:23px;gap:6px;font-size:13px;letter-spacing:.4px;color:var(--d);line-height:1.7}.ar{display:inline-block;width:26px;height:1px;background:currentColor;position:relative;flex:none;transition:transform .3s;color:var(--k)}.ar:after{content:'';position:absolute;right:0;bottom:0;width:8px;height:1px;background:currentColor;transform-origin:right;transform:rotate(39deg)}a:hover .cap,a:hover .ar{color:var(--r)}a:hover .ar{transform:translateX(4px)}[data-night] .cv{filter:brightness(.86) saturate(.9)}[data-night] a:hover .cv{filter:none}
+@media(hover:hover){.book:hover .cv,.book:focus-visible .cv{transform:translateY(-9px) rotateY(-6deg) rotateZ(-.5deg);box-shadow:2px 3px 4px var(--s),5px 8px 0 -3px #b6aa91,7px 11px 0 -5px #73644c,9px 23px 34px -6px var(--s)}}
+@keyframes enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.lt{display:none}#rack.list{display:block}.list .book{display:flex;align-items:center;gap:25px;padding:18px 0;border-top:1px solid var(--l);animation:none}.list .book:last-child{border-bottom:1px solid var(--l)}.list .cv{flex:none;width:65px}.list .lt{display:block;width:25%;font:600 23px var(--f);letter-spacing:2px}.lt small{display:block;font:11px var(--m);color:var(--r);margin-bottom:9px}.list .cap{flex:1;margin:0}
+@media(max-width:1050px){.cap{font-size:12px}}
+@media(max-width:800px){#rack{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 23px}}
+@media(prefers-reduced-motion:reduce){.book{animation:none!important}.cv{transition:none!important}}
 </style></head><body>
-<div id="gate"><div class="g1">藏</div><div class="g2">写作驾驶舱 · 口令</div>
+<div id="gate"><div class="g1">藏</div><div class="g2">写作研习所 · 口令</div>
   <input id="pw" type="password" autocomplete="current-password">
   <div class="gbtn" onclick="tryPw()">进 站</div>
   <div class="gerr" id="gerr">口令不对</div>
 </div>
 <div id="app">
-  <div class="top"><span class="brand serif" onclick="go('#/home')">写作驾驶舱</span>
+  <div class="top"><span class="brand serif" onclick="go('#/home')">写作研习所</span>
     <span class="daynight" id="dn" onclick="toggleDayNight()">昼</span>
     <span class="relock" onclick="localStorage.removeItem('v2pw');location.reload()">换口令</span></div>
   <div id="home">
-    <div class="hero"><div class="h1">写作<em>驾驶舱</em></div>
+    <div class="hero"><div class="h1">写作<em>研习所</em></div>
       <div class="sub">体系刊物 · 每日扫榜 · 例文库 —— 每次写文，一拉便知</div></div>
-    <div id="cards"></div>
+    <div id="rackwrap">
+      <div class="rackbar" role="group" aria-label="视图切换"><button type="button" data-v="0" class="on" aria-pressed="true">书封</button><button type="button" data-v="1" aria-pressed="false">目录</button></div>
+      <div id="rack"></div>
+    </div>
     <div id="wtver" style="margin-top:14px;text-align:center;font-size:11px;color:#c9a961;letter-spacing:1px;line-height:1.8"></div>
     <footer>新站v2 · 架构纯代码 · 数据一册一扔</footer>
   </div>
@@ -311,7 +329,7 @@ if(head === 'dbt' || head === 'tree' || head === 'grid' || head === 'yq' || head
 }
 function showHome(){
   $('#home').style.display = 'block'; $('#section').style.display = 'none';
-  document.title = '写作驾驶舱'; window.scrollTo(0, 0);
+  document.title = '写作研习所'; window.scrollTo(0, 0);
   buildHome();
 }
 function showSection(title, sub, fill){         // 二级页统一入口（全带标题——用户拍板）
@@ -323,28 +341,63 @@ function showSection(title, sub, fill){         // 二级页统一入口（全�
   fill(L, V);
   window.scrollTo(0, 0);
 }
-function buildHome(){                          // 首页四卡（badge=IX计数，索引到货即亮）
+function buildHome(){                          // 12-17七卷书封改版：canvas版画+书封/目录双视图（badge=IX计数照旧）
   const n = (k) => (IX && IX[k] && IX[k].length) || 0;
-  const C = [
-    ['01','每日<em>扫榜</em>','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新',
-      n('scan') ? n('scan') + '晚存档' : '等待入藏', 'scan'],
-    ['02','拆文<em>库</em>','严格拆 · 心跳模型论+画面论 · 一本一拆 · 原文全铺+三人心跳模型+热点画面',
-      '离港34+尽失21单元', 'chaiwen'],
-    ['03','例文<em>库</em>','按入库时间归档 · 书名搜索 · 全文在线可读',
-      n('lib') ? n('lib') + '本' : '等待入藏', 'lib'],
-    ['04','典籍<em>书库</em>','学习讲故事的经典书籍 · txt/PDF在线读 · EPUB建设位','书架已立·待首批藏书', 'books'],
-    ['05','导语<em>分析</em>','全书卡 · 一本导语＝一张卡 · 账/图/笔三层 · 流量池','<span id=qscount>…</span>', '~quanshu.html'],
-    ['06','体系<em>刊物</em>','叙事账本体系 · 科研论文规格 · 四期刊架',
-      '01创刊号/02导语/03流量池/04心跳模型', 'cards'],
-    ['07','素材<em>检索</em>','五库：卖点/账单/流量词/画面/账格方式 · 类目为纲锚句为底',
-      '54本聚合 · 写作翻查', '~sucai.html'],
+  // [标题,英文,副题,badge,路由,画号,底色] 画号=paint版画序:0浪1山2船3塔4星盘5书6抽屉
+  const V = [
+    ['每日扫榜','TRENDS','点众充值榜 + 黑岩当天新书 · 每晚 23:33 更新', n('scan') ? n('scan') + ' 晚存档' : '等待入藏', 'scan', 0, '#202b2d'],
+    ['拆文库','ANATOMY','严格拆 · 心跳模型论+画面论 · 一本一拆', '离港34+尽失21单元', 'chaiwen', 5, '#54212a'],
+    ['例文库','ARCHIVE','按入库时间归档 · 书名搜索 · 全文在线可读', n('lib') ? n('lib') + ' 本' : '等待入藏', 'lib', 2, '#4c271e'],
+    ['典籍书库','CLASSICS','学习讲故事的经典书籍 · txt/PDF在线读 · EPUB建设位', '书架已立·待首批藏书', 'books12', 3, '#f5e4bf'],
+    ['导语分析','OPENINGS','全书卡 · 一本导语＝一张卡 · 账/图/笔三层 · 流量池', '六库在线', '~quanshu.html', 4, '#f5dfb1'],
+    ['体系刊物','JOURNAL','叙事账本体系 · 科研论文规格 · 刊架', '01创刊号/02导语/03流量池/04心跳模型', 'cards', 1, '#173c36'],
+    ['素材检索','INDEX','五库：卖点/账单/流量词/画面/账格方式 · 类目为纲锚句为底', '54本聚合 · 写作翻查', '~sucai.html', 6, '#263b30'],
   ];
-  $('#cards').innerHTML = C.map((c) =>
-    '<div class="card serif" onclick="' + (c[4][0] === '~' ? "location.href='" + c[4].slice(1) + "?t=" + Date.now() + "'" : "go('#/" + c[4] + "')") + '"><div class="no">' + c[0] + '</div>'
-    + '<div class="t">' + c[1] + '<span class="badge">' + c[3] + '</span></div>'
-    + '<div class="d">' + c[2] + '</div><div class="arrow">进入 →</div></div>').join('');
-  fetchVer();                                   // 12-06 02:15版本行（用户拍板：首页最下·V9.0递增·只显示最新一次更新）——wtver.txt格式"9.0|更新说明"
+  const no = (i) => '0' + (i + 1);
+  $('#rack').innerHTML = V.map(([t, e, d, b, rt, pi, c], i) => {
+    const click = rt[0] === '~' ? "location.href='" + rt.slice(1) + "?t=" + Date.now() + "'" : "go('#/" + rt + "')";
+    return "<a class='book' style='--i:" + i + ";--c:" + c + "' data-pi='" + pi + "' onclick=\"" + click + ";return false\" href='javascript:void(0)'>"
+      + "<div class='cv'><canvas aria-hidden='true'></canvas><div class='type'><div class='num'>VOL." + no(i) + "<i></i><small>" + e + "</small></div><h2>" + t + "</h2></div></div>"
+      + "<div class='lt'><small>VOL." + no(i) + "</small>" + t + "</div>"
+      + "<div class='cap'><span>" + b + " · " + d + "</span><i class='ar'></i></div></a>";
+  }).join('');
+  document.querySelectorAll('#rack .book').forEach((a) => {         // 逐册绘制版画
+    const cv = a.querySelector('canvas');
+    if (cv) paint(cv, +a.dataset.pi);
+  });
+  const btns = document.querySelectorAll('.rackbar button');        // 书封/目录视图
+  const vw = localStorage.getItem('v2homeview') === '1' ? 1 : 0;
+  const view = (k) => { $('#rack').classList.toggle('list', k === 1); btns.forEach((b2, i2) => { b2.classList.toggle('on', i2 === k); b2.setAttribute('aria-pressed', String(i2 === k)); }); };
+  btns.forEach((b2, i2) => b2.onclick = () => { view(i2); localStorage.setItem('v2homeview', String(i2)); });
+  view(vw);
+  fetchVer();                                   // 版本行照旧
 }
+function paint(c,i){
+c.width=750;c.height=1025;let g=c.getContext('2d'),s=857+i*371;g.scale(2.5,2.5);g.lineCap='round';g.lineJoin='round';
+const R=(n=1)=>(s=s*16807%2147483647)/2147483647*n,J=n=>R(n*2)-n,N=(n,f)=>{for(let a=0;a<n;a++)f(a)},B=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)},P=(d,k,w)=>{let p=new Path2D(d);if(w){g.strokeStyle=k;g.lineWidth=w;g.stroke(p)}else{g.fillStyle=k;g.fill(p)}},L=(x,y,u,v,k,w=.6)=>P(`M${x} ${y}L${u} ${v}`,k,w),D=(x,y,r,k,w)=>{let p=new Path2D();p.arc(x,y,r,0,7);P(p,k,w)},W=(a,b,y=0,h=410)=>{let q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,a);q.addColorStop(1,b);B(0,y,300,h,q)};
+let F='#f6e7c4',K='#153749',A='#fff0c567';
+function tree(x,y,h,k){L(x,y,x,y-h,k,h*.05);N(18,t=>{let z=y-h+t*h/20,w=h*(.02+t*.01)*(.5+R(.6));L(x,z,x-w,z+h*.1,k,h*.043);L(x,z,x+w,z+h*.1,k,h*.043)})}
+function hill(y,a,b,k,t=0){let v=0;N(302,x=>{v=v*.8+J(1.5);let z=y+a*(Math.sin(x/58+b)+.4*Math.sin(x/19+b))+v;B(x,z,1.5,420,k);let h=R(36);L(x,z,x-h*.4,z+h,A,.35);if(t&&R()<.32)tree(x,z+3,4+R(t),k)})}
+function cloud(x,y,w){N(48,()=>{let u=J(w),v=y+J(6)*(1-Math.abs(u/w));L(x+u,v,x+u+R(w),v+J(.5),A,R(1.4))})}
+function birds(x,y,k){N(5,()=>{let a=x+R(56),b=y+J(14);P(`M${a-6} ${b-3}q4 0 6 3q3 -5 7 -5l-7 7Z`,k)})}
+function sea(y,k){N(720,()=>{let x=R(300),z=y+R(410-y);L(x,z,x+R(23),z+J(.4),k,R(1.1))})}
+if(i===0){
+W('#eee3cc','#dfcba8');D(218,169,51,'#c44931');cloud(161,154,48);cloud(248,190,42);birds(24,129,K);P('M90 274L180 251L210 223L217 222L244 248L310 265V300H90Z','#778e91');P('M176 255L210 223L217 222L244 248L223 239L232 252L213 235L204 243L207 234Z',F);W('#86a4a3','#24566a',265,145);sea(265,A);
+function wave(){let C=t=>{let x=-32+137*t;return `M155 217C148 ${130+60*t} ${x} ${125+60*t} ${x} ${280-54*t}C${x} ${450-162*t} 203 ${476-150*t} 333 ${364-138*t}`};P(C(1)+'V460H-70V280H-32C-32 125 148 130 155 217Z',K);let pal=['#1c5268','#28697b','#337e8b','#8ab4ae','#154359','#10354c','#225a72'];N(50,n=>P(C(n/50),pal[R(7)|0],4+R(4)));N(170,n=>P(C(n/170),R()>.56?'#e8e6c8b0':'#102f49b0',.25+R(.8)));N(115,()=>{let t=.18+R(.82),u=1-t,x=-32*u**3-96*u*u*t+444*u*t*t+155*t**3,y=280*u**3+375*u*u*t+390*u*t*t+217*t**3,w=3+R(13);D(x,y,w*.6,F);P(`M${x} ${y}q${w} ${-w*1.3} ${w*1.5} ${w*.2}`,F,1+R(3));N(7,()=>D(x+J(14),y+J(14)-5,.3+R(1.6),F))})}
+wave();g.save();g.translate(330,224);g.scale(-.8,.65);wave();g.restore();
+}else if(i===1){
+W('#cad4ba','#90afa1');D(79,173,48,'#f9ebbd');cloud(29,185,68);cloud(224,151,50);hill(195,24,1,'#839f8c');hill(191,40,.6,'#527b70');W('#e4e2bd00','#e2e2c1',182,91);hill(209,43,.2,'#2d605a');W('#c5d0ab00','#d7d8b5',210,93);cloud(198,257,96);hill(265,31,-1.6,'#3f6c60',12);W('#dae0bb00','#cdd3ae',266,76);hill(314,32,-1.4,'#214c46',19);hill(360,30,-1.5,'#133b37',30);hill(394,25,-1.8,'#102f2e',23);birds(82,194,'#284e47');N(20,()=>tree(R(66),397,32+R(75),'#112f2a'));
+}else if(i===2){
+W('#ebc398','#d97c4b');D(179,191,65,'#f9e5af');cloud(92,173,74);cloud(243,199,60);birds(201,135,'#643b2b');hill(219,12,-1,'#c18158');hill(239,10,-2,'#a65d3d');hill(258,9,-1.4,'#754331',4);W('#edbe80','#b76643',272,138);sea(272,'#75391f5e');N(260,()=>{let x=176+J(15+R(48)),y=272+R(138);L(x,y,x+R(21),y,A,R(1.5))});K='#432d26';P('M132 308Q169 312 220 303L205 316L151 317Z',K);L(179,305,179,206,K,2);L(201,307,201,240,K,1.2);function sail(x,y,w,h){P(`M${x} ${y}Q${x-w*1.25} ${y+h*.22} ${x-w} ${y+h}L${x+2} ${y+h-6}Z`,'#763b29');N(10,n=>L(x-w*Math.sqrt(n/10),y+h*n/10,x+1,y+h*n/10-4,'#edbb79'))}sail(179,215,39,84);sail(201,246,17,50);N(82,()=>{let y=319+R(36);L(177+J(29),y,179+J(26),y,'#492a235e',R(1.2))});hill(395,38,-1.7,K,5);P('M-5 375Q14 287 19 261Q-4 224 19 208L12 185L29 202Q54 180 80 179Q50 190 27 215Q10 231 30 253Q35 283 9 375Z',K);for(let [x,y] of [[7,187],[38,184],[70,178],[86,187],[31,216],[66,224],[8,245]]){L(22,y+14,x,y,K,2);N(140,()=>{let a=J(29),b=y-R(15)*(1-Math.abs(a/29));L(x+a,b,x+a+J(4),b-R(6),K,1+R(1.7))})}
+}else if(i===3){
+W('#1c2d42','#58738b');N(190,()=>D(R(300),R(245),.1+R(.7),A));D(98,183,59,'#efdfb7');N(350,()=>{let x=J(55),y=J(55);if(x*x+y*y<3000)D(98+x,183+y,R(2.3),'#b7a88730')});cloud(15,155,63);cloud(97,209,63);cloud(252,185,54);hill(236,15,-1,'#526879');hill(261,14,-1,'#384f63',6);hill(293,18,-.4,'#243d50',12);K='#142a3c';let x=191;L(x,118,x,166,K,1.5);N(5,n=>D(x,128+n*4,1.7+n*.4,K));N(5,n=>{let y=163+n*29,w=24+n*6;B(x-w*.61,y,w*1.22,34,K);P(`M${x-w} ${y-7}Q${x-w*.6} ${y+1} ${x} ${y-(n?15:29)}Q${x+w*.6} ${y+1} ${x+w} ${y-7}L${x+w*.77} ${y+3}H${x-w*.77}Z`,K);P(`M${x-w} ${y-7}Q${x} ${y+4} ${x+w} ${y-7}`,'#b1b4a1',.75);N(5,t=>B(x+(t-2)*w*.2-1.8,y+7,3.6,8,R()>.25?'#e6b879':'#98795b'));L(x-w*.7,y+18,x+w*.7,y+18,A)});hill(321,27,1,K,13);hill(352,24,-1,'#102535',27);N(26,()=>tree(R(72),375,46+R(88),'#102535'));hill(392,21,-1,'#0e202c',21);birds(38,188,K);
+}else if(i===4){
+W('#302b49','#665073');K='#332942';F='#efd6a0';N(300,()=>D(R(300),R(410),.2+R(.85),A));P('M-8 185L45 143L87 159L106 125L173 151L246 121L300 151M-9 346L49 362L102 340L174 389L243 349L302 366',A,.7);for(let [x,y] of [[45,143],[87,159],[106,125],[173,151],[246,121],[49,362],[174,389],[243,349]]){D(x,y,2,F);L(x-6,y,x+6,y,F);L(x,y-6,x,y+6,F)}g.save();g.translate(154,263);g.rotate(-.23);for(let r of [83,91,99,105,112,129,159])D(0,0,r,A,r===105?2:.7);N(120,n=>{L(0,-99,0,n%5?-94:-86,F,n%5?.5:1.4);g.rotate(Math.PI/60)});N(16,n=>{let h=n%2?53:n%4?79:124;P(`M0 -${h}L-11 -12L0 0Z`,n%2?'#af8869':F);P(`M0 -${h}L11 -12L0 0Z`,K);P(`M0 -${h}L11 -12L0 0L-11 -12Z`,F,.5);g.rotate(Math.PI/8)});D(0,0,15,K);D(0,0,13,F,1);D(0,0,5,F);g.restore();
+}else if(i===5){
+W('#e9c6b4','#c58278');K='#632d36';F='#f5dfba';D(165,233,104,'#efd0ad');N(53,n=>{let a=n*.12;L(165+105*Math.cos(a),233+105*Math.sin(a),165+143*Math.cos(a),233+143*Math.sin(a),'#9a4a453f')});B(0,320,300,90,'#9c504d');sea(320,'#58232c48');g.save();g.translate(153,0);for(let j of [-1,1]){g.save();g.scale(j,1);P('M0 239Q54 211 135 214V355Q65 345 0 371Z',K);for(let n=6;n>=0;n--){g.save();g.translate(0,n*3);let d='M0 225Q44 184 126 199V329Q54 314 0 351Z';P(d,F);P(d,K,.8);g.restore()}N(18,n=>{let y=208+n*6;P(`M13 ${y+21}Q50 ${y-6} ${n%5===4?85:112} ${y}`,K,n%5===0?1.4:.65)});g.restore()}P('M-4 349L-15 389L-4 382L4 391L6 349Z','#ae4133');L(0,226,0,352,K,2);L(68,265,119,347,K,17);L(68,265,119,347,'#bb8051',8);D(39,224,54,'#7c493c35');D(39,224,51,K,6);D(39,224,47,'#e4b47c',2);P('M4 221Q11 186 44 186',F,4);g.restore();
+}else{
+W('#d5d2ac','#98a47e');K='#263d32';F='#ebd4a0';D(226,164,48,'#e8d8a7');cloud(84,149,70);for(let n=0;n<5;n++){g.save();g.translate(60+n*39,180);g.rotate((n-2)*.1);B(-28,-45-R(15),70,75,n%2?'#a65c40':F);N(6,t=>L(-20,-35+5*t,29,-35+5*t,'#715939'));g.restore()}B(13,166,280,250,K);B(8,159,286,8,'#85512f');B(10,160,282,2,F);B(18,169,270,241,'#563d2e');function drawer(x,y){B(x,y,84,57,'#a5693d');B(x+3,y+3,78,51,'#75472f');B(x+5,y+5,74,47,'#955a34');N(35,()=>{let a=R(57),b=R(46);L(x+6+a,y+5+b,x+7+a+R(15),y+5+b+J(1),'#edbd7944')});B(x+21,y+10,42,19,K);B(x+23,y+12,38,15,F);N(3,n=>L(x+29,y+16+3*n,x+47+R(10),y+16+3*n,'#6a513b'));D(x+42,y+40,7,K);D(x+42,y+39,5,'#d4a15c');D(x+40,y+37,1.7,F)}N(12,n=>drawer(22+n%3*88,173+(n/3|0)*61));P('M110 296H194L208 344H96Z',K);N(8,n=>{let y=298+n*5;B(111-n,y,82+2*n,23,n%2?F:'#d5bb89');B(115+n*7,y-4,21,6,n%3?F:'#ad5940');L(112-n,y+2,191+n,y+2,'#916e47')});g.save();g.translate(96,336);g.scale(1.33,1);drawer(0,0);g.restore()}
+let im=g.getImageData(0,0,c.width,c.height),a=im.data;for(let t=0;t<a.length;t+=4){let v=J(12)+J(6);a[t]+=v;a[t+1]+=v;a[t+2]+=v}g.putImageData(im,0,0);N(1400,()=>{let x=R(300),y=R(410);L(x,y,x+R(5),y+J(.7),R()>.5?'#fff6d629':'#321f1517',.28)})}
 function fetchVer(){
   const el = $('#wtver'); if(!el) return;
   const url = 'https://hyyyk0203.github.io/story-tree/j/wtver.txt';
