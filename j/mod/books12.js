@@ -1435,9 +1435,7 @@ body.light .bkk-root{
         path.appendChild(btn('典籍书库', backShelf));
         if (b.作者) path.append(el('span', '', '/'), el('span', '', b.作者));
         path.append(el('span', '', '/'), el('span', 'bkk-mono', 'TXT'));
-        main.appendChild(path);
-        main.appendChild(el('h1', 'bkk-book-title', bookName(b)));
-        main.appendChild(el('div', 'bkk-subtitle', [b.作者, '在线研读', lines.length + ' 段'].filter(Boolean).join('　·　')));
+        main.appendChild(path);   // 12-17排头压缩:书名大字/副题删除——壳标题区已有
 
         const headings = [];
         lines.forEach((line, index) => {

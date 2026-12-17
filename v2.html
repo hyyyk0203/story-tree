@@ -61,14 +61,14 @@ body{background:var(--bg);color:var(--paper);font-family:"Songti SC","STSong","S
 #cards .d{font-size:12.5px;color:var(--dim);margin-top:9px;line-height:1.7}
 #cards .arrow{font-size:13px;color:var(--gold2);margin-top:11px}
 /* ============ 二级页 ============ */
-#backbtn{display:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
-  background:var(--card);color:var(--gold2);font-size:17px;line-height:36px;text-align:center;
-  cursor:pointer;margin:2px 0 10px;user-select:none}
+#backbtn{display:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card);color:var(--gold2);font-size:16px;line-height:32px;text-align:center;
+  cursor:pointer;user-select:none;position:absolute;left:0;top:2px}   /* 12-17排头压缩:并入标题行左侧浮动,不独占一行 */
 #backbtn:active{background:var(--cardh)}
-.sec-head{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
-.sec-title{font-size:22px;letter-spacing:4px;color:var(--paper)}
+.sec-head{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px;position:relative;padding-left:44px}   /* 12-17排头压缩 */
+.sec-title{font-size:19px;letter-spacing:3px;color:var(--paper)}
 .sec-title em{font-style:normal;color:var(--gold)}
-.sec-sub{font-size:12px;color:var(--dim);margin-top:7px;letter-spacing:1px}
+.sec-sub{font-size:11.5px;color:var(--dim);margin-top:4px;letter-spacing:1px}
 .item{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--card);
   border:1px solid var(--line);border-radius:8px;margin-bottom:10px;cursor:pointer}
 .item:active{background:var(--cardh)}
@@ -222,8 +222,8 @@ body.light #rackwrap{--k:#252722;--d:#6c6e65;--l:#d8d4c9;--r:#b84b36;--s:#382c19
     <div id="wtver" style="margin-top:14px;text-align:center;font-size:11px;color:#c9a961;letter-spacing:1px;line-height:1.8"></div>
     <footer>新站v2 · 架构纯代码 · 数据一册一扔</footer>
   </div>
-  <div id="section"><div id="backbtn" onclick="backHome()">←</div>
-    <div class="sec-head"><div class="sec-title serif" id="sec-title"></div>
+  <div id="section">
+    <div class="sec-head"><div id="backbtn" onclick="backHome()">←</div><div class="sec-title serif" id="sec-title"></div>
       <div class="sec-sub" id="sec-sub"></div></div>
     <div id="listview"></div><div id="viewer" style="display:none"></div></div>
 </div>
@@ -327,10 +327,11 @@ if(head === 'dbt' || head === 'tree' || head === 'grid' || head === 'yq' || head
   if(MOD[head] && MOD[head].route) await MOD[head].route(parts.slice(1), IX);   // 12-03 09:41修闪根：await渲染完成——route返回时渲染已毕，回位scroll与渲染同帧paint（无先顶再闪跳）
   if(window.__sc !== null && window.__sc !== undefined){ scrollTo(0, window.__sc); window.__sc = null; }   // 渲染完同帧回原位（用户报'返回先顶再闪'的真根=渲染完才延时跳）
 }
+function homeStamp(){ return (IX ? ['scan','lib','cards'].map(k => (IX[k] && IX[k].length) || 0).join('.') : '') + '|' + VER; }
 function showHome(){
   $('#home').style.display = 'block'; $('#section').style.display = 'none';
   document.title = '写作研习所'; window.scrollTo(0, 0);
-  buildHome();
+  if($('#home').dataset.built !== homeStamp()) buildHome();   // 12-17卡顿修:首页DOM缓存——IX/VER不变不重建(canvas书封只绘一次)
 }
 function showSection(title, sub, fill){         // 二级页统一入口（全带标题——用户拍板）
   $('#home').style.display = 'none'; $('#section').style.display = 'block';
@@ -371,6 +372,7 @@ function buildHome(){                          // 12-17七卷书封改版：canv
   btns.forEach((b2, i2) => b2.onclick = () => { view(i2); localStorage.setItem('v2homeview', String(i2)); });
   view(vw);
   fetchVer();                                   // 版本行照旧
+  $('#home').dataset.built = homeStamp();
 }
 function paint(c,i){
 c.width=750;c.height=1025;let g=c.getContext('2d'),s=857+i*371;g.scale(2.5,2.5);g.lineCap='round';g.lineJoin='round';

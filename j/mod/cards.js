@@ -442,6 +442,15 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:1.5px solid v
 .zn5 .chapter-body h3.article .art-no{color:var(--accent);font-size:13px;margin-right:12px;letter-spacing:.04em}
 .zn5 .chapter-body p{margin:0 0 14px;line-height:2.0;font-size:15px;text-align:justify}
 .zn5 .chapter-body p.clause{padding-left:2.2em;text-indent:-2.2em}
+
+/* 12-17排头压缩覆盖(用户令:点进去第一眼看到内容,不是巨大排头) */
+.zn5 .masthead{display:none!important}
+.zn5 .cover{padding:14px 0 18px!important;min-height:0!important}
+.zn5 .cover h1{font-size:clamp(22px,4.5vw,30px)!important;white-space:normal!important;line-height:1.35!important}
+.zn5 .cover-deck{font-size:12.5px!important;line-height:1.8!important;margin-top:8px!important;max-width:52ch}
+.zn5 .cover-foot{margin-top:10px!important}
+.zn5 .cover-copy{padding-left:0!important}
+@media(max-width:760px){.zn5 .cover-art{display:none!important}}
 ` + '</style><div class="zn5 zn5-wrap">' + `<header class='masthead'>
   <div class='wrap mast-inner'>
     <a class='brand' href='javascript:void(0)' onclick="var t=document.getElementById('top');if(t)t.scrollIntoView()" aria-label='体系定刊，返回扉页'>
@@ -1265,9 +1274,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:1.5px solid v
       + '<div style="padding:10px 16px 13px;font-size:12px;color:#4a4238;line-height:1.9">' + desc
       + '<div style="font-size:11px;color:' + DIM + ';margin-top:6px">' + chapters + '</div></div></a>');
     return '<div style="max-width:680px;margin:0 auto;padding:6px 14px 30px">'
-      + '<div style="text-align:center;padding:14px 0 20px">'
-      + '<div style="font-size:11px;letter-spacing:6px;color:' + DIM + '">体 系 刊 物</div>'
-      + '<div style="font-size:13px;color:' + DIM + ';margin-top:8px;line-height:1.9">定期出刊 · 每期固化一套完整标准<br>往后研究走偏时，回刊对表</div></div>'
+      + '<div style="text-align:center;padding:2px 0 10px"><div style="font-size:11px;color:' + DIM + '">定期出刊 · 走偏时回刊对表</div></div>'
       + card('05', '账务模型v2.3定刊 · 校勘桌', '账务模型v2.3 · 第五期', '十四账格 · 六模型 · 账本世界观 · 校勘桌版式', '体系v2.3定版 · 最新', 'cards/5')
       + card('04', '心跳模型论+画面论 · 全标准', '心跳模型论 · 第四期', '底色/模型二分 · 出招接招定边界 · 契合链 · 混装论 · 画面解耦 · 严格拆七格v2 · 三级词库 · 爱意离港41单元实拆', '理论+标准+词库+实拆', 'cards/4')
       + card('03', '流量池双锚体系 · 全标准', '流量池双锚体系 · 第三期', '导语=短剧投流素材 · 词锚四条 · 画面锚两类 · 人性三钩 · 一级思考/二级判定/三级入库 · 三本实跑示范', '三级标准 · 已收词库 · 实跑全文', 'cards/3')

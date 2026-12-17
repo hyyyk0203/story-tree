@@ -582,7 +582,6 @@ body.light .lbk-root{
     const recentBook = books.find(b => b.t === history[0]);
 
     main.innerHTML = `
-      <div class='lbk-kicker'>ORIGINAL TEXTS　/　02</div>
       <label class='lbk-search'>
         <svg viewBox='0 0 20 20' aria-hidden='true'><circle cx='8' cy='8' r='6'></circle><path d='m12.5 12.5 5 5'></path></svg>
         <input id='libq' class='lbk-query' type='search' placeholder='搜索书名关键词…' aria-label='搜索书名' autocomplete='off' enterkeyhint='search'>
@@ -996,11 +995,9 @@ body.light .lbk-root{
       (paragraphs.length ? '　·　' + paragraphs.length + ' 段' : '');
     main.append(
       path,
-      el('h1', 'lbk-book-title', title),
-      el('div', 'lbk-subtitle', subtitle),
       article,
       el('div', 'lbk-divider', '完')
-    );
+    );   // 12-17排头压缩:书名大字/副题删除——壳标题区已有(用户令:第一眼要看内容)
     const end = el('div', 'lbk-end');
     end.appendChild(button('', '← 合卷', function () {
       go('#/lib');   // 12-17用户令:站内返回不退出网站
