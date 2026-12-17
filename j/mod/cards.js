@@ -442,15 +442,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:1.5px solid v
 .zn5 .chapter-body h3.article .art-no{color:var(--accent);font-size:13px;margin-right:12px;letter-spacing:.04em}
 .zn5 .chapter-body p{margin:0 0 14px;line-height:2.0;font-size:15px;text-align:justify}
 .zn5 .chapter-body p.clause{padding-left:2.2em;text-indent:-2.2em}
-` + '</style><div class="zn5-wrap">' + `<header class='masthead'>
+` + '</style><div class="zn5 zn5-wrap">' + `<header class='masthead'>
   <div class='wrap mast-inner'>
     <a class='brand' href='javascript:void(0)' onclick="var t=document.getElementById('top');if(t)t.scrollIntoView()" aria-label='体系定刊，返回扉页'>
-      <span class='brand-title'><svg class='brand-mark' aria-hidden='true'><use href='javascript:void(0)' onclick="var t=document.getElementById('book-mark');if(t)t.scrollIntoView()"/></svg>体系定刊</span>
+      <span class='brand-title'><svg class='brand-mark' aria-hidden='true'><use href='#book-mark'/></svg>体系定刊</span>
       <span class='edition'><span class='mono'>02</span>体系刊物</span>
     </a>
     <div class='mast-end'>
-      
-      </div>
       <details class='mobile-nav'>
         <summary aria-label='展开本期目录'><svg viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.5'><path d='M3 5h18M3 12h18M3 19h12'/></svg><span>目录</span></summary>
         <nav class='mobile-panel' aria-label='本期目录'>
@@ -518,11 +516,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:1.5px solid v
         <g opacity='.7' aria-hidden='true'>
           <path class='technical' stroke-dasharray='3 6' d='M194 18V293M32 124V407M352 230V516M514 124V405'/>
           <path class='technical' d='M23 132 195 20l328 108M21 402l331 111 175-113' stroke-dasharray='2 5'/>
-          <use href='javascript:void(0)' onclick="var t=document.getElementById('register');if(t)t.scrollIntoView()" x='187' y='13' width='14' height='14'/>
-          <use href='javascript:void(0)' onclick="var t=document.getElementById('register');if(t)t.scrollIntoView()" x='17' y='125' width='14' height='14'/>
-          <use href='javascript:void(0)' onclick="var t=document.getElementById('register');if(t)t.scrollIntoView()" x='345' y='507' width='14' height='14'/>
-          <use href='javascript:void(0)' onclick="var t=document.getElementById('register');if(t)t.scrollIntoView()" x='518' y='122' width='14' height='14'/>
-          <use href='javascript:void(0)' onclick="var t=document.getElementById('register');if(t)t.scrollIntoView()" x='15' y='395' width='14' height='14'/>
+          <use href='#register' x='187' y='13' width='14' height='14'/>
+          <use href='#register' x='17' y='125' width='14' height='14'/>
+          <use href='#register' x='345' y='507' width='14' height='14'/>
+          <use href='#register' x='518' y='122' width='14' height='14'/>
+          <use href='#register' x='15' y='395' width='14' height='14'/>
           <path class='technical' d='M14 148v109m0 19v108m-4-236h8m-8 109h8m-8 19h8m-8 108h8'/>
         </g>
         <!-- 第三张稿纸的投影 -->
@@ -532,11 +530,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:1.5px solid v
         <a class='plate-link' href='javascript:void(0)' onclick="var t=document.getElementById('intent');if(t)t.scrollIntoView()" aria-label='前往第一层：立意'>
           <g transform='translate(0 260)'>
             <g class='floating-leaf'>
-              <use href='javascript:void(0)' onclick="var t=document.getElementById('page-edge');if(t)t.scrollIntoView()"/>
+              <use href='#page-edge'/>
               <g transform='matrix(1 .33 -.78 .51 194 30)'>
                 <rect class='sheet-surface' width='320' height='208' fill='var(--sheet-low)' stroke='var(--graph)' stroke-width='1.45'/>
                 <rect x='12' y='12' width='296' height='184' fill='url(#dot-field)' opacity='.75'/>
-                <use href='javascript:void(0)' onclick="var t=document.getElementById('registration-corners');if(t)t.scrollIntoView()"/>
+                <use href='#registration-corners'/>
                 <g transform='translate(160 104)' fill='none'>
                   <circle r='83' stroke='var(--construction)' stroke-width='1'/>
                   <circle r='70' stroke='var(--graph)' stroke-width='1.1'/>
@@ -563,11 +561,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:1.5px solid v
         <a class='plate-link' href='javascript:void(0)' onclick="var t=document.getElementById('structure');if(t)t.scrollIntoView()" aria-label='前往第二层：结构'>
           <g transform='translate(0 130)'>
             <g class='floating-leaf'>
-              <use href='javascript:void(0)' onclick="var t=document.getElementById('page-edge');if(t)t.scrollIntoView()"/>
+              <use href='#page-edge'/>
               <g transform='matrix(1 .33 -.78 .51 194 30)'>
                 <rect class='sheet-surface' width='320' height='208' fill='var(--sheet-mid)' stroke='var(--graph)' stroke-width='1.45'/>
                 <rect x='12' y='12' width='296' height='184' fill='url(#grid-paper)'/>
-                <use href='javascript:void(0)' onclick="var t=document.getElementById('registration-corners');if(t)t.scrollIntoView()"/>
+                <use href='#registration-corners'/>
                 <g stroke='var(--graph)' stroke-width='1' fill='none'>
                   <rect x='34' y='32' width='252' height='144'/>
                   <path d='M34 62h252M34 118h252M108 62v114m90-114v114'/>
@@ -596,16 +594,16 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:1.5px solid v
         <!-- 语言层 -->
         <a class='plate-link' href='javascript:void(0)' onclick="var t=document.getElementById('language');if(t)t.scrollIntoView()" aria-label='前往第三层：语言'>
           <g class='floating-leaf'>
-            <use href='javascript:void(0)' onclick="var t=document.getElementById('page-edge');if(t)t.scrollIntoView()"/>
+            <use href='#page-edge'/>
             <g transform='matrix(1 .33 -.78 .51 194 30)'>
               <rect class='sheet-surface' width='320' height='208' fill='var(--sheet)' stroke='var(--graph)' stroke-width='1.5'/>
-              <use href='javascript:void(0)' onclick="var t=document.getElementById('registration-corners');if(t)t.scrollIntoView()"/>
+              <use href='#registration-corners'/>
               <path d='M30 17v174M289 17v174M15 40h290M15 185h290' fill='none' stroke='var(--construction)' stroke-width='.75'/>
               <text x='40' y='30' class='art-mono' font-size='9.5'>MS. 001</text>
               <text x='279' y='30' class='art-mono' text-anchor='end' font-size='9.5'>01 / 01</text>
               <text x='41' y='69' class='art-type' font-size='18' letter-spacing='.7'>车开了，父亲也走了起来。</text>
-              <use href='javascript:void(0)' onclick="var t=document.getElementById('copy-lines');if(t)t.scrollIntoView()" transform='translate(41 87) scale(.96 1)'/>
-              <use href='javascript:void(0)' onclick="var t=document.getElementById('copy-lines');if(t)t.scrollIntoView()" transform='translate(41 128) scale(.96 1)'/>
+              <use href='#copy-lines' transform='translate(41 87) scale(.96 1)'/>
+              <use href='#copy-lines' transform='translate(41 128) scale(.96 1)'/>
               <path d='M41 165h29m5 0h39m7 0h24m7 0h29' stroke='var(--graph)' stroke-width='1.5' stroke-linecap='round'/>
               <g class='pencil'>
                 <path d='M110 78c-17-2-17-16-5-24 7-5 23-5 29 2 8 10 1 24-14 25-11 1-22-4-22-11' stroke-width='2.3'/>
