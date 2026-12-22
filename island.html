@@ -1,0 +1,1394 @@
+<html lang='zh-CN'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content'>
+<meta name='theme-color' content='#f7f3e9'>
+<title>导语群岛 · 短篇小说导语研究站</title>
+<style>
+:root{--paper:#faf7ef;--desk:#f1ecdf;--leaf:#fffdf7;--shelf:#eee8da;--ink:#302c26;--soft:#71695c;--muted:#918675;--red:#a33829;--deep-red:#862f24;--gold:#ae8950;--line:#dbd1bc;--fine:#e8e0d0;--serif:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC','SimSun',serif;--sans:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;--latin:Georgia,'Times New Roman',serif;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--mast:88px;--bar:68px;--side:clamp(236px,18.5vw,306px);--pad:clamp(25px,2.6vw,52px);--gap:clamp(18px,1.8vw,34px);--lead-size:19px;--inc:0px;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:grid;grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100vh;height:100dvh;background:var(--paper);color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body,button,input{font-family:var(--sans)}
+button,input{font-size:inherit;color:inherit}
+button,a,input{-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;padding:0;cursor:pointer;line-height:1.5}
+button:disabled{cursor:default;opacity:.33}
+a{color:inherit;text-decoration:none}
+button:not(:disabled),a{transition:color .16s,background-color .16s,border-color .16s,box-shadow .16s}
+button:not(:disabled):hover,a:hover{color:var(--red)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3,p,dl,dd,dt{margin:0}
+::selection{color:#32251e;background:#eed7a8}
+.scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c8bda6 transparent;min-height:0;min-width:0;overflow-anchor:none;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{width:6px;height:5px}
+.scroll::-webkit-scrollbar-track{background:transparent}
+.scroll::-webkit-scrollbar-thumb{background:#cfc4ad;border-radius:10px}
+.scroll::-webkit-scrollbar-thumb:hover{background:#b6a27e}
+.scroll:focus-visible{outline-offset:-3px}
+#library{position:relative;z-index:5;display:flex;flex-direction:column;min-width:0;min-height:0;background:linear-gradient(90deg,transparent 94%,rgba(104,78,32,.035)),var(--shelf);border-right:1px solid #d5c9b1}
+.brand{display:flex;align-items:center;gap:14px;height:var(--mast);flex:none;padding:0 clamp(18px,1.65vw,30px);border-bottom:1px solid var(--line)}
+.seal{display:grid;place-items:center;flex:none;width:42px;height:46px;color:#fff3db;background:var(--red);border-radius:4px 2px 5px 3px;font:700 28px/1 var(--serif);outline:1px solid rgba(255,241,211,.8);outline-offset:-4px;transform:rotate(-3deg);box-shadow:inset 0 0 0 1px #963526}
+.brand b{display:block;font:700 23px/1.3 var(--serif);letter-spacing:.13em;white-space:nowrap}
+.brand small{display:block;color:var(--soft);font-size:10.5px;letter-spacing:.13em;margin-top:4px;white-space:nowrap}
+#closeLibrary{display:none;margin-left:auto;font:27px/1 var(--latin);width:34px;height:38px;color:var(--soft)}
+.finder{padding:22px 18px 0;flex:none}
+.search{display:flex;gap:10px;align-items:center;height:40px;border:1px solid #d5c9b3;background:rgba(255,253,247,.7);padding:0 11px;border-radius:4px;transition:border-color .2s,box-shadow .2s}
+.search:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(174,137,80,.09)}
+.lens{display:block;width:13px;height:13px;flex:none;border:1.5px solid var(--soft);border-radius:50%;position:relative;margin:0 2px 2px 1px}
+.lens:after{content:'';position:absolute;right:-5px;bottom:-3px;width:6px;height:1.5px;background:var(--soft);transform:rotate(45deg);border-radius:2px}
+#query{border:0;outline:0;background:none;min-width:0;width:100%;font-size:13px;line-height:1.5;padding:0;appearance:none}
+#query::-webkit-search-cancel-button{display:none}
+#query::placeholder{color:#938876}
+.search kbd{font:12px/18px var(--mono);width:18px;text-align:center;border:1px solid var(--line);color:var(--muted);border-radius:3px;flex:none}
+#clearSearch{font:22px/1 var(--latin);color:var(--soft);flex:none;width:18px}
+.list-heading{display:flex;align-items:center;justify-content:space-between;padding:25px 3px 12px;gap:8px}
+.list-heading h2{font:700 14px/1.5 var(--serif);letter-spacing:.15em}
+#total{color:var(--soft);font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:.05em}
+#shelf{flex:1;padding:0 12px 22px;min-height:0}
+#zwShelf{flex:1;padding:0 12px 22px;min-height:0}
+#zwShelf[hidden]{display:none}
+#zwShelf .zw-back{display:block;width:100%;margin:10px 0 6px;padding:9px 12px;border:1px solid #c8bda6;border-radius:8px;background:#f3ecdc;color:#4a382a;font:600 13px/1.4 var(--sans);cursor:pointer;text-align:left}
+#zwShelf .zw-back:hover{background:#eadfca}
+#zwShelf .entry{cursor:pointer}
+#zwShelf .entry.cur{background:#efe6d2}
+#zwShelf .entry.cur .name{font-weight:700}
+#zwShelf .zw-anchor{display:block;font:11.5px/1.6 var(--sans);color:#8a7c63;margin-top:2px}
+.entry{position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr) 6px;align-items:baseline;gap:11px;padding:13px 11px 13px 12px;border-bottom:1px solid rgba(153,133,95,.15);border-radius:2px;color:#4a4339;line-height:1.65}
+.entry:hover{background:rgba(255,253,246,.62)}
+.entry .number{min-width:33px;font:12px/1.7 var(--mono);color:#88795e;letter-spacing:-.02em}
+.entry .name{font:15px/1.65 var(--serif);overflow-wrap:anywhere}
+.entry[aria-current=page]{background:#e8d9c9;color:var(--deep-red);border-bottom-color:transparent;box-shadow:inset 3px 0 var(--red)}
+.entry[aria-current=page] .name{font-weight:700}
+.entry[aria-current=page] .number{color:var(--red)}
+.entry[aria-current=page]:after{content:'';align-self:center;width:5px;height:5px;transform:rotate(45deg);background:var(--red)}
+.entry:focus-visible{outline-offset:-2px}
+.no-result{padding:40px 10px;text-align:center;font:15px/2 var(--serif);color:var(--soft)}
+#veil{position:fixed;inset:0;background:rgba(43,36,26,.35);z-index:4;cursor:default}
+#book{display:grid;grid-template-rows:var(--mast) minmax(0,1fr);min-height:0;min-width:0;overflow:hidden}
+.masthead{position:relative;display:flex;align-items:center;gap:clamp(14px,1.4vw,26px);min-width:0;padding:0 var(--pad);background:var(--paper);border-bottom:1px solid #d5c9b1}
+.masthead:after{content:'';position:absolute;inset:auto 0 3px;height:1px;background:rgba(191,166,119,.19);pointer-events:none}
+#directory{display:none;align-items:center;gap:8px;color:var(--soft);font-size:13px;flex:none;height:38px}
+.menu-icon{display:block;width:18px;height:14px;border-top:1.5px solid currentColor;border-bottom:1.5px solid currentColor;position:relative}
+.menu-icon:before{content:'';position:absolute;left:0;right:3px;top:50%;margin-top:-.75px;border-top:1.5px solid currentColor}
+#bookNo{display:inline-block;flex:none;border:1px solid rgba(163,56,41,.53);color:var(--red);padding:5px 10px 4px;border-radius:2px;font:600 16px/1.15 var(--latin);letter-spacing:.045em;white-space:nowrap}
+#bookTitle{min-width:0;font:700 clamp(23px,2.15vw,35px)/1.32 var(--serif);letter-spacing:.035em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.folio{margin-left:auto;flex:none;display:flex;align-items:center;gap:8px}
+#position{display:flex;align-items:baseline;gap:9px;color:var(--muted);margin-right:15px;white-space:nowrap;font:15px/1 var(--latin);font-variant-numeric:tabular-nums}
+#position b{font-size:22px;color:var(--ink);font-weight:400}
+#position i{font-style:normal;color:var(--gold);font-size:13px}
+.arrow{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;color:var(--soft)}
+.arrow:before{content:'';display:block;width:8px;height:8px;transform:rotate(45deg);border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;margin-left:-3px}
+.arrow.prev:before{transform:rotate(-135deg);margin-left:3px}
+.arrow:not(:disabled):hover{color:var(--red);border-color:#c09376;background:#f8ebdf}
+#spread{display:grid;grid-template-columns:var(--share,43%) 10px minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-width:0;min-height:0;overflow:hidden}
+#original,#study{display:flex;flex-direction:column;min-height:0;min-width:0;position:relative;overflow:hidden}
+#original{background:linear-gradient(90deg,rgba(165,134,77,.025),transparent 4%,transparent 94%,rgba(130,101,50,.022)),var(--paper)}
+.source-head{margin:0 var(--pad);min-height:var(--bar);flex:none;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);position:relative}
+.source-head:after{content:'';position:absolute;bottom:-1px;left:0;width:32px;height:1px;background:var(--gold)}
+.source-head h2{font:700 19px/1.4 var(--serif);letter-spacing:.09em;white-space:nowrap;display:flex;align-items:center;gap:10px}
+.source-head h2:before{content:'';width:3px;height:17px;background:var(--red);box-shadow:4px 0 0 -1px var(--gold)}
+#wordCount{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.type-tools{margin-left:auto;display:flex;align-items:center;gap:3px;flex:none}
+.type-tools button{display:flex;align-items:center;justify-content:center;gap:2px;width:34px;height:32px;border-radius:3px;color:var(--soft);font:18px/1 var(--serif)}
+.type-tools button:first-child{font-size:15px}
+.type-tools button:not(:disabled):hover{background:#eee4d1;color:var(--red)}
+.type-tools button span{font-family:var(--sans);font-size:12px}
+.type-tools:before{content:'';width:1px;height:13px;background:var(--line);order:1}
+#larger{order:2}
+#paper{flex:1 1 0%;padding:0 var(--pad);position:relative;overflow-x:hidden}
+.manuscript{max-width:42em;margin:auto;padding:clamp(21px,2.1vw,41px) 0 32px}
+#lead{position:relative;white-space:pre-wrap;overflow-wrap:anywhere;line-break:strict;word-break:normal;text-align:justify;text-justify:inter-ideograph;letter-spacing:.035em;font:calc(var(--lead-size) + var(--inc))/2.14 var(--serif);color:#332e26;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(2.14em - 1px),rgba(163,139,92,.15) calc(2.14em - 1px),rgba(163,139,92,.15) 2.14em)}
+#lead:empty:before{content:'暂无导语原文';color:var(--muted)}
+#zoneSwitch{display:flex;flex:none;margin-left:auto;border:1px solid #c8bda6;border-radius:999px;overflow:hidden;background:#f3ecdc}
+#zoneSwitch button{border:0;background:transparent;font:600 12px/1.6 var(--sans);color:#8a7c63;padding:4px 14px;cursor:pointer;letter-spacing:.14em}
+#zoneSwitch button.on{background:#4a382a;color:#f7f1e3}
+#zoneSwitch[hidden]{display:none}
+#lead mark{background:linear-gradient(transparent 8%,#f3dfb1 8%,#f3dfb1 94%,transparent 94%);color:inherit;box-shadow:inset 0 -1px 0 #b67839;border-radius:1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.endmark{display:flex;align-items:center;justify-content:center;gap:17px;margin:36px auto 8px;height:23px;opacity:.8}
+.endmark:before,.endmark:after{content:'';display:block;width:42px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.endmark:after{transform:rotate(180deg)}
+.endmark i{display:block;width:38px;height:1px;background:var(--gold);position:relative}
+.endmark i:before{content:'';position:absolute;left:12px;bottom:3px;width:14px;height:7px;background:var(--red);border-radius:14px 14px 0 0}
+.endmark i:after{content:'';position:absolute;left:7px;width:24px;top:4px;height:1px;background:var(--gold);box-shadow:4px 4px 0 -0.1px var(--gold)}
+#concordance{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 var(--pad);min-height:60px;border-top:1px solid var(--line);color:var(--soft);font-size:12px;white-space:nowrap}
+#follow{display:flex;align-items:center;gap:8px;height:36px;color:var(--soft)}
+#follow i{width:27px;height:15px;border:1px solid #b8aa91;background:#e7dfce;border-radius:20px;position:relative;transition:background .18s}
+#follow i:after{content:'';position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:#fffdf6;box-shadow:0 1px 2px #8b73594d;transition:transform .18s}
+#follow[aria-checked=true] i{background:var(--red);border-color:var(--red)}
+#follow[aria-checked=true] i:after{transform:translateX(12px)}
+.citation-tools{display:flex;gap:3px;align-items:center}
+.citation-tools .arrow{height:28px;width:28px;border:0;border-radius:3px}
+.citation-tools .arrow:before{width:6px;height:6px}
+#citationCount{padding:4px;min-width:72px;font-size:12px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#citationCount:disabled{opacity:.75}
+#grip{display:flex;align-items:center;justify-content:center;position:relative;z-index:2;cursor:col-resize;touch-action:none;user-select:none;background:linear-gradient(90deg,#f8f4ea 0,#eee6d5 42%,#d4c6ac 48%,#d4c6ac 55%,#e7dfcf 56%,var(--desk) 100%)}
+#grip:before{content:'';display:block;width:3px;height:34px;border-left:1px solid #bba680;border-right:1px solid #bba680;background:#f5eddd;box-shadow:0 0 0 3px #efe7d6}
+#grip:hover:before,#grip:focus-visible:before,body.resizing #grip:before{border-color:var(--red);background:#e4c4a3}
+#grip:focus-visible{outline-offset:-2px}
+body.resizing{user-select:none;cursor:col-resize}
+#study{background:var(--desk)}
+#tabs{display:flex;align-items:stretch;flex:none;height:var(--bar);gap:4px;margin:0 var(--gap);border-bottom:1px solid #d5c8ae;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+#tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;position:relative;padding:0 6px;font:600 15px/1.5 var(--serif);letter-spacing:.035em;color:var(--soft);white-space:nowrap}
+.tab:focus-visible{outline-offset:-4px}
+.tab:after{content:'';position:absolute;bottom:0;left:9%;right:9%;height:2px;background:transparent;transition:background .2s}
+.tab[aria-selected=true]{color:var(--red);font-weight:700}
+.tab[aria-selected=true]:after{background:var(--red)}
+#notes{flex:1 1 0%;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);width:100%;max-width:920px;min-width:0;min-height:0;margin:0 auto;padding:var(--gap) var(--gap) 32px;overflow:hidden;overflow-anchor:none;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+.card{position:relative;grid-area:1/1;width:100%;height:100%;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;touch-action:pan-y pinch-zoom;background:var(--leaf);border:1px solid #dcd2bd;border-radius:3px;padding:0 clamp(22px,2vw,38px) 24px;box-shadow:0 2px 4px rgba(74,54,20,.035),0 6px 16px rgba(83,60,20,.025);transition:border-color .2s,box-shadow .2s}
+.card.current{border-color:#cbb792;box-shadow:0 3px 6px rgba(83,60,20,.04),0 8px 22px rgba(83,60,20,.04)}
+.card-title{display:flex;align-items:center;gap:15px;min-height:81px;padding:0 0 6px;position:relative}
+.card-title h2{font:700 clamp(21px,1.65vw,27px)/1.35 var(--serif);letter-spacing:.08em}
+.ribbon{display:flex;align-items:center;justify-content:center;align-self:flex-start;width:31px;height:50px;flex:none;margin-top:-1px;padding:3px 0 0;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);background:#ad905d;color:#fffae9;font:600 17px/1 var(--serif);transition:background .2s}
+.current .ribbon{background:var(--red)}
+.card-rule{height:1px;background:linear-gradient(90deg,#ded1b8,#e9e1d0);flex:1;min-width:12px;margin-left:4px}
+.card-index{display:flex;align-items:center;gap:6px;margin-right:2px}
+.card-index i{width:5px;height:5px;border:1px solid #bea77c;transform:rotate(45deg)}
+.card-index i.on{background:var(--red);border-color:var(--red);width:7px;height:7px}
+#notes dl{display:grid;gap:10px}
+.slot{padding:12px 15px;border:1px solid #e5dcc9;border-radius:10px;background:#fbf8f1}
+.slot dt{display:flex;align-items:center;gap:8px;margin-bottom:6px;font:600 12px/1.6 var(--sans);letter-spacing:.09em;color:#8b6737;overflow-wrap:anywhere}
+.slot dt:before{content:'';width:5px;height:5px;border:1px solid #ba985e;transform:rotate(45deg);flex:none;margin:0 2px 0 1px}
+.slot dd{white-space:pre-wrap;overflow-wrap:anywhere;line-break:strict;font:15.5px/1.9 var(--sans);letter-spacing:.015em;color:#3c362e}
+.slot.anchor{border:1px solid #b58d4d;border-radius:10px;background:#f7f0df;padding:12px 15px}
+.slot.anchor:last-child{margin-bottom:0}
+.slot.anchor+.slot:not(.anchor){border-top:0;padding-top:3px}
+.slot.anchor dt{color:var(--deep-red)}
+.slot.anchor dt:before{border-color:var(--red);background:var(--red)}
+.slot.anchor dd{font:17px/1.9 var(--serif);letter-spacing:.025em;color:#4a382a}
+.quote{font-family:'Kaiti SC','STKaiti','KaiTi',var(--serif);font-size:1.075em;color:var(--deep-red);letter-spacing:.025em}
+.anchor .quote{font-size:1em}
+.ref{cursor:pointer;text-decoration:underline;text-decoration-color:#c2a16e;text-decoration-style:dotted;text-underline-offset:4px;text-decoration-thickness:1px;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ref:hover,.ref:focus-visible{color:var(--red);background:#f0dfbb;text-decoration-color:var(--red)}
+.ref.selected{background:rgba(226,191,119,.27);text-decoration-color:#ad7540}
+.locate{display:flex;align-items:center;gap:5px;margin-left:auto;flex:none;color:#92744a;font:400 11px/1.6 var(--sans);letter-spacing:.03em;border-radius:3px;padding:1px 3px}
+.locate:before{content:'';display:block;width:10px;height:10px;border-radius:50%;border:1px solid currentColor;background:radial-gradient(circle,currentColor 0 1.5px,transparent 2px)}
+.locate:hover{color:var(--red);background:#ebddc4}
+.slot .stages{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding-top:4px;white-space:normal}
+.slot .rows{display:grid;gap:7px;padding-top:4px;white-space:normal}
+.slot .rows .row{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;padding:9px 12px;border:1px solid #e5dcc9;border-radius:6px;background:#fbf6ea;min-width:0;max-width:100%}
+.slot .rows .row.can-jump{cursor:pointer}
+.slot .rows .row.can-jump:hover,.slot .rows .row.can-jump:focus{border-color:#b58d4d;background:#f7f0df}
+.slot .rows .chip{font:700 13px/1.5 var(--sans);color:var(--deep-red);letter-spacing:.05em;flex:0 1 auto;overflow-wrap:anywhere}
+.slot .rows .quote{font-family:var(--serif);color:#4a382a;overflow-wrap:anywhere}
+.slot .rows .txt{font:14px/1.7 var(--sans);color:#6b5f4e;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.stage{display:block;width:100%;min-width:0;text-align:left;padding:13px 15px 12px;border:1px solid #e5dac4;border-radius:3px;background:#fcf8ee;color:#3c362e;font:inherit;letter-spacing:inherit;line-break:strict;overflow-wrap:anywhere;touch-action:pan-y pinch-zoom}
+.stage:not(:disabled):hover,.stage:focus-visible{color:#3c362e;background:#faf1df;border-color:#c8ab78}
+.stage.selected{background:#f7edda;border-color:#bc9460;box-shadow:inset 2px 0 var(--red)}
+.stage:disabled{opacity:1;cursor:default}
+.stage-chip{display:inline-block;max-width:100%;padding:2px 9px;margin:0 8px 3px 0;border:1px solid #dcc5a3;border-radius:12px;background:#f2e6d2;color:var(--deep-red);font:600 12px/1.55 var(--sans);letter-spacing:.04em;vertical-align:middle;overflow-wrap:anywhere}
+.stage.selected .stage-chip{color:#fff8e8;background:var(--red);border-color:var(--red)}
+.stage-action{white-space:pre-wrap;vertical-align:middle}
+.stage-anchor{display:block;margin-top:5px;color:#8b6737;font:14px/1.85 var(--serif);letter-spacing:.02em;white-space:pre-wrap}
+.stage-anchor .quote{font-size:1.13em}
+.stage:not(:disabled) .stage-anchor .quote{text-decoration:underline;text-decoration-color:#c2a16e;text-decoration-style:dotted;text-underline-offset:4px;text-decoration-thickness:1px}
+.stage:not(:disabled):hover .stage-anchor .quote,.stage.selected .stage-anchor .quote{text-decoration-color:var(--red)}
+.empty-card{font:15px/2 var(--serif);color:var(--muted);padding:5px 0 16px}
+@media(min-width:1800px){:root{--mast:100px;--bar:76px;--lead-size:21px}.slot dd{font-size:17px}.slot.anchor dd{font-size:19px}.entry .name{font-size:16px}.tab{font-size:17px}.stage-chip{font-size:13px}.stage-anchor{font-size:16px}}
+@media(max-width:1250px){:root{--bar:62px;--pad:25px;--gap:19px;--lead-size:18px}.tab{font-size:14px;padding-inline:4px}.card{padding-inline:23px}.source-head{gap:9px}.card-title{min-height:74px}.brand{gap:11px}}
+@media(max-width:1100px){body{grid-template-columns:minmax(0,1fr)}:root{--mast:76px;--pad:clamp(20px,3vw,30px);--gap:20px}#library{display:none;position:fixed;inset:0 auto 0 0;width:min(345px,88vw);height:100vh;height:100dvh;box-shadow:14px 0 44px #37260f24}body.open #library{display:flex}#directory,#closeLibrary{display:flex}#closeLibrary{align-items:center;justify-content:center}.brand{padding:0 21px;gap:14px}.brand b{font-size:22px}.entry .name{font-size:16px}.entry{padding-block:14px}.search{height:44px}#query{font-size:16px}.search kbd{display:none}.masthead{gap:17px}#position{margin-right:9px}}
+@media(min-width:761px) and (max-width:900px){:root{--pad:19px;--gap:15px;--bar:58px;--lead-size:17px}.source-head h2{font-size:17px}.source-head{gap:7px}.source-head h2:before{display:none}#wordCount{font-size:11px}.type-tools button{width:28px}.tab{font-size:13px;padding-inline:3px;letter-spacing:0}.card{padding-inline:18px}.card-title{gap:11px}.card-index{gap:4px}.slot dd{font-size:15px}.slot.anchor dd{font-size:16px}.slot.anchor{padding:12px}.citation-tools{gap:0}.citation-tools .arrow{width:23px}#concordance{margin-inline:14px}.folio{gap:6px}.stage{padding:11px 12px}}
+@media(max-width:760px){:root{--mast:62px;--bar:46px;--pad:20px;--gap:15px;--lead-size:17px}#spread{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--share,40%) 13px minmax(0,1fr)}.masthead{gap:13px;padding-inline:17px}#bookTitle{font-size:22px;letter-spacing:.02em}#bookNo{font-size:14px;padding:4px 7px}.folio{gap:5px}#position{font-size:13px;gap:6px}#position b{font-size:18px}.arrow{width:33px;height:33px}.source-head{min-height:var(--bar);gap:12px}.source-head h2{font-size:17px}.source-head h2:before{height:15px}.type-tools button{height:30px}.manuscript{padding:12px 0 18px;max-width:none}#lead{line-height:1.98;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.98em - 1px),rgba(163,139,92,.15) calc(1.98em - 1px),rgba(163,139,92,.15) 1.98em)}.endmark{margin:22px auto 0;transform:scale(.85)}#concordance{min-height:36px;font-size:11px}#follow{height:30px}.citation-tools .arrow{height:27px;width:30px}#citationCount{font-size:11px}#grip{cursor:row-resize;background:linear-gradient(180deg,#f8f4ea,#eee6d5 44%,#d4c6ac 46%,#d4c6ac 53%,#e7dfcf 54%,var(--desk))}#grip:before{width:40px;height:3px;border:0;border-top:1px solid #b49d75;border-bottom:1px solid #b49d75;box-shadow:0 0 0 3px #efe7d6}body.resizing{cursor:row-resize}#tabs{gap:2px;margin:0 13px}.tab{height:100%;font-size:14px;padding:0 4px;letter-spacing:.015em}.card{padding:0 20px 20px}.card-title{min-height:65px;gap:12px}.card-title h2{font-size:21px}.ribbon{height:42px;width:27px;font-size:15px}.card-index{gap:5px}.slot{padding:11px 12px;border-radius:9px}#notes dl{gap:8px}.slot.anchor{padding:11px 12px;margin-bottom:0}.slot dd{font-size:14.5px;line-height:1.8}.slot.anchor dd{font-size:15px}#notes{padding-top:15px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}.slot .stages{gap:9px}.stage{padding:11px 13px 10px}.stage-chip{font-size:12px}.stage-anchor{font-size:13.5px}.brand{height:78px}.finder{padding-top:17px}#shelf{padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
+@media(max-width:520px){:root{--mast:57px;--pad:16px;--gap:12px;--bar:44px}.masthead{gap:10px;padding:0 14px}#directory{width:23px;justify-content:flex-start}#directory .menu-text,#position{display:none}#bookTitle{font-size:19px;line-height:1.28}#bookNo{font-size:13px;padding:3px 5px}.folio{gap:3px}.folio .arrow{width:30px;height:30px}.folio .arrow:before{width:7px;height:7px}.source-head h2{font-size:16px}.source-head{gap:10px}#wordCount{font-size:11px}.type-tools button{width:31px}.source-head h2:before{height:14px}.tab{font-size:13px;padding:0 3px}#tabs{margin:0 10px}.card{padding-inline:17px}.card-title{min-height:62px;gap:10px}.card-title h2{font-size:20px}.card-rule{margin-left:0}.card-index{gap:4px}.card-index i{width:4px;height:4px}.card-index i.on{width:6px;height:6px}.slot.anchor{padding-inline:12px}.slot dt{font-size:12px}.locate{font-size:11px}#notes{padding-top:12px}.stage{padding-inline:11px}.stage-chip{padding-inline:8px;margin-right:7px}}
+@media(max-width:360px){:root{--pad:13px;--gap:9px;--lead-size:16px}.masthead{gap:8px;padding-inline:10px}.tab{font-size:12px;padding-inline:2px}#tabs{margin-inline:7px}#bookTitle{font-size:17px}.folio .arrow{width:27px;height:27px}.card{padding-inline:14px}.card-index{display:none}.source-head{gap:8px}#citationCount{min-width:60px}.brand{padding-inline:15px;gap:10px}.seal{width:38px;height:42px}.brand b{font-size:20px}.brand small{font-size:10px}.stage{padding:10px}.stage-chip{font-size:11px}}
+@media(max-height:590px){:root{--mast:51px;--bar:39px}.source-head h2{font-size:16px}.manuscript{padding-top:10px}.source-head{min-height:var(--bar)}#concordance{min-height:33px}#follow{height:29px}.masthead{padding-block:0}#bookTitle{font-size:18px}.card-title{min-height:58px}.brand{height:63px}.finder{padding-top:12px}.list-heading{padding-top:13px}.slot{padding-block:12px}#notes{padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
+@media(max-height:460px) and (max-width:760px){:root{--mast:43px;--bar:34px;--lead-size:16px}#concordance{display:none}#spread{grid-template-rows:var(--share,41%) 10px minmax(0,1fr)}#bookTitle{font-size:16px;-webkit-line-clamp:1}.manuscript{padding-top:6px}.tab{font-size:12px}.card-title{min-height:53px}.ribbon{height:36px}.brand{height:57px}#notes{padding-block:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+@media print{html,body,#book,#spread,#original,#study,#paper,#notes,.card{display:block!important;overflow:visible!important;height:auto!important;width:auto!important;max-width:none!important;background:white!important}#library,#veil,#directory,.folio,.type-tools,#grip,#tabs,#concordance,.locate,.card-index{display:none!important}.masthead{padding:18px 0}.source-head{margin:0}.manuscript,#paper,#notes{padding-inline:0}.card{margin:18px 0;box-shadow:none}.slot,.card-title,.stage{break-inside:avoid}.card-title{break-after:avoid}#lead,.ref,#lead mark,.stage{background:none!important;text-decoration:none!important;box-shadow:none!important}}
+/*SIXV4*/
+.six-tail{display:inline-block;font-size:11px;line-height:1;padding:2px 6px;margin-left:8px;border-radius:3px;border:1px solid;vertical-align:2px}
+.six-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.six-chip i{width:10px;height:10px;border-radius:2px;display:inline-block}
+#sixLegend{display:flex;gap:12px;flex-wrap:wrap;padding:6px var(--pad);border-bottom:1px solid var(--line)}
+#sixNote{padding:4px var(--pad);font-size:12px;color:#b06060;display:none}
+</style>
+</head>
+<body>
+<aside id='library' aria-label='岛屿目录'>
+  <div class='brand'>
+    <span class='seal' aria-hidden='true'>島</span>
+    <div><b>导语群岛</b><small>短篇小说导语研究站</small></div>
+    <button id='closeLibrary' aria-label='关闭目录'>×</button>
+  </div>
+  <div class='finder'>
+    <div class='search' role='search'>
+      <span class='lens' aria-hidden='true'></span>
+      <input id='query' type='search' autocomplete='off' spellcheck='false' placeholder='搜索书号或书名' aria-label='搜索书号或书名' aria-controls='shelf'>
+      <kbd id='shortcut'>/</kbd><button id='clearSearch' aria-label='清空搜索' hidden>×</button>
+    </div>
+    <div class='list-heading'><h2>岛屿目录</h2><span id='total' aria-live='polite'></span></div>
+  </div>
+  <nav id='shelf' class='scroll' aria-label='短篇小说书目'></nav>
+  <nav id='zwShelf' class='scroll' aria-label='正文剧情目录' hidden></nav>
+</aside>
+<button id='veil' aria-label='关闭目录' tabindex='-1' hidden></button>
+<main id='book'>
+  <header class='masthead'>
+    <button id='directory' aria-label='打开岛屿目录' aria-controls='library' aria-expanded='false'><i class='menu-icon' aria-hidden='true'></i><span class='menu-text'>目录</span></button>
+    <span id='bookNo'></span>
+    <h1 id='bookTitle' aria-live='polite'></h1>
+    <div class='folio'>
+      <span id='position'></span>
+      <button class='arrow prev' id='prevBook' title='上一座岛' aria-label='上一座岛'></button>
+      <button class='arrow next' id='nextBook' title='下一座岛' aria-label='下一座岛'></button>
+    </div>
+  </header>
+  <div id='spread'>
+    <section id='original' aria-labelledby='originalHeading'>
+      <header class='source-head'>
+        <h2 id='originalHeading'>导语原文</h2><span id='wordCount'></span>
+        <div id='zoneSwitch' hidden role='group' aria-label='导语与正文切换'>
+          <button id='zoneLead' class='on' type='button'>导语</button>
+          <button id='zoneBody' type='button'>正文</button>
+        </div>
+        <div class='type-tools' role='group' aria-label='原文字号'>
+          <button id='smaller' title='缩小原文字号' aria-label='缩小原文字号'>字<span>−</span></button>
+          <button id='larger' title='放大原文字号' aria-label='放大原文字号'>字<span>+</span></button>
+        </div>
+      </header>
+      <div id='sixLegend' hidden>
+        <span class='six-chip'><i style="background:#2f6fd0"></i>切入</span>
+        <span class='six-chip'><i style="background:#c62828"></i>困境</span>
+        <span class='six-chip'><i style="background:#d97a1a"></i>推杆</span>
+        <span class='six-chip'><i style="background:#7a4fc9"></i>预期构建</span>
+        <span class='six-chip'><i style="background:#b89000"></i>情绪策略</span>
+        <span class='six-chip'><i style="background:#2e7d46"></i>叙事权回收</span>
+      </div>
+      <div id='sixNote'>本书暂无六件套标注</div>
+      <div id='paper' class='scroll' tabindex='0' role='region' aria-label='导语原文，可独立滚动'>
+        <div class='manuscript'>
+          <div id='lead'></div>
+          <div class='endmark' aria-hidden='true'><i></i></div>
+        </div>
+      </div>
+      <div id='concordance' hidden>
+        <button id='follow' role='switch' aria-checked='true' title='开：点击引文带高亮特效；关：点击仅跳转到原文位置'><i aria-hidden='true'></i>点击高亮</button>
+        <button id='sixView' role='switch' aria-checked='false' title='六件套全览：切入/困境/推杆/预期构建/情绪策略/叙事权回收分色'><i aria-hidden='true'></i>六件套全览</button>
+        <div class='citation-tools'>
+          <button id='prevCitation' class='arrow prev' aria-label='上一处引文' title='上一处引文'></button>
+          <button id='citationCount' title='重新定位当前引文' aria-live='polite'></button>
+          <button id='nextCitation' class='arrow next' aria-label='下一处引文' title='下一处引文'></button>
+        </div>
+      </div>
+    </section>
+    <div id='grip' role='separator' tabindex='0' aria-label='调整原文与分析卡的阅读区域' aria-controls='original study' aria-orientation='vertical' aria-valuemin='37' aria-valuemax='53' aria-valuenow='43' title='拖动调整阅读区域，双击恢复默认'></div>
+    <section id='study' aria-label='五张分析卡'>
+      <nav id='tabs' role='tablist' aria-label='切换分析卡' aria-orientation='horizontal'></nav>
+      <div id='notes' role='tabpanel' aria-label='分析卡'></div>
+    </section>
+  </div>
+</main>
+<script>window['__'+'DATA'+'__'] ??= [];</script>
+<script>const DATA=[{"no": "L30", "t": "爱意离港", "dy": "谢泽远的女秘书怀孕了。\n九周年纪念宴，他把人带回家。\n风轻云淡嘱咐我：\n“小姑娘嘴巴刁，今后的一日三餐，不能重样。”\n“她胆子小，睡觉要人陪。你把东西收拾一下，搬去客卧。”\n我没说话，拿取早就收拾好的行李，平静走向大门。\n管家想要劝阻我，男人却冷笑开口：\n“随便她闹。反正不出三天，就会灰溜溜滚回来。”\n闻言，所有人笑出了声。\n他们当着我的面，打赌一千万。\n赌我没过今晚，就会跟条哈巴狗似的，哭着求谢泽远放我进门。\n可他们不知道，那人安排的迈巴赫，早已等在屋外。\n这一次，我真的要走了。", "cards": {"切入卡": [["锚句1", "「谢泽远的女秘书怀孕了。」"]], "困境卡": [["锚句1", "「九周年纪念宴，他把人带回家。」"]], "预期循环卡": [["锚句1", "「我没说话，拿取早就收拾好的行李，平静走向大门。」"], ["锚句2", "「管家想要劝阻我，男人却冷笑开口：」"], ["锚句3", "「“随便她闹。反正不出三天，就会灰溜溜滚回来。”」"]], "情绪策略卡": [["锚句1", "「风轻云淡嘱咐我：」"], ["锚句2", "「“小姑娘嘴巴刁，今后的一日三餐，不能重样。”」"], ["锚句3", "「“她胆子小，睡觉要人陪。你把东西收拾一下，搬去客卧。”」"], ["锚句4", "「闻言，所有人笑出了声。」"], ["锚句5", "「他们当着我的面，打赌一千万。」"], ["锚句6", "「赌我没过今晚，就会跟条哈巴狗似的，哭着求谢泽远放我进门。」"]], "叙事权回收卡": [["锚句1", "「可他们不知道，那人安排的迈巴赫，早已等在屋外。」"], ["锚句2", "「这一次，我真的要走了。」"]], "推杆卡": [], "叙事模型卡": [["模型名", "越界逼退·错判反转型"], ["公式", "越界破衡→代价锁死→静默落子→反向定性→群体加压→亮底翻转→自主定局"], ["节拍1", "越界破衡｜以第三方侵入既有关系的完整事实打破原有秩序，借特殊时间节点放大越界意味。｜锚：九周年纪念宴，他把人带回家。"], ["节拍2", "代价锁死｜通过递进式要求迫使主角在维持既有关系与保住自身地位和尊严之间承担不可兼得的代价。｜锚：你把东西收拾一下，搬去客卧。”"], ["节拍3", "静默落子｜让主角以不作解释却早有准备的行动回应压迫，为双方对同一行为的相反解读提供载体。｜锚：我没说话，拿取早就收拾好的行李，平静走向大门。"], ["节拍4", "反向定性｜让对方把主角已经决定的退出误判为暂时性的情绪行为，以笃定的结果预测建立信息差。｜锚：反正不出三天，就会灰溜溜滚回来。”"], ["节拍5", "群体加压｜将个人错判扩散为群体共识，通过公开羞辱、缩短预判时限和贬低人格叠加情绪压力。｜锚：赌我没过今晚，就会跟条哈巴狗似的，哭着求谢泽远放我进门。"], ["节拍6", "亮底翻转｜揭示主角早已掌握而对方全然不知的行动条件，以客观事实动摇对方笃定的结果预判。｜锚：可他们不知道，那人安排的迈巴赫，早已等在屋外。"], ["节拍7", "自主定局｜由主角亲自确认此前行动的真实含义，以明确的自主决定否定对方的行为定性并收回叙事权。｜锚：这一次，我真的要走了。"]]}, "zw": {"dy": "即将走出别墅大门时，谢泽远突然叫住我。\n“沈清，把你的平安镯留下，小蕊最近总做噩梦。”\n镯子是我父母留给我的遗物。\n对上我发红的眼，男人很是冷淡：\n“你开个价。”\n卑贱如泥的九年婚姻，能值多少钱？\n我懒得计算。\n我只知道，上回在滑雪场拒绝把护目镜让给宁蕊的下场，\n是被男人扒光衣物，丢弃在半山腰。\n取下平安镯，带到宁蕊手上。\n我对宁蕊说：\n“祝你肚子里的孩子，平平安安。”\n闻此祝福，谢泽远破天荒给我一个台阶：\n“沈清，只要你够听话，我的孩子，就是你的孩子。”\n男人话音刚落，宁蕊手上的镯子，倏然滑落，破碎。\n瞧见宁蕊腿被划伤，谢泽远将她公主抱起。\n厉声命令管家通知家庭医生。\n男人的着急模样，引得在场人一脸好笑看着我。\n此情此景，不光他们觉得好笑。\n就连我自己也觉得可笑。\n昨晚，我心脏病发作时，谢泽远正要出门陪宁蕊看流星。\n即便我口吐白沫，晕倒在地，男人依旧面不改色从我身上跨过去。\n失去意识前，我听到他嘱咐管家：\n“让人消毒整个客厅，明天小蕊回家，决不能让她闻到臭味。”\n握紧行李拉杆，我转身想走，男人却冷脸扣住我的手腕：\n“道歉。”\n“什……”\n没等我说完话，我已经被他拖跪到宁蕊脚边。\n膝盖蹭到玉石碎片，染红白色地面。\n看到血痕，谢泽远眼露嫌弃松了手。\n“你做小动作把小蕊的镯子摔坏，还害她受了伤，难道不应该跟她说声对不起？”\n嫁给谢泽远后，“对不起”三个字，成为我的口头禅。\n煲的汤太淡了，对不起。\n担心他喝醉难受，发信息打扰到他，对不起。\n无意间看到宁蕊约他去酒店的短信，触犯到隐私，真心对不起……\n咬烂嘴里的肉，我认命直起身。\n向宁蕊一百八十度鞠躬，道满三遍歉后，\n我漠然看向谢泽远。\n轻声问他：\n“请问够了吗？”\n盯着我唇角的鲜血，男人的胸口明显起伏了一下：\n“沈清，你最倚仗的老爷子不在这，你装这副恶心至极的可怜样给谁看？”\n没等我回话，家庭医生匆匆抵达。\n撞开碍事的我，谢泽远把医生领到宁蕊身边。\n在他满心满眼都是宁蕊时，我快步走出大门。\n刚走出别墅，我就听到\n哔哔——！两声鸣笛。\n看到铁门外的银白轿车，我不由加快步伐。\n然而没等铁门打开，两个保镖突然出现，强行将我带回别墅。\n2\n书房内，谢泽远将我五花大绑。\n命人用儿臂般粗的针头，刺入我的手臂。\n隔着半开房门，我听到医生对谢泽远说：\n“谢总，太太和宁小姐虽然都是RH熊猫血，可太太自小有心脏病史，强行抽血极可能引发急性休克。\n我觉得还是先去医院，再为贫血的宁小姐进行输血治疗比较……”\n“不必再劝我。”\n谢泽远冷冰冰道：\n“你唯一的任务是让小蕊恢复健康。至于其他的，我自有分寸。”\n听闻谢泽远走近的脚步声，我缓缓闭上眼。\n“很疼吗？”\n男人少见的语带安慰：\n“再忍一下，很快就抽完了。”\n我偏过头，懒得跟他废话。\n抽完八百升静脉血，我的嘴唇已然发紫。\n此时，躺在主卧里的宁蕊突然咳嗽。\n闻声，谢泽远立马按下医生拔针的手，要求他抽取双倍血液。\n医生满头冷汗告知谢泽远，再这样抽下去，我很可能会死。\n迟疑两秒，男人只说：\n“小蕊是孕妇，一切以孕妇为先。”\n“可是……”\n我开口打断医生的劝阻：\n“抽吧，抽完就让我离开。”\n看着我毫无血色的脸，谢泽远满眼冷怒张了张嘴。\n刚想逼问我闹够没有？\n难不成真要为了一点小事离家出走？\n宁蕊娇滴滴一声：\n“泽远哥哥~”\n立刻便将他勾走。\n两天后。\n因休克而住院的我，刚睁眼，就看到正在批阅文件的谢泽远。\n四目相对良久。\n他面无表情端来一碗粥，作势要喂我。\n我却摇了摇头：\n“我自己来。”\n安静看我吃完半碗粥，谢泽远问我：\n“有没有哪里不舒服？”\n我答非所问道：\n“麻烦把我的手机给我。”\n许是我的语气过于疏远，谢泽远怔楞好几秒，才联系管家，把我的手机送过来。\n瞄到手机上有许多未接来电，谢泽远冷不丁问：\n“是谁打来的？”\n他过去不曾有这么多问题要问。\n眼底划过一丝厌烦，我只说：\n“你不认识。”\n解开衬衣最上层的纽扣，谢泽远冷眼俯视我：\n“沈清，你打算耍大小姐脾气到什么时候？”\n“给你点颜色你还真打算开染坊是吗？”\n从前谢泽远生气，我会一边检讨自己，一边尽力安抚他。\n可眼下，我只是指着他正在震动手机，面无表情告诉他：\n“宁蕊找你。”\n闻言，谢泽远眼底染笑，习惯性避开我，去到医院走廊。\n男人刚离开，我的手机就响了。\n接通电话，我还没说话，手机那头的人已然着急开口：\n“不是说好来找我吗？清清，你是不是后悔了？”\n“没有后悔，只是遇上点意外……”\n“意外？你怎么了？不行，我必须亲自回国……”\n3\n打断那人的喋喋不休，我垂眸抿唇：\n“再给我几天时间就好。”\n谢泽远回病房时，我刚好结束通话。\n察觉到我嘴角边挂着他久未见过的笑意，男人莫名觉得胸口发闷。\n可他刚答应宁蕊，马上回去为她和宝宝唱摇篮曲。\n所以来不及问我刚才在跟谁通电话——\n想必是那个经常来找我的表妹，毕竟嫁给他后，我的朋友圈，只剩女性亲戚。\n拿走文件，谢泽远头也不回冷声说：\n“沈清，公司有点事，我明天再来。”\n明天，后天，大后天，男人都没有出现。\n然而拜共同朋友所赐，我不断的收到关于他和宁蕊的视频。\n他带宁蕊参加宴会，饭局。\n像个刚谈恋爱的毛头小子，迫不及待把她介绍给所有人。\n我出院那天，谢泽远发了条九宫格朋友圈。\n夕阳西下，他站在浪漫的热气球上，捧着宁蕊红彤彤的脸，与之深情拥吻。\n我发布评论：\n【祝福二位早生贵子，天长地久】\n十分钟后，谢泽远给我打来一个电话。\n我没有接。\n半小时后，独自办完出院手续的我，在妇产科门口，看到了谢泽远和宁蕊。\n我听到面诊台的小护士对宁蕊说：\n“谢太太，你老公真疼你，你每次来他都全程陪同。\n做B超检查的时候还怕你被耦合剂冷到，每次都亲自焐热，才准我们给你使用。”\n周围的孕妇们听到小护士这么说，无一不眼露羡慕。\n下意识抚摸腹部，我想起，这里，曾经有过一个孩子。\n遭遇车祸，失血流产那天，我哭着打视频电话给谢泽远。\n看到却是一丝不挂的宁蕊：\n“谢夫人，因为谢总玩游戏输给我，所以现在正被我拷在床上接收惩罚呢，请问你找他有事嘛？”\n我没有说话，直接挂掉视频。\n没到一分钟，谢泽远亲自打回来，他搂着委屈红眼的宁蕊，破口大骂我小肚鸡肠，愚蠢至极。\n他还说：\n“像你这种连自己孩子都留不住的白痴蠢货，我真的好奇你到底能干成什么？\n沈清，你不如直接被大卡车撞死算了。”\n收回思绪，我刚想绕道，谢泽远却冷脸走了过来：\n“傻站在那里干什么？”\n低垂眼眸，我本能向他解释：\n“我没有跟踪你们，真的只是碰巧遇到。抱歉打扰了。”\n“等等。”\n谢泽远皱眉喊出这句话时，宁蕊眼底掠过一丝嫉意。\n收紧揽着谢泽远的手，宁蕊对我笑道：\n“谢夫人，我特别感谢你为我输血，如果没有你，我现在一定还在头晕呢。\n泽远哥哥，拜托你让夫人跟我们一起回家吧，好不好嘛？”\n谢泽远宠溺的刮了下宁蕊的小鼻子：\n“全世界最善良的孕妇宝宝，你说什么就是什么。”\n本就准备回去拿行李的我，没有拒绝宁蕊的“好意”\n宽敞黑车内。\n我很快如宁蕊所愿，在车厢夹缝中，发现一条痕迹未干的蕾丝内裤。\n“啊呀~这，这个东西怎么还留在车里呀？\n泽远哥哥，你不是告诉我已经处理掉了吗？”\n4\n咬唇钻进男人怀里，宁蕊一脸娇羞的锤打男人胸膛。\n谢泽远一边低笑着向宁蕊赔罪全是他的错，一边不着痕迹观察我的表情。\n当他发现，我根本没有生气。\n那天在病房里的烦闷感，莫名的再次袭上心头。\n“沈清，你从上车开始，就一直在看手机。”\n男人语气不善，似在吃味：\n“是在跟你表妹聊天，还是别的，我不认识的人？”\n订完机票的我，按灭手机屏幕：\n“浏览新闻而已。”\n听到我这么说，谢泽远眉宇间的不悦，反而变得更明显。\n趁我不备，抢过手机。\n他沉声问我密码是什么。\n“我的生日。”\n结婚九年。\n如此简单的六位数字，男人一直输到手机显示锁屏，也没能如愿打开我的手机。\n一路无言，抵达目的地。\n轿车刚停定，谢泽远便一脸心疼的将孕反难受的宁蕊扶到主卧。\n然后让厨娘做宁蕊爱吃的食物。\n下楼时，男人看到我走向客房的落寞背影。\n想了想，他对厨娘说：\n“再做两道太太常吃的，晚饭准备三副碗筷。”\n客房内。\n我打开行李，意外于衣物全部被剪烂了。\n庆幸的是，放在里层的护照证件，并没有遭到破坏。\n当我拿齐证件，准备离开，宁蕊却堵在房门口。\n她手上拿着一个黑色瓶子，眼露不屑的上下打量我：\n“沈清，没想到你还挺能忍的嘛。\n都被我登堂入室侮辱成整个上流圈的笑话了，还死缠烂打的赖谢家不肯走。”\n“也对，你们沈家那个老太婆上个月刚病死，没了这个大靠山，你可不得死死抓住泽远哥哥这根救命稻草。”\n话说到这，宁蕊突然想起一件有趣的事：\n“沈清，你那天哭着闹着求泽远哥哥驾驶直升机送你到医院见你奶奶最后一面，你知道他为什么不肯嘛？\n因为呀，他当天答应了要带我去海边看日落呢。\n你看，我手机屏幕上的这张接吻照，就是那时候拍的哦。”\n啪一声打落宁蕊的手机，我忍无可忍掐住她的脖子。\n宁蕊手中的瓶子失手滑落，我立马闻到一股刺鼻汽油味。\n争斗间，着急忙乱的宁蕊点燃了地上的汽油。\n浓烟四散，火光滔天。\n刚出院的我，很快就被呛到浑身失力，瘫软在地。\n这时，我听到了谢泽远的声音：\n“沈清！”\n紧随其后的是佣人们的阻拦声：\n“先生里面太危险了您还不能进去！等安保人员拿来灭火器再……”\n“起开！沈清还在里面！”\n男人终究还是不顾危险，冲进屋内。\n只是他没想到，宁蕊正也在里面。\n“泽远哥哥，救……”\n无需宁蕊把话说完，谢泽远毫不犹疑将她抱起，看都没看我一眼，直接转身离去。\n半小时后。\n安抚完宁蕊的男人，寻遍整栋别墅，都没能发现我的身影。\n深夜机场。\n寄完快递的我，咳嗽着登上飞往英国的航班。\n飞机即将起飞前，我收到一条谢泽远的短信：\n【没空陪你玩捉迷藏。】\n5\n【明早十点宁蕊产检，你一起过来，检查肺部】\n我没有回复，拔掉电话卡，就此关机。\n谢泽远，从今往后，你我，永不再见。\n……\n隔天，医院。\n“泽远哥哥，我们孩子还好吗？”\n对上宁蕊楚楚可怜的眼，谢泽远第一时间搂住她，柔声细语回复：\n“医生说孩子很健康，完全没有被昨天的意外影响到。”\n“那真是太好了，我看你从进到医院里就表情严肃，一声不吭……我还以为我们的宝宝出了什么问题呢。”\n宁蕊的无心之言，使得男人怔愣一小会。\n他的脑海中，不受控制的浮现出熊熊烈火中，我看向他的冷淡眼神。\n皱起眉心，男人再次点开手机信箱。\n烦躁于我直到现在，都没有回复他哪怕半个字。\n明明从前无论他如何冷落我，我都对他有求必应。\n如今……倒是学会摆谱拿乔了。\n在心底发出一声嗤笑，谢泽远小心翼翼护着宁蕊走出妇产科，陪她吃完中饭，送她安全回家，而后来到公司。\n男人刚进办公室，就听到男下属向他报告，谢老爷子回国，并召集全体管理层立马到一号会议厅开会。\n闻言，谢泽远一边转身走向会议室，一边漫不经心吩咐男下属：\n“替我买几个最新款的名牌包和流行首饰。”\n下属立刻表示：\n“好的谢总，我现在就安排人去购买，买完直接送到宁小姐的住处。”\n谢泽远停住脚步，捏了捏鼻梁，说：\n“送去沈家老宅。”\n在他看来，离开别墅后的我，除了沈家老宅，不可能有其他住处。\n一周后的一个深夜。\n终于忙完项目的谢泽远一回到家，就看到一个穿着丝绸睡裙的窈窕倩影，虾米似的蜷缩在客厅沙发上。\n“沈清，告诉过你多少次，我忙完了自然会回家，你不必每次都……”\n走进看清沙发上的女人是宁蕊，谢泽远的讥笑抱怨，戛然而止。\n被男人一瞬不瞬冷冷盯着。\n宁蕊不由打了个冷颤，表情既委屈又可怜：\n“泽远哥哥，夫人这段日子一直都没有回来。\n我给她发了好多道歉信息，她都置之不理。\n要不然，我还是搬出去吧？”\n眼看宁蕊动不动就想哭，谢泽远暗自蹙眉搂住她。\n有些敷衍的亲吻她的额头，让她注意身体，别想太多。\n“不管沈清接不接受，这里从今往后都是你和孩子的家。”\n说完这句承诺的半小时后，穿着裕袍的谢泽远，独自倚靠在露天阳台上抽烟。\n明明戒烟挺久了，可不知道为什么，他今晚就是忍不住想抽。\n鬼使神差滑动手机，谢泽远在通讯录的最底部，看到了我的电话号码。\n拇指虚按在拨通健上良久。\n抽完两根烟后，男人没有选择拨打电话，\n而是发去一条警告信息：\n【沈清，明天是老爷子八十大寿。\n奉劝你不要在寿星宴上耍花样，给小蕊和她肚子里的孩子惹麻烦。】\n谢老爷子大寿当天。\n谢泽远偕宁蕊高调出席，俨然一对亲密爱侣。\n一直到谢老爷子本人入场，谢泽远才松开宁蕊的手，走到谢老爷子身侧，陪着一块招待重要来宾。\n6\n“小清怎么没有跟你一起过来？”\n面对谢老爷子意有所指的诘问，男人抿直薄唇，难得维护我道：\n“抱歉爷爷，沈清这几天一直忙于准备贺礼，我看她实在太辛苦，就让她休息一会，晚点再来。”（卡点）\n两个小时很快过去。\n寿星宴已经进行到压轴的送礼祝寿环节，我却依然没有出现。\n强压下内心越发强烈的不安感。\n谢泽远走到角落，拿出手机，拨打我的电话。\n【您好，您所拨打的电话……】\n不死心继续重拨，依旧只得到机械性的忙音。\n此时，一名快递员走进宴会大厅。\n将我寄出的三份礼物，如数送达。\n迎着一众好奇目光，谢老爷子笑意融融拆开第一份礼物。\n里面是一副绣工栩栩如生的百神贺寿图。\n一看就知是我花费数月精力时间，亲手锈制而成。\n被感动的谢老爷子，眼眶含泪的打开第二份礼物。\n里面是我和谢泽远结婚时，谢家祖母赠送给我的传世珠宝。\n看到珠宝的那一刻，全场骤然安静下来。\n在上流豪门圈，女方退回祖传宝石，意味这什么，人人心知肚明。\n没等谢老爷子回过神，面黑如碳的谢泽远，暗自握拳走到第三份礼物前。\n如我所设想的那样，面若寒冰的男人，亲手掀开了我准备的最后一份礼物。\n盒子很大。\n可里面的东西却少的可怜。\n只有一份离婚协议书，和一张体验报告。\n谢泽远愣住了。\n离婚？\n我居然要跟他离婚？\n这怎么可能？\n看清体验报告上写的是什么后，谢老爷子当众狠狠打了谢泽远一耳光：\n“你这个畜生！看你干的好事！早知如此，当初我就不该让你娶沈清！你害了她一生啊谢泽远！”\n眼见谢老爷子气得差点晕倒，谢家人连忙将他搀扶离开。\n所有人都识趣退场后，谢泽远依旧站在原地，一动不动看着手中的离婚协议书。\n过了不知多久，他面无表情把协议书撕得粉碎。\n无视宁蕊在身后的叫喊，从司机手中取走钥匙，亲自开车来到沈家老宅。\n可惜的是，老宅内外一片漆黑。\n放下车窗，守在庭院门口，抽了一整晚的烟，抽到喉咙肿痛，声音沙哑，谢泽远都没有能等到灯光亮起。\n直到寿宴过后第五天，他才查到，我已经出了国。\n为什么要出国？\n就这么不想见到他吗？\n他不就是犯了一个全天下男人都犯过的错误。\n凭什么她沈清说不见就不见，说离婚就离婚？\n他不同意，他不允许！\n花费不少功夫知晓我的具体居住地点后，谢泽远立马定下最快一班航班飞机，家都没有回，行李都没有带，直接从公司出发来到机场。\n在他即将值机的时候，宁蕊泪眼婆娑找到了他。\n“泽远哥哥，你不要我和宝宝了吗？”\n撇一眼女人开始隆起的小腹，谢泽远摸一下她的脑袋，说：\n“我已经让刘助给你准备了新的住处，你今天就搬过去。”\n听到这话，宁蕊的眼泪瞬间汹涌而出：\n7\n“只要能跟你在一起，哪怕是垃圾堆我都愿意住。\n可是我们的孩子是无辜的呀泽远哥哥。\n沈清她如果真的爱你，就应该把我们的孩子视如己出，\n而不是故意搞砸爷爷的寿宴，让你和谢家在外人面前出这么大的丑！\n她这种人……”\n没等宁蕊发泄完怨气，神情冷漠的男人忍不住开口打断她：\n“你有什么资格评判我的妻子？”\n“宁蕊，我原以为你很懂事。可现在看来，你恐怕并没有摆正你自己的位置。”\n接过工作人员递来的登机牌，谢泽远无比冷漠的俯视宁蕊，对她说：\n“不管我在外面有多少个孩子，沈清永远都是我唯一的妻子。\n对了，你离开别墅时必须把你的东西全带走，\n我不希望沈清回来的时候，因为看到有关你的东西而再次跟我闹脾气。”\n宁蕊泪流满脸呆滞好一会，哭喊着冲男人的背影笑了一下：\n“哈，谢泽远，我没想到你居然比我还天真。\n你伤沈清伤得这么深，她怎么可能还会回来呢？”\n都说女人最了解女人，可大步流星离开的谢泽远，完全没有把宁蕊的话放在心上。\n他了解自己的妻子。\n这九年以来，无论沈清再怎么生他的气。\n只要他认认真真道个歉，再买些她中意的礼物，就能马上哄好她。\n但话又说回来，这一次，沈清气到连离婚协议书都打印了出来。\n只是买些常规礼物，肯定是不够的。\n思索良久，谢泽远一下飞机，便找到一家当地纹身店。\n拿出一张我在五年前发给他的设计图，对纹身师说：\n“我赶时间，不用上麻药。”\n七小时后，谢泽远穿着一件染血白衬衣，快步走出纹身店。\n购买价值千万的礼物和九百九十九朵纯白玫瑰花。\n近乎四十八小时没闭眼的谢泽远，不知疲惫的亲自驾车赶往一处坐落在伦敦城郊的葡萄庄园。\n高速公路上，他紧张又兴奋的将设计完美的道歉流程，在脑海中，演算了一遍又一遍。\n然而不管怎么假设演算，他对我说的第一句话，永远都是那句发自真心的\n“沈清，我好想你。”\n终于，谢泽远在异国他乡找到了我。\n可他手中的鲜花，却在见到我的第一眼后，陡然掉落——\n斜阳西下，我正被一个高大俊美的男人揽在怀中。\n脸上挂着他从未见过的惬意笑容，打情骂俏的跟那个男人，相互喂投甜美酸涩的新鲜葡萄。\n谢泽远没能说过那句“我好想你。”\n他只是傻愣愣的问我：\n“他是谁？”\n感受到我的身体有些僵硬，裴延川默默加重抱着我的力道。\n“你是谢泽远吧？我见过你和清清的结婚照，啧，没想到你本人比照片还要难看。”\n眼看我被裴延川逗得不再紧张，捂嘴轻笑。\n谢泽远的胸口仿佛被谁狠狠捶打两下，不由自主握紧拳头到指甲刺破手心。\n“看在你远道而来的份上，我礼貌性自我介绍一下好了，我是裴延川，清清的……”\n“裴延川？那我知道了。\n8\n你是被沈家收养的司机的儿子。\n是那个因为手脚不干净被沈清奶奶赶出沈家的白眼狼大哥。”\n无所谓挑了下眉，裴延川并没有被谢泽远轻易激怒。\n可我却护短的皱起眉心：\n“谢泽远，延川哥不是你说的那样，话说你为什么会出现在这里？不经同意私自擅闯私人庄园，你已经违法了。”\n听出我在赶他走，谢泽远的脸色异常难看，一时间，他完全忘了自己是来哄我回家的，而不是来跟我吵架的：\n“沈清，我已经亲自来找你了，拜托你别再跟我耍小孩子脾气，乖乖跟我回家吧。”\n“回家？”\n我看傻子似的看着谢泽远。\n我问他：\n“你是不是出车祸撞坏脑子了？我跟你已经离婚了，难道你没有看到那份签了我名字的离婚协议书？”\n快递丢失的几率虽小，但也并非不可能。\n就在我想着重新打印一份离婚协议，让男人带走之际，却听到他大言不惭沉声道：\n“那份不知所谓的离婚协议书早就被我撕了个稀巴烂。\n沈清，我知道你在气什么，宁蕊的事我已经处理好了，我可以向你保证，从今往后她绝不会出现碍你的眼。”\n谢泽远急切走近我，抬手想要抚摸那张他日思夜想的脸。\n然而没等他触碰到我，就被我率先推离。\n我的语气很平淡：\n“谢先生，当初沈家落难，只有谢家伸出援助之手。\n嫁给你的这九年，我一直在尽力偿还恩情。\n如今宁蕊怀了你的孩子，谢家终于后继有人。\n我由衷祝福你们一家三口永远幸福平安。”\n话已至此，聪明如谢泽远，怎么可能听不出我是铁了心要离开他。\n这一刻，男人彻彻底底慌了神。\n“老婆，你为什么要说这种话？\n难道这九年你跟我在一起，只是为了报恩？\n你以为我会相信如此拙劣的谎言吗？”\n不！他当然不会相信。\n如果我对他没有爱。\n为什么要每天出门前，都撒娇求他亲吻我的脸颊？\n又为什么要在他生病做手术时，把双眼哭肿成核桃，傻子似的守在手术室外，谁劝都不肯走？\n我明明好爱他。\n爱到但凡是长了眼睛的人，都看得出我对他情根深种。\n可他又做了什么呢？\n满眼爱意的我越是听话包容，他越是肆无忌惮的欺辱我的人格尊严。\n他忘了人心都是肉长的。\n痛多了，麻木了，渐渐地，就不会再自甘堕落，浪费感情。\n挤出一个比哭还难看的笑，谢泽远双眼赤红深深望着我：\n“沈清，我真的不知道宁蕊的存在会让你这么难过，我跟她，只不过是喝多后的一夜情，把她带回家也只是出于道义上的责任。\n等她生下孩子，我就让她移民离开，好不好？”\n我坚定摇了摇头：\n“谢泽远，我不在乎你跟宁蕊是什么关系。\n你只需要知道，我在这里已经有了新的生活，不可能再跟你回去，所以你赶紧走吧。”\n“什么新的生活！你！……”\n急火攻心之下，两天没合眼，还因刺青失血过多的谢泽远话还没说完，便感到天旋地转，整个人骤然陷入黑暗。\n9\n等他再次醒来，已是深夜十一点。\n看到床头放着佣人送来的一杯水，有所误会的谢泽远，难掩喜色走出房间，强忍身体不适想要找到我。\n可是当他满头冷汗沿着旋转楼梯来到顶楼天台时，\n印入眼帘的却是我和裴延川痴缠拥吻的缱绻画面。\n心脏猛然收紧刺痛！\n谢泽远苍白着薄唇一个箭步冲上来揪住裴延川的衣领，咬牙切齿的质问：\n“你在对沈清做什么？”\n事到如今，谢泽远无法再自欺欺人的只把裴延川当做我名义上的邻家大哥。\n“谁准你碰我老婆的？！”\n裴延川被他逗笑了：\n“你老婆？谢泽远，你真的有把清清当成你的老婆好好珍惜吗？”\n“你！”\n没等谢泽远继续发难，脾气火爆的裴延川直接挥拳打中谢泽远左脸！\n“姓谢的，如果不是清清心善，我早把你这个畜生不如的东西丢到庄外喂野狼了。”\n“我告诉你，清清现在是我的未婚妻，就算你再怎么死皮赖脸骚扰她，她也不会多看你一眼。”\n闻言，谢泽远愣愣的放下即将反击的拳头，难以置信看向我：\n“他说的是真的吗？\n沈清，我们分开还不到一个月，你就答应了别人的求婚？”\n我没有告诉谢泽远，早在知晓宁蕊有孕的那天，我就已经隔着越洋视频，答应了从小爱慕我的延川哥的庄重求婚。\n我只懒洋洋靠在裴延川宽阔的肩膀上，似笑非笑冲他嗯了一声。\n谢泽远一脸荒唐颤声道：\n“沈清，你是疯了吗？\n你是我的妻子，我根本没有同意离婚，你却一转头就跟别的男人厮混在一起。\n你怎么敢这么对我？”\n为什么不敢？\n我略微侧了下头，好整以暇眨了眨眼：\n“你的同意对我而言是什么很重要的事吗？\n谢泽远，你太把你自己当回事了。\n我最后一遍告诉你，你在我心里一文不值。\n我跟你，真的已经结束了。”\n说完，无视瞬间失魂的谢泽远，我与裴延川十指紧扣，转过身继续赏月聊天。\n谢泽远是什么时候离开庄园的，没人知道，也无人在意。\n但他并没有回国，而是在庄园附近买了一栋可以眺望到葡萄种植地的高层大厦。\n他每天的日程除了跟国内管理层开远程视频会议，就是开车来到庄园铁门外，带着绝不重样的鲜花或我曾经跟他提过，可他一直没有送过的玩意礼物，守着我出现。\n我既没有搭理他，也不曾为了他改变自己的出门计划。\n九年卑微至极的错位婚姻教会了我一件事。\n女人永远不要为了迁就男人，改变自己的人生方向。\n该工作就工作，该社交就社交。\n天大地大，我只负责让自己开心快乐。\n至于谢泽远，我想，他之所以缠着我不肯放手，肯定是因为谢老爷子舍不得我，三申五令的让他必须求得我原谅。\n于是我亲自打电话给谢老爷子，告知他我已经有了未婚夫和新的生活，请他不要因为心疼我，强迫谢泽远继续待在英国做无用功。\n然而在我打完这通电话后连续一整个月，谢泽远出乎意料的依然守在庄园门口，只为隔着车窗，远远看我一眼。\n10\n最先沉不住气的人，是裴延川。\n那天深夜我和裴延川刚参加完派对，远远的就看到谢泽远捧着一成不变的白玫瑰站在街灯下。\n我刚走下车，身后的天空就突然撒开数以万计的彩虹烟花。\n裴延川曾自虐式的无数次看过谢泽远向我求婚时的录影带。\n那时年轻无知的我，就是被漫天绚烂的烟花炸晕头，满心喜悦的答应了谢泽远的求婚。\n如今见我被烟花吸引了注意力，本没什么安全感的裴延川终于忍不住冲到谢泽远面前，满怀怨气的跟谢泽远玩命扭打起来：\n“谢泽远！你个死不要脸的男小三！整天就想着勾引我未婚妻看你一眼，活了三十多年真是没见过你这么贱的狗皮膏药！”\n“我是狗皮膏药那你是什么？我和沈清在一起整整九年，如果不是她因为车祸失去生育能力，不能怀孕。\n我根本不会同意宁蕊把孩子生下来。\n我告诉你，沈清她现在只是对我有所误会，以为我真的出轨不爱她了才会勉强接受你这个万年备胎。\n等我把她哄消气了，她立马就会跟你退婚重新投入我的怀抱。”\n听到这话，裴延川怒极冷笑着一拳把谢泽远打倒在地。\n我出车祸失去孩子时，是裴延川抛下所有工作，直接来到我面前，衣不解带陪护到我康复出院。\n而那时的谢泽远，借口工作繁忙，实际买了两张飞往布拉格广场的机票，陪着宁蕊吃喝玩乐，逛遍整个旅游城市。\n无论我如此阻止，两个男人依旧打得难舍难分之际，有两个国外警察正巧开车路过。\n其中一名警察和谢泽远对视一眼后，立马下车，阻止争斗，不由分说的把我们三个一道带到附近医院。\n一到医院，全程关心裴延川的我，反被推到了谢泽远的病房里。\n此时此刻，我终于明白今晚的一切都是谢泽远设计的圈套。\n而他如此大费周章做着出戏，居然只是为了能有时间跟我独处。\n我一脸好笑的问他：\n“至于吗？”\n被打断了两根肋骨的谢泽远却红着眼眶，不好意思的对我笑了一下。\n然后哑着声音，一字一顿对我说：\n“沈清，我很想你。”\n我想你想得整个人都快疯了。\n医生走进来给谢泽远处理伤势时，我看到了他胸口处的纹身。\n太阳，月亮，星辰。\n这是我当初刚怀孕时，亲自设计的一家三口图。\n我记得谢泽远对这张图的评价很简单：\n“月亮？你这种货色也配？”\n病房内，趁着裴延川被支开，谢泽远走到我面前，死死抓着我的手腕，说什么都不肯松开：\n“沈清，我想亲自向你道歉。\n对不起老婆，一切都是我的错。\n我会尽力弥补你，只求你能原谅我。”\n没等我开口说话，他的手机适时响了起来。\n是宁蕊打来的。\n接通电话的同时，谢泽远毫不犹豫打开扩声话筒。\n“泽远哥哥！救命啊泽远哥哥！刘助理突然带着几个人闯进公寓，他，他们把我带到了医院……孩子，他们想拿掉我们的孩子！”\n11\n听着宁蕊撕心裂肺的求助声，谢泽远却连眉头都没皱一下，光顾着对我微笑：\n“宁蕊，我已经知道那天你给我下药的事，这个孩子，绝不能留。\n还有，你找水军发布在网上的那几条关于谢氏集团夫人不能生育的造谣贴，我已经找人删除干净。\n造谣我老婆的代价就是，待会做手术时医生不会给你打麻药，从今往后，你也不可能再有孩子。”\n呼吸停窒好几秒，哭得上气不接下气的宁蕊，结结巴巴的开始隔着手机疯狂求饶：\n“谢总！谢总我只是一时鬼迷心窍，我，我不是故意的，你想怎么惩罚我都可以，我求你，我，你放过我们的孩子吧！谢……！啊啊啊啊啊啊！”\n听到宁蕊突如其来的恐怖尖叫声，我本能的凝眉眨眼。\n见我面露异色，谢泽远立马把电话挂断。\n拉着我的手，小心翼翼放到他的脸颊上，面容异常苍白的谢泽远，一脸深情的对我说：\n“沈清，晚些时间我会让他们把手术视频发过来。等你亲眼看完，可不可以稍微原谅我一些？”\n哪怕只有一些些，都是好的。\n我抽回被弄脏的手，看着瞬间失落的男人，不咸不谈建议他：\n“这家医院的精神科很有名，你应该马上去挂个号。”\n谢泽远朝我虚弱笑了笑：\n“好，都听你的。”\n谢泽远想，这九年以来，他亏欠我的东西实在多得数不清。\n可是没关系，已经意识到错误的他，绝对会用自己的余生努力弥补对我的所有亏欠——\n就在他抱持这个想法的第三天，我和裴延川举行了一场盛大的婚礼。\n当谢泽远收到风声，不要命的飙车赶到现场时，头发花白的牧师正好宣读完结婚誓词。\n谢泽远亲耳听到一袭洁白婚纱的我，笑盈盈对裴延川说出那三个字：\n“我愿意。”\n“不！沈清！你不能嫁给他！”\n心脏麻木剧痛到整个身体触电般跪倒到鲜艳红毯上，平日冷漠自持的谢总，此时此刻像条被暴雨淋湿的无家落水狗那样，双膝跪地，声音无比沙哑的苦苦哀求我道：\n“老婆，我们不离婚，我从来没想过跟你离婚，我求你不要嫁给别的男人……”\n眼带毫不掩饰的厌恶，我居高临下对他说：\n“谢泽远，看在谢老爷子给我发了祝贺红包的份上，我勉强可以原谅你打断我婚礼的无理举动。\n但是我和延川哥的婚礼并不欢迎你，麻烦你从哪来，滚哪去。”\n听到我如此绝情的话，谢泽远的眼泪终于控制不住的往下流淌：\n“沈清，我真的已经知道错了，只要你愿意给我最后一次机会，我发誓我一定会改……！”\n“我接受不了没有你的生活，自从你离开后，我每天都在想你，就连梦里都是你曾经对我的那些好。\n沈清，我爱你，我比所有人都爱你……”\n撕心裂肺的将自己的汹涌爱意不管不顾，当众宣之于口。\n谢泽远情绪激动到额头上的青筋全部爆起，撕扯开身上的黑色衬衣，指着仍在渗血的月亮纹身，双目滴血道：\n12\n“你是我的月亮，老婆，你想要什么我都可以答应你，我只求你别不要我！”\n“噗呲——”\n见我非但不为所动，还捂着嘴角笑出了声，谢泽远整个人都傻了。\n我对上他失魂落魄的眼，风轻云淡道：\n“谢泽远，我已经有了真正爱我，而我也爱他的人。他就是我的丈夫，裴延川。\n至于你，就算这个世界上的所有男人都死光了，我也不可能跟你在一起。”\n眼睁睁看着我欣然接受耳尖通红的裴延川，将九克拉的大钻戒，牢牢套到我的无名指上。\n谢泽远只觉浑身的血液都凝结成了冰。\n当我牵着裴延川的手，掠过谢泽远。\n满脸幸福的任由裴延川将我公主抱着，走向礼堂外的蜜月轿车时。\n被我抛在身后的谢泽远，突然做出了一个所有人都意想不到的恐怖举动！\n一把抓起切蛋糕的银白长刀，谢泽远满眼血泪的冲着我嘶吼：\n“你只是害怕再次受伤，可是没关系，我现在就把我的真心抛出来给你看！”\n小丶虎ⓑⓞⓣ文丶件防丶盗印，找丶书机器人选小丶虎，稳丶定靠丶谱，不踩丶坑！\n将长刀狠狠刺入胸膛，谢泽远瞬间痛不欲生浑身颤抖：\n“你看啊，沈清，我的心，我的心……”\n我的心无时无刻不在爱你……！\n“沈清，我求你回头，最后看一眼我的真心……！”\n耳边传来谢泽远卑微至极的嘶吼哀嚎，我头也不回的窝在裴延川甜笑撒娇：\n“老公，神经病发疯好可怕，快把我带走吧。”\n裴延川大步流星走出教堂，温柔至极的把我放到跑车副驾驶：\n“老婆，我们私奔吧。”\n“好。”\n眉眼弯弯，我轻松依偎在裴延川肩头。\n任由他一脚油门，带着我往真正的幸福奔去。"}}];</script>
+<script>const SIXDATA={"L98": {"no": "L98", "title": "斜风细雨不须归", "困境一句话": "男友次次按错闺蜜楼层，来都来了式索取已成常态", "标注": [["男友第99次把电梯按错成闺蜜的楼层时，责怪的看着我。", "切入"], ["“你怎么不提醒我？", "切入"], ["算了，来都来了，顺便把婉玉的灯泡换了吧。”", "切入"], ["我僵住，扯了扯唇角。", "推杆"], ["又是这句“来都来了”。", "预期构建"], ["自从一年前闺蜜搬到了我的楼上后，男友便次次按错楼层。", "困境"], ["一起看电影，他拎着奶茶敲开了闺蜜的门。", "情绪策略"], ["高烧不退让他送药，他却送到了痛经的闺蜜家里。", "情绪策略"], ["于是双人约会变成了三人电影，退烧药便成了止痛药。", "情绪策略"], ["甚至就连我过生日时，他也拎着蛋糕到了闺蜜家。", "情绪策略"], ["“来都来了，就当做庆祝你们闺蜜认识第300天。”", "情绪策略"], ["“来都来了，正好婉玉家下水道堵了，顺便帮她通一下。”", "情绪策略"], ["而此刻，看着他头也不回地走进了闺蜜的家门，我冷冷按下电梯关门键。", "叙事权回收"], ["他已经忘了。", "叙事权回收"], ["今天是我房租到期的日子，也是我搬家离开的日子。", "叙事权回收"], ["既然来都来了，那就让他别再回来了。", "叙事权回收"]]}, "L97": {"no": "L97", "title": "错把影子当爱人，终究不是归途", "困境一句话": "他不爱我，只把我当初恋替身", "标注": [["游戏局上，男友抽中一个问题。", "切入"], ["“说一件最不敢让伴侣知道的事。”", "切入"], ["贺骁晃着酒杯，答得漫不经心。", "切入"], ["“最初追林晚，是因为她侧脸像我初恋。”", "切入"], ["包厢瞬间冷场。", "情绪策略"], ["有人轻咳一声，提醒他我还坐在旁边。", "情绪策略"], ["贺骁却反手握住我的指尖，语气笃定。", "情绪策略"], ["“都过去了。", "情绪策略"], ["林晚脾气软，安分，比乔音适合结婚。”", "情绪策略"], ["朋友试图找补。", "情绪策略"], ["“那现在总是真心喜欢了吧？”", "情绪策略"], ["贺骁顿了一下。", "情绪策略"], ["“结婚又不是只看喜欢。", "困境"], ["她懂事，省心，也从来不会逼我忘掉谁。”", "困境"], ["下一轮，酒瓶不偏不倚停在我面前。", "推杆"], ["提问的人干笑两声，硬着头皮开口：", "推杆"], ["“那林晚呢？", "推杆"], ["当初为什么会看上我们骁哥？”", "推杆"], ["我抽回手，看着贺骁那张与我竹马有七分相似的脸，也笑了。", "预期构建"], ["“巧了，我也是。”", "叙事权回收"]]}, "L96": {"no": "L96", "title": "飞鸟不候迟疑的风", "困境一句话": "他的初恋回国，我处处退让", "标注": [["我会把每个人的停顿，当成不要我的信号。", "切入"], ["小时候，爸妈离婚。", "切入"], ["法官问谁愿意带我，他们都犹豫了几秒。", "切入"], ["我便主动跟了奶奶。", "切入"], ["后来谈恋爱，周牧泽知道我这个毛病。", "情绪策略"], ["每次我问他爱不爱，他都答得很快。", "情绪策略"], ["直到他的初恋回国。", "困境"], ["她想进公司，我问他，我的职位是不是要让给她。", "情绪策略"], ["他停了一下。", "情绪策略"], ["第二天，我递了辞呈。", "情绪策略"], ["她住进婚房，我问他，我是不是该搬出去。", "情绪策略"], ["他又停了一下。", "情绪策略"], ["当晚，我住进酒店。", "情绪策略"], ["他向朋友抱怨：“她就爱多想，我又没说不要她。”", "情绪策略"], ["直到婚礼当天，他的初恋割腕。", "推杆"], ["他穿着礼服，要把我留在满堂宾客面前。", "推杆"], ["我拉住他，只问了一句：", "预期构建"], ["“今天，你能不走吗？”", "预期构建"], ["他看着不断响起的电话，没有回答。", "预期构建"], ["第十七秒，我松开手。", "预期构建"], ["“去找她吧。”", "预期构建"], ["他松了口气，笑着说：", "预期构建"], ["“还是你懂事，等我回来。”", "预期构建"], ["我看着他离开的背影，摘下头纱。", "叙事权回收"], ["既然他用十七秒来等我松手，那就如他所愿，放弃他。", "叙事权回收"]]}, "L89": {"no": "L89", "title": "最没有的囤囤鼠儿媳，误打误撞救了全家", "困境一句话": "直到傅氏遭人恶意做空，股价一夜暴跌。", "标注": [["我是千亿豪门傅家最上不得台面的儿媳。", "切入"], ["妯娌们不是投行精英，就是商业奇才。", "切入"], ["只有我，最大的爱好是捡便宜。", "切入"], ["卫生纸半价，我囤十年；黄金跌价，我论斤买。", "切入"], ["就连商场倒闭，我都恨不得把货架一起搬回家。", "切入"], ["圈里都笑我是没见过世面的囤囤鼠。", "切入"], ["直到傅氏遭人恶意做空，股价一夜暴跌。", "困境"], ["对家借来上亿股疯狂砸盘。", "情绪策略"], ["只等傅氏资金链断裂，便能一口吞掉整个集团。", "情绪策略"], ["公公被气进医院，几个嫂嫂砸光现金护盘，也没堵住缺口。", "情绪策略"], ["对方老板带着收购协议找上门，嚣张地扬言：", "情绪策略"], ["“明天开盘，傅氏就该改姓了。”", "情绪策略"], ["全家一片死寂。", "情绪策略"], ["我坐在角落拆快递，无意中瞥见屏幕上的股票代码。", "推杆"], ["咦，这不是我昨天看打两折便宜，顺手买的吗？", "预期构建"], ["这都售罄了，他哪来的库存？", "叙事权回收"]]}, "L95": {"no": "L95", "title": "我爸拿我直播卖惨，榜一却要带我去验DNA", "困境一句话": "父亲为偿还赌债，伪造我患白血病并虐待我，把我当作直播牟利的工具。", "标注": [["我爸欠了二十万赌债后，注册了一个账号。", "切入"], ["他说我得了白血病。", "切入"], ["但我没病。", "切入"], ["为了让我像个病人，他每天只给我吃一顿饭，还往我脸上扑最白的粉。", "困境"], ["直播第三天，一个叫等你回家的人刷了十个嘉年华。", "情绪策略"], ["我爸高兴坏了，薅着我的头发，让我给榜一磕头。", "情绪策略"], ["头发被扯开，露出我左耳后的三颗黑痣。", "推杆"], ["榜一突然申请连麦。", "推杆"], ["屏幕里，一个男人死死盯着我。", "预期构建"], ["“我妹妹十年前走失。”", "预期构建"], ["“她左耳后，也有三颗痣。”", "预期构建"], ["我爸笑了。", "情绪策略"], ["“几颗痣就想认妹妹？", "情绪策略"], ["你有病吧？”", "情绪策略"], ["男人点头。", "预期构建"], ["“光凭痣，确实不能认。”", "预期构建"], ["“所以明天带她验DNA。”", "预期构建"], ["“不管结果是不是，给你十万。”", "预期构建"], ["我爸当场答应。", "情绪策略"], ["直播结束后，他破天荒给我夹了块肉。", "情绪策略"], ["“多吃点，明天别给老子丢人。”", "情绪策略"], ["我小声问：", "预期构建"], ["“万一我真是他妹妹呢？”", "预期构建"], ["他嗤笑一声。", "预期构建"], ["“你是老子的种，做什么富贵梦？”", "叙事权回收"]]}, "L91": {"no": "L91", "title": "什么叫我想爬龙床，我只想上饭桌", "困境一句话": "父兄前线吃紧，家中窘迫到我只能挨饿，甚至饿晕。", "标注": [["我是京中出了名的病弱千金，走两步就喘，风一吹就倒。", "切入"], ["上月晕倒，砸了小侯爷的脚；", "切入"], ["这月晕倒，扯了世子的腰带。", "切入"], ["贵女们骂我无耻，就等着砸出一桩好姻缘。", "切入"], ["其实我没病，只是饿晕了。", "困境"], ["继母说父兄前线吃紧，连我的发簪都被拿去换了军饷。", "情绪策略"], ["从前我顿顿燕窝鱼胶，现在碗里的粥稀得能照见人影。", "情绪策略"], ["直到父兄班师回朝，宫中设宴。", "情绪策略"], ["贵女们忙着向皇子暗送秋波，我却盯着桌上的肘子发愣。", "情绪策略"], ["可顾及将军府颜面，我咽了八百次口水愣是没敢动筷。", "情绪策略"], ["就在皇帝亲自走下御阶，要与父兄共饮时。", "推杆"], ["我起身谢恩，却一阵头晕目眩，直直栽进他怀里。", "推杆"], ["满殿死寂，皇帝神色瞬间冷沉：", "预期构建"], ["“沈将军，你们刚握重兵，就急着把女儿塞进后宫？”", "预期构建"], ["父兄大惊失色，长兄气急败坏地低斥：", "预期构建"], ["“京中都说你惯会投怀送抱，我还不信。", "预期构建"], ["你竟把脸丢到陛下面前！”", "预期构建"], ["贵女们以帕掩唇，嗤笑出声：", "预期构建"], ["“平日里勾搭侯爷世子也就罢了，这回竟冲着天子去了。”", "预期构建"], ["一片唾骂声中，我费力睁开眼，哆嗦着手指向桌面：", "叙事权回收"], ["“肘子...我要肘子。”", "叙事权回收"]]}, "L87": {"no": "L87", "title": "哑巴老公开口说话，嘴替的我可以跑路了", "困境一句话": "沈砚舟明明能开口，却偏袒梨小姐，还要把妻子送离沈家。", "标注": [["沈砚舟患有缄默症。", "切入"], ["他不会说话，不会解释，也不会拒绝别人。", "切入"], ["所以我嫁给他以后，主动替他挡桃花、赶情敌、解围收场。", "切入"], ["女造型师借整理衣领往他身上贴，我当场让她离开这个行业。", "切入"], ["追了他五年的千金堵门逼我让位，我直接断了她家的项目，吓得她父亲连夜把人送出国。", "切入"], ["记者围着他拿缄默症恶意刁难，我砸烂领头人的镜头。", "切入"], ["所有人都骂我不讲道理。", "切入"], ["只有我知道，沈砚舟并不排斥我。", "情绪策略"], ["他不会说“爱我”，却会在我生病时守在床边；", "情绪策略"], ["不会说“别走”，却会一次次攥住我的衣角。", "情绪策略"], ["我以为自己陪得够久，总能等到他开口。", "情绪策略"], ["直到沈氏集团的周年宴上，他身边站了一个女人。", "情绪策略"], ["女人替他整理袖口，熟练地用手语和他交流。", "情绪策略"], ["我刚要走过去，沈砚舟的助理便拦住了我。", "情绪策略"], ["“沈总刚才亲口吩咐，今晚谁都不准为难梨小姐。”", "困境"], ["“尤其是您。", "困境"], ["您要是容不下她，他可以先送您离开沈家。”", "困境"], ["我愣了几秒，转身就走。", "推杆"], ["当晚，我收拾好行李，兴冲冲找上沈母。", "推杆"], ["“阿姨，沈砚舟会说话了。”", "预期构建"], ["“您答应好的五千万，该结了。”", "叙事权回收"]]}, "L86": {"no": "L86", "title": "爱在日记里褪色", "困境一句话": "婚礼开始前三天，裴修凛要和宋清办一场假婚礼，并以为季潇雨仍会原谅他、与他和好。", "标注": [["裴修凛发现，只要撕掉我的日记，我就会失去相应的记忆。", "切入"], ["第一次，他颤抖着撕掉我发现他和宋清深夜拥吻那页。", "切入"], ["我又变回愿意对他撒娇，向他索吻的季潇雨。", "切入"], ["第二次，他为了照顾发烧的宋清，撕掉了日记上的五周年纪念计划清单。", "情绪策略"], ["我看着满屋鲜花，记不起自己想对谁说咱们结婚吧。", "情绪策略"], ["第三次没再和好。", "情绪策略"], ["因为婚礼开始前三天，裴修凛要和宋清办一场假婚礼。", "困境"], ["他看着我，眉眼满是倦意。", "推杆"], ["“如果我不假装娶小清，她会被逼着嫁给老鳏夫，这辈子就毁了。”", "推杆"], ["我红着眼威胁。", "推杆"], ["“今天你出了这个门，我们就当从来没认识过！”", "推杆"], ["宋清躲在男人身后，带着哭腔。", "推杆"], ["“算了裴总，嫁给老鳏夫我也认命了，别让我影响了您和季小姐的感情。”", "推杆"], ["男人拧眉，转身撕碎我的日记，柔声安抚女孩。", "推杆"], ["“放心，以前她宁愿假装失忆也要给我和好的机会，怎么可能舍得和我分开？”", "预期构建"], ["“潇雨一向好哄，大不了等你安顿下来，我补场婚礼给她。”", "预期构建"], ["原来，他一直以为我在装。", "预期构建"], ["可日记被毁，和他相关的记忆褪了色。", "预期构建"], ["我看着送到家里的婚纱，又捏着仅剩的一页日记。", "叙事权回收"], ["上面写着，要不要答应死对头封郁的表白。", "叙事权回收"], ["迟疑片刻，拨通了他的电话。", "叙事权回收"], ["“封郁，你到底是不是我的新郎？”", "叙事权回收"]]}, "L92": {"no": "L92", "title": "花落盛夏，不许旧时之愿", "困境一句话": "为了让我长记性，他们辞退护工，把我独自丢进乡下老宅一年。", "标注": [["狐仙下凡那天，我们五人齐聚庙中，商讨最后一个愿望归属。", "切入"], ["五年前，我们助它讨封。", "切入"], ["它答应每年满足我们一个愿望。", "切入"], ["第一年，我看着为救妹妹断掉的双腿，求它治好我。", "切入"], ["哥哥却说：", "切入"], ["“柔柔正在高考，你再等一年也没什么。”", "切入"], ["于是我把愿望让给了她。", "切入"], ["可第二年，妹妹毁容，第三年，她爱而不得。", "情绪策略"], ["他们每次都哄我：", "情绪策略"], ["“明年一定轮到你。”", "情绪策略"], ["第四年，妹妹毕业找不到满意的工作。", "情绪策略"], ["哥哥又让我让出愿望。", "情绪策略"], ["我不肯，妹妹便哭着扇了自己一巴掌。", "情绪策略"], ["未婚夫冲我发火：", "情绪策略"], ["“你四年没跳舞，腿好了又能有什么成就？”", "情绪策略"], ["“非得现在逼柔柔吗？”", "情绪策略"], ["为了让我长记性，他们辞退护工，把我独自丢进乡下老宅一年。", "困境"], ["直到第五年，妹妹婚姻美满，事业顺遂。", "情绪策略"], ["他们终于决定把愿望还给我。", "情绪策略"], ["竹马要给我开舞蹈室，未婚夫要补办婚礼。", "情绪策略"], ["妹妹却有些委屈：", "情绪策略"], ["「姐姐都一年没给我们打过电话了，她是不是还在怪我？」", "情绪策略"], ["哥哥沉默一瞬：", "情绪策略"], ["「耍脾气而已，等她腿好了，就不会拿当年的事闹了。」", "情绪策略"], ["几人相视一笑，终于向狐仙许下了最后一个愿望。", "推杆"], ["可他们不知道，我用不到了。", "预期构建"], ["妹妹收到录用通知那天，老宅失火了。", "叙事权回收"], ["我拖着毫无知觉的双腿，挨个给他们打电话。", "叙事权回收"], ["他们正忙着为妹妹庆祝，没有一个人接。", "叙事权回收"], ["愿望和他们，我都不需要了。", "叙事权回收"]]}, "L90": {"no": "L90", "title": "我们的关系，没有补考", "困境一句话": "女兄弟当众曝光我的心理复诊隐私，而这件事只有陆瑾舟知道。", "标注": [["我从不给任何人二次伤害我的机会。", "切入"], ["初中时，我妈偷看我的日记，把我的心事念给亲戚听。", "切入"], ["我直接寄宿，她哭着跟我认错，我也再没原谅她。", "切入"], ["恋爱时，男友吵架上头，拿我的过去攻击我。", "切入"], ["我当场分手，他苦苦哀求保证，我也没再看他一眼。", "切入"], ["后来，我害怕交出真心，是陆瑾舟用五年的耐心一点点焐热了我。", "情绪策略"], ["直到他的女兄弟生日，我们在游艇聚会。", "情绪策略"], ["聊到不为人知的秘密时，她突然拿出一张心理复诊单，大声念出我的名字。", "困境"], ["“原来咱们光鲜亮丽的宋总，私下里还要定期看精神科啊？”", "情绪策略"], ["那是只有陆瑾舟知道的秘密。", "情绪策略"], ["周围瞬间安静下来，目光异样。", "情绪策略"], ["我攥紧手指，浑身冰冷地看向陆瑾舟。", "情绪策略"], ["他却没有拿走单子，语气无奈又纵容：", "情绪策略"], ["“她刚回国不懂事，开个玩笑而已，你当嫂子的大度点。”", "情绪策略"], ["女兄弟挑衅地看着我：", "情绪策略"], ["“就是，瑾舟哥跟我可是过命的交情，我们之间哪有秘密？”", "情绪策略"], ["我没再纠结，只是点了点头，望向渐近的码头。", "推杆"], ["他以为这只是个玩笑。", "预期构建"], ["却不知道，我的心门只能进一次。", "预期构建"], ["既然他自己走了出去，就永远别想再进来。", "叙事权回收"]]}, "L93": {"no": "L93", "title": "从此不做笼中雀", "困境一句话": "她戴着我母亲留给我的翡翠，挽着他的手，被贺家所有人叫少夫人。", "标注": [["贺砚廷养了我六年。", "切入"], ["他给我顶层公寓、司机和花不完的钱，却从不带我见任何人。", "切入"], ["他说贺家的圈子太脏。", "切入"], ["“栀栀，我舍不得让他们看见你。”", "切入"], ["我一直以为，我是他藏得最深的珍宝。", "情绪策略"], ["直到贺老夫人寿宴那天，家里的电子相册误连到了客厅屏幕。", "情绪策略"], ["五十六张全家福里，贺砚廷身边始终站着同一个女人。", "情绪策略"], ["她戴着我母亲留给我的翡翠，挽着他的手，被贺家所有人叫少夫人。", "困境"], ["最后一张照片下，贺砚廷亲手写了一行字。", "情绪策略"], ["“爱她，就该让她堂堂正正站在我身边。”", "情绪策略"], ["屏幕黑下去时，他正在微信里哄我。", "推杆"], ["“今晚家里人多，你乖乖别出来。”", "预期构建"], ["我看完消息，让人明早来搬家。", "叙事权回收"], ["他喜欢听话的金丝雀。", "叙事权回收"], ["可惜从明天起，笼子里就没人了。", "叙事权回收"]]}, "L94": {"no": "L94", "title": "假千金带我女儿去赛车，重生后，我笑疯了", "困境一句话": "女儿被假千金带去赛车后惨死。", "标注": [["趁我午睡，假千金偷偷带我三个月大的女儿去跑赛车。", "切入"], ["女儿在剧烈颠簸中内脏破裂惨死。", "困境"], ["我悲痛欲绝，报警想让假千金付出代价。", "情绪策略"], ["偏心父母却骂我：", "情绪策略"], ["“妹妹就是贪玩，你非要报警毁了她吗？”", "情绪策略"], ["“你怎么这么恶毒！”", "情绪策略"], ["假千金在所有人的袒护下安然无恙。", "情绪策略"], ["我被活活气死。", "情绪策略"], ["再睁眼，竟回到了赛车当天。", "推杆"], ["我第一件事就是把女儿送到闺蜜家。", "推杆"], ["可视频打过来，假千金的副驾驶上仍然有一个眼熟的蓝色襁褓。", "预期构建"], ["塞车急弯，襁褓飞出车窗，孩子惨死。", "预期构建"], ["这次，又是谁的孩子？", "叙事权回收"]]}, "L88": {"no": "L88", "title": "雪夜罚跪那日，欠他三愿的小狐狸终于飞升了", "困境一句话": "我欠摄政王三愿，必须替他实现三个愿望才能飞升，而他始终不肯许愿。", "标注": [["我是修炼千年，才勉强化形的三尾小狐。", "切入"], ["飞升前夜，我在山中遭猎户追杀，是路过的摄政王替我挡下一箭，将我从捕兽夹中救了出来。", "切入"], ["没想到飞升当日，天道却说我欠了他一场救命恩。", "困境"], ["三尾对应三愿。", "困境"], ["只有替恩人实现三个愿望，我才能回天上当小神仙。", "困境"], ["我只好化作寻常女子来到他身边，日日追问：", "情绪策略"], ["“王爷，你有什么愿望？”", "情绪策略"], ["他不知道我是狐狸，只当我在说笑。", "情绪策略"], ["他对我一见倾心，不顾满朝反对，执意娶来历不明的我做王妃。", "情绪策略"], ["我打碎先帝御赐的玉盏，他便说是自己失手；我贪玩烧了满院名花，他反而命人改成我最喜欢的秋千架。", "情绪策略"], ["无论我闯下什么祸，他都会挡在我身前。", "情绪策略"], ["可他越是护着我、宝贝我，越不肯向我索取，我便越苦恼，急得夜夜揪尾巴毛。", "情绪策略"], ["他再不许愿，我什么时候才能飞升呀？", "情绪策略"], ["直到敌国战败，他当年送去和亲的白月光被送回京城。", "推杆"], ["她披着摄政王的外袍，红着眼向我行礼。", "推杆"], ["“妹妹别误会，我无家可归，王爷只是可怜我。”", "推杆"], ["下人们都说，我这个王妃马上就要失宠了。", "推杆"], ["我看着摄政王小心扶住她，险些笑出声。", "推杆"], ["狐狸姑姑说过，男人若深爱一个女子，便会想为她得到一切。", "预期构建"], ["摄政王这样爱她，一定有许多愿望吧？", "预期构建"], ["太好了。", "叙事权回收"], ["我终于能还清恩情，回天上当小神仙了。", "叙事权回收"]]}, "L30": {"no": "L30", "title": "爱意离港", "困境一句话": "谢泽远在九周年纪念宴把怀孕的女秘书带回家，并要求我搬去客卧。", "标注": [["谢泽远的女秘书怀孕了。", "切入"], ["九周年纪念宴，他把人带回家。", "切入"], ["风轻云淡嘱咐我：", "困境"], ["“小姑娘嘴巴刁，今后的一日三餐，不能重样。”", "困境"], ["“她胆子小，睡觉要人陪。", "困境"], ["你把东西收拾一下，搬去客卧。”", "困境"], ["我没说话，拿取早就收拾好的行李，平静走向大门。", "推杆"], ["管家想要劝阻我，男人却冷笑开口：", "推杆"], ["“随便她闹。", "预期构建"], ["反正不出三天，就会灰溜溜滚回来。”", "预期构建"], ["闻言，所有人笑出了声。", "情绪策略"], ["他们当着我的面，打赌一千万。", "情绪策略"], ["赌我没过今晚，就会跟条哈巴狗似的，哭着求谢泽远放我进门。", "情绪策略"], ["可他们不知道，那人安排的迈巴赫，早已等在屋外。", "预期构建"], ["这一次，我真的要走了。", "叙事权回收"]]}, "L35": {"no": "L35", "title": "爱意已覆", "困境一句话": "我干呕到胃出血时，纪言川仍搂着女助理痴缠不休。", "标注": [["我孕吐漏尿时，纪言川正在派对上与女助理玩樱桃梗打结的亲嘴游戏。", "切入"], ["哪怕我干呕到胃出血，男人依然搂着女助理，痴缠不休，难舍难分。", "困境"], ["回家途中，遭遇车祸。", "情绪策略"], ["我刚被抬上担架，便被纪言川冷脸拽下：", "推杆"], ["“你皮糙肉厚的，别浪费医疗资源了。”", "预期构建"], ["说完，他把被吓哭的女助理抱上担架。", "情绪策略"], ["抵达医院时，所有人都护着女助理赶往急诊。", "情绪策略"], ["只有我，安静走向妇科问诊台：", "叙事权回收"], ["“你好，请为我安排引产手术。”", "叙事权回收"], ["“肚子里的孩子，我不要了。”", "叙事权回收"]]}, "L37": {"no": "L37", "title": "两任夫君替我择好归宿，我却死在第三顶花轿里", "困境一句话": "如今一个称帝，一个封侯，我这个工具也没用了。", "标注": [["新帝登基第一日，便把我还给了前夫。", "切入"], ["三年前，陆昭为扶正外室，逼我签下休书。", "切入"], ["是三皇子闯进侯府，替我挡下那一鞭。", "切入"], ["他为我疗伤守夜，顶着满朝夺臣妻的骂名娶我为皇子妃。", "切入"], ["我以为，自己终于嫁对了人。", "切入"], ["直到今日，萧珩兵变登基。", "情绪策略"], ["替他攻破宫门的人，竟是陆昭。", "情绪策略"], ["原来杀妻、和离、夺臣妻，都是他们麻痹废太子的一场戏。", "情绪策略"], ["如今一个称帝，一个封侯，我这个工具也没用了。", "困境"], ["萧珩拿出旧婚书，想要将我物归原主。", "情绪策略"], ["陆昭却嫌我侍奉过萧珩，不肯复婚。", "情绪策略"], ["新帝便递来一颗龟息丹，柔声道：", "情绪策略"], ["“等你下葬，锦衣卫会带你去江南。”", "情绪策略"], ["“你的新身份是朕亲封的郡主，贤王仁善，你做他续弦不会再受委屈。”", "情绪策略"], ["当夜，进宫的母亲抱着我大哭，我以为至少还有人想我。", "推杆"], ["可当他们打开随食盒，端出的却是一碗苦药。", "预期构建"], ["“陛下和侯爷都等着消息，你妹妹正是待嫁的年岁，你别拖累了她。”", "预期构建"], ["“你爹为你置办好了田地，你且安心上路吧。”", "预期构建"], ["我忽然想起，", "预期构建"], ["第一任夫君将我推给第二任，第二任又要把我送进第三座府邸。", "预期构建"], ["三次婚姻，他们都安排得妥当，却从没人问我愿不愿意。", "预期构建"], ["我累了，也不想再做他们互相转赠的物件。", "预期构建"], ["我将龟息丹换成毒药，一口吞下。", "叙事权回收"], ["他们想赏我的银钱、封号和宅院，便留着吧。", "叙事权回收"], ["就当是我死后的追封。", "叙事权回收"]]}, "L67": {"no": "L67", "title": "摄政王嫌我娇弱，直到我一巴掌扇飞他的女幕僚", "困境一句话": "看似病弱娇柔的我，却被一道圣旨赐给了杀人如麻的摄政王。", "标注": [["常年药不离口，走三步咳两声，太医见了我都直摇头。", "切入"], ["我娘常说，我这模样日后要是嫁了人，人家都不忍心大声同我讲话。", "切入"], ["谁知一道圣旨，我竟被赐给了杀人如麻的摄政王。", "困境"], ["所有人都觉得这门婚事配得不妥。", "情绪策略"], ["毕竟太子钟爱他身边那位女扮男装、能骑善射的英气幕僚。", "情绪策略"], ["最厌烦我这种病恹恹的娇小姐。", "情绪策略"], ["就在他们开盘，赌我能在东宫活几日时。", "情绪策略"], ["我爹正跪在我面前，哭得肝肠寸断。", "推杆"], ["“闺女啊，人家毕竟是摄政王，以后他就算嘴笨点、脾气臭点，你也千万忍忍。”", "预期构建"], ["“不然你一拳把他打死，咱家今年中秋就得去下面团圆了！”", "预期构建"], ["我羞的徒手捏碎了药碗。", "叙事权回收"], ["胡说。", "叙事权回收"], ["我和九族的感情好着呢！", "叙事权回收"]]}, "L79": {"no": "L79", "title": "风吹小草到天涯，迟来的家不再是家", "困境一句话": "二十二岁时，亲生父母认回我并要接我回家，使我进入原有家庭，与假千金的身份位置发生冲突。", "标注": [["我是小草型人格，扔到哪里都能长。", "切入"], ["养父母把我丢在路边，我靠捡废品养活自己，还攒出了第一年的学费。", "切入"], ["福利院把我塞进杂物间，我翻完里面的旧课本，考进了全市最好的高中。", "切入"], ["二十二岁时，亲生父母找到我，要接我回家。", "困境"], ["我当天退掉出租屋，辞掉兼职，跟着他们走进那栋陌生的别墅。", "情绪策略"], ["既然他们说我是亲生女儿。", "情绪策略"], ["那我也立刻适应了豪门大小姐的身份。", "情绪策略"], ["我改口叫爸妈，重新选房间，让管家把我的名字写进家庭名册。", "情绪策略"], ["假千金看着忙碌的佣人，脸色越来越白。", "情绪策略"], ["晚饭时，她突然放下筷子，红着眼眶站起来。", "情绪策略"], ["“姐姐一回来，家里就什么都要换。”", "情绪策略"], ["“既然这里已经没有我的位置，那我走好了。”", "情绪策略"], ["母亲立刻拉住她。", "推杆"], ["父亲则看向我，等我开口挽留。", "推杆"], ["我有点奇怪，我才是他们亲生的。", "预期构建"], ["既然把我认回来了，我当然就是这个家的大小姐。", "预期构建"], ["至于假的......", "预期构建"], ["她自己都说要走了，总不能还让我拦着吧？", "预期构建"], ["我友好地点了点头。", "叙事权回收"], ["“可以呀，你走吧。”", "叙事权回收"], ["怕她刚离开豪门，不适应外面的生活，我又贴心地补了一句：", "叙事权回收"], ["“我以前住过的几个桥洞都挺好的，遮风，还不漏雨。”", "叙事权回收"], ["“你要是找不到地方，我可以带你去。”", "叙事权回收"]]}, "L77": {"no": "L77", "title": "答辩现场，女友的嘴欠男闺蜜说全班论文都是AI写的", "困境一句话": "前世我救下全班并保住学位，陆悦却把我锁进零下二十度的冷库，所有人都站在她身后。", "标注": [["女友陆悦的男闺蜜周野，是我们专业公认的“开心果”。", "切入"], ["毕业答辩前五分钟，学位评定组的老师拿着论文原件逐一核对。", "切入"], ["轮到周野时，他一条胳膊搭在陆悦肩上，咧嘴露出一口白牙：", "切入"], ["“老师，别核了，这屋三十二篇论文，碳基生物含量为零。”", "切入"], ["“全是AI写的，连致谢里的眼泪都是AI替我们流的。", "切入"], ["代写费班长统一收，九块九包过查重。”", "切入"], ["满屋子笑成一片，没有一个人反驳。", "切入"], ["组长的脸沉了下去：“想清楚再说。", "切入"], ["AI代写一经查实，你们全班都拿不到学位。”", "切入"], ["周野冲他比了个耶：", "切入"], ["“您别慌，查出来算我们全班行为艺术，查不出来算您眼神不好。”", "切入"], ["前世，我连夜调出全班的实验记录和修改痕迹，学院熬了三个通宵复核，三十二个人全部拿到了学位证。", "情绪策略"], ["只有周野因为造谣被记过延毕。", "情绪策略"], ["半个月后，他在宿舍楼后的人工湖里泡了两天才被捞上来。", "情绪策略"], ["毕业典礼那晚，陆悦把我骗进实验楼，反锁了零下二十度的冷库。", "困境"], ["隔着玻璃，她说：“野子就是嘴快，你非要较真，那你也进去冷静冷静。”", "情绪策略"], ["全班同学站在她身后，谁也没报警。", "情绪策略"], ["再睁眼，组长正举着签到表问谁是班长。", "推杆"], ["陆悦在桌下死死踩住我的脚尖。", "推杆"], ["我把装着全班原始数据的U盘放回兜里，坐了下去。", "预期构建"], ["这一次，谁的学位证，谁自己保。", "叙事权回收"]]}, "L54": {"no": "L54", "title": "谢你杀我证道，换我涅槃成至高神", "困境一句话": "千百年后，爹娘跪在神殿外，为爱女求一滴神血。", "标注": [["爹原本要杀妻证道，娘原本要杀夫飞升。", "切入"], ["可他们发现，彼此在天上竟然早有婚约，便舍不得动手了。", "切入"], ["最后，两人的目光落到了我身上。", "切入"], ["“杀不了夫妻，断了亲缘好像也是一样的效果。”", "切入"], ["爹说完，拔出了剑。", "切入"], ["娘犹豫片刻，捂住我的眼睛。", "切入"], ["“乖，很快就不疼了。”", "切入"], ["可那一剑，让我疼得差点魂飞魄散。", "切入"], ["是世间最后一位创世神，在最后一瞬，拢住了我即将消散的魂魄。", "情绪策略"], ["他取自己的神骨为我重塑肉身，又以心头神血养我长大。", "情绪策略"], ["从此，我成了九重天上唯一的神嗣。", "情绪策略"], ["千百年后，爹娘跪在神殿外，为爱女求一滴神血。", "困境"], ["娘磕破了头：", "情绪策略"], ["“求您救救我的孩子。”", "情绪策略"], ["爹扶着她，哽咽道：", "情绪策略"], ["“只要能救她，我们什么都愿意做。”", "情绪策略"], ["我让人扔给他们一把剑。", "推杆"], ["“你们死一个，我就救她。”", "预期构建"], ["殿里忽然静了。", "叙事权回收"]]}, "L23": {"no": "L23", "title": "白月光替身才不要爱", "困境一句话": "直到她远在国外的白月光回国。", "标注": [["我是我们村唯一的大学生，却又笨又穷。", "切入"], ["当年为了供我读书，村里家家户户都凑过钱。", "切入"], ["村长最大的愿望，就是等我出息了，回来修好村口的烂泥路。", "切入"], ["可我拼命读书，也只考上一所普通一本。", "切入"], ["毕业后投了三百多份简历，最好的工作月薪五千五。", "切入"], ["所以京圈大小姐傅明月说我像她白月光时，我没拒绝。", "推杆"], ["她给我开出两百万月薪，把我养在半山别墅。", "预期构建"], ["她以为我爱惨了她。", "预期构建"], ["其实我只图那笔按时到账的替身工资。", "预期构建"], ["她送我的名表，变成了村口的路灯。", "情绪策略"], ["跑车变成了村小学的新屋顶。", "情绪策略"], ["没住过的江景房，换成了村里的农产品冷库。", "情绪策略"], ["圈子里都笑我是为了钱不要脸的小白脸，是她挥之即来、呼之即去的便宜替身。", "情绪策略"], ["但我和傅明月的关系却意外地稳定。", "情绪策略"], ["直到她远在国外的白月光回国。", "困境"], ["傅明月开始夜不归宿，开始取消每周陪我的晚餐。", "情绪策略"], ["就连早就约好的同学聚会，她也为了那个男人，丢下了我一个人。", "情绪策略"], ["周围人看我的眼神带着戏谑。", "情绪策略"], ["所有人都等着看我这个赝品，什么时候被扫地出门。", "情绪策略"], ["我却看着村长刚发来的通车视频，默默算了算。", "叙事权回收"], ["五年替身工资，已经够修完村里最后一座桥，也够给全村老人交十年养老保险。", "叙事权回收"], ["我终于松了口气。", "叙事权回收"], ["白月光回来得正好。", "叙事权回收"], ["我们村的路通了，我也该回家了。", "叙事权回收"]]}, "L85": {"no": "L85", "title": "十六根黑签，换一场远行", "困境一句话": "裴叙白在黑签上做了记号，让众人回回都能避开，书宁五年里十六次抽中黑签并非偶然。", "标注": [["男友出行喜欢用抽签决定陪同者。", "切入"], ["红签代表一起出门，黑签留下守家。", "切入"], ["恋爱五年，我抽中十六次黑签。", "切入"], ["元旦去三亚旅行，我再三保证，家里的事情都安排妥当了，", "情绪策略"], ["还特意请了定期上门的物业管家，不用任何人守家。", "情绪策略"], ["可到了机场，裴叙白还是拿出签筒：", "情绪策略"], ["“老规矩，谁抽到谁守家。”", "情绪策略"], ["闺蜜、竹马和哥哥一拥而上。", "情绪策略"], ["最后，签筒里只剩下一根黑签。", "情绪策略"], ["裴叙白将它塞进我手里，笑着揉了揉我的头发：", "情绪策略"], ["“看来这次又得辛苦你了。”", "情绪策略"], ["“记得遵守规则，别像上次一样，半路偷偷跑来找我，害得家里差点失火。”", "情绪策略"], ["说完，他当着所有人的面，退掉了我的机票。", "情绪策略"], ["我没说话，拖着行李箱沮丧地离开。", "情绪策略"], ["走出机场大厅，才想起钥匙还在裴叙白那。", "情绪策略"], ["折返回去时，我听见哥哥笑着说：", "情绪策略"], ["“还是叙白聪明，在黑签上做了记号，我们回回都能避开。”", "困境"], ["闺蜜许清妍笑盈盈地靠在裴叙白肩上：", "情绪策略"], ["“没办法，我和叙白要在三亚办婚礼。", "情绪策略"], ["她要是跟着，我们还怎么办？”", "情绪策略"], ["竹马程屿迟疑了一下：", "推杆"], ["“那书宁呢？", "推杆"], ["她不是一直盼着和叙白领证吗？”", "推杆"], ["裴叙白轻笑了一声：", "推杆"], ["“不影响。”", "推杆"], ["“陪清妍办婚礼，是为了应付她爸妈。", "预期构建"], ["等回来，我还是会和书宁领证。”", "预期构建"], ["我站在原地，怔了许久。", "叙事权回收"], ["最后拿出手机，取消了领证预约，又同意了公司的海外调任申请。", "叙事权回收"], ["这一次，没人替他们守家了。", "叙事权回收"]]}, "L26": {"no": "L26", "title": "假千金怂了十八年", "困境一句话": "亲子鉴定显示她才是沈家丢失的女儿，我在沈家的身份和既有生活因此受到威胁。", "标注": [["假千金怂了十八年，上门认亲的真千金却更假", "切入"], ["因为我能看见每个人头顶亲生父母的名字。", "切入"], ["可沈家有钱，爸妈疼我，三个哥哥更是把我宠上了天。", "切入"], ["可是我又怂又贪，舍不得这样的好日子，只能假装什么都没看见。", "切入"], ["直到十八岁生日那天，一个女孩拿着我妈遗失多年的玉佩找上门。", "切入"], ["亲子鉴定显示，她才是沈家丢失的女儿。", "困境"], ["妈妈抱着她哭得喘不过气，三个哥哥围在一旁，神色都有些复杂。", "情绪策略"], ["女孩却红着眼拉住我的手。", "推杆"], ["“姐姐，你别担心，我不是回来跟你抢东西的。”", "预期构建"], ["“房间和婚约我都不要，只要能留在爸妈身边，哪怕住客房也行。”", "预期构建"], ["妈妈听完哭得更厉害了，三个哥哥看向我的眼神也渐渐变了。", "情绪策略"], ["我怂得没敢吭声，只抬头看了她一眼。", "情绪策略"], ["下一刻，她头顶缓缓浮出两个名字，却没有一个姓沈。", "叙事权回收"]]}, "L76": {"no": "L76", "title": "傻千金挨打没哭，远洋的首富爹疼跪了", "困境一句话": "可他前脚刚走，她就把我关进地下室。", "标注": [["只因我受的伤，会化作百倍疼痛，落在家人身上。", "切入"], ["爸妈怕我摔倒，把整栋别墅的尖角全包了软垫。", "切入"], ["哥哥们怕我吃饭烫到嘴，连入口的粥都要替我试温。", "切入"], ["十六年来，我被当成掌上明珠养得白白净净。", "切入"], ["直到爸妈要飞迪拜，哥哥们也各有公务。", "情绪策略"], ["大哥的未婚妻主动提出接我去住。", "情绪策略"], ["“以后我是她嫂子，正好和她培养培养感情。”", "情绪策略"], ["大哥叮嘱再三，才把我送去。", "情绪策略"], ["可他前脚刚走，她就把我关进地下室。", "困境"], ["“一个傻子，凭什么占着你哥的时间？”", "情绪策略"], ["第三天，她把滚烫的粥泼上我的胳膊。", "情绪策略"], ["远在国外的爸妈骤然疼倒，哥哥们连夜打来电话。", "情绪策略"], ["她解释：", "情绪策略"], ["“妹妹贪吃，不小心烫了一下。”", "情绪策略"], ["第五天，她拿戒尺反复抽我的手背。", "情绪策略"], ["我没哭，她笑得更狠：", "情绪策略"], ["“果然是傻子。”", "情绪策略"], ["她不知道，迪拜的收购会议已紧急中止。", "推杆"], ["爸爸疼得握不住手机，妈妈颤声催机组起飞。", "预期构建"], ["六个哥哥抛下公务，正全速往家赶。", "预期构建"], ["一次烫伤他们会相信是意外。", "叙事权回收"], ["可这一下一下的抽打，分明是有人在欺负他们的宝贝。", "叙事权回收"]]}, "L75": {"no": "L75", "title": "散尽九世魂，不入无情门", "困境一句话": "每一世都是短命横死，连二十年阳寿都熬不过。", "标注": [["可我九世为畜，妹妹九世为人。", "切入"], ["第一世，我是拉磨的驴，腿被打断，活活累死。", "切入"], ["妹妹投胎将军府，一出生就是千金小姐。", "切入"], ["第二世，我是戏班的猴，每日挨鞭子取乐看客。", "情绪策略"], ["妹妹转世书香门第，十里红妆嫁入侯府。", "情绪策略"], ["后来七世，我做过斗场的鸡，马厩的骡，猎户的狗。", "情绪策略"], ["每一世都是短命横死，连二十年阳寿都熬不过。", "困境"], ["而妹妹世世顺遂，要么大富大贵，要么儿孙满堂。", "情绪策略"], ["我跪在轮回台前，问爹娘为何如此不公。", "情绪策略"], ["爹每次都说：", "情绪策略"], ["\"你业障太重，再磨砺一世便好。\"", "情绪策略"], ["娘也叹气：", "情绪策略"], ["\"你妹妹福薄，需得多积几世功德。\"", "情绪策略"], ["我信了。", "情绪策略"], ["直到第十次投胎前，我听见判官劝道：", "推杆"], ["“帝君，换命本是逆天之术。", "推杆"], ["再换一次，大小姐恐怕会损及魂魄，再无来生。”", "推杆"], ["“如此，是否太过苛刻？”", "推杆"], ["爹语气平淡：", "推杆"], ["“她妹妹娇弱，受不得这些。", "预期构建"], ["等她熬过这一世，我们自会补偿。”", "预期构建"], ["判官垂首，娘没有说话。", "预期构建"], ["我站在门外，心口疼得发木，却忽然笑了。", "预期构建"], ["我跪在轮回台前求了九世的公平，原来从来就没摆过我的份。", "预期构建"], ["既然如此，最后一世，我不求了。", "叙事权回收"]]}, "L78": {"no": "L78", "title": "蜜饯哄我饮尽七年毒，江南未到，我先入棺", "困境一句话": "夫君为救公主，七年来把新毒和药先喂给我试，致我身体耗尽、将活不过年。", "标注": [["成婚七年，夫君每试一味新毒，都先喂给我。", "切入"], ["他说我自幼中毒，须得以毒攻毒。", "切入"], ["我怕苦，也怕疼。", "切入"], ["他便含着蜜糖吻我：", "切入"], ["“再吃一回，往后就好了。”", "切入"], ["直到我在药房看见两册脉案。", "情绪策略"], ["公主那册写着“渐愈”。", "情绪策略"], ["我这册写着“油尽”。", "情绪策略"], ["原来他救她用的药，都是先在我身上试过的。", "困境"], ["我拿着脉案回娘家。", "情绪策略"], ["爹收进袖中：“公主答应了，病好便替你哥哥翻案。”", "情绪策略"], ["娘抱着我哭：“你总不能让你哥死在牢里。”", "情绪策略"], ["最后一副药送来时，夫君许诺，开春就陪我下江南。", "推杆"], ["我问：“若我活不到开春呢？”", "推杆"], ["他皱眉，将蜜饯递到我唇边。", "推杆"], ["“别赌气，我心里有数。”", "推杆"], ["我没再说，连蜜饯也没吃。", "预期构建"], ["他不知道，昨日我问过他师父。", "预期构建"], ["这副药过后，我连年都熬不过。", "预期构建"], ["我让人退了去江南的船票。", "叙事权回收"], ["换一口小棺材。", "叙事权回收"], ["不要抬进裴家的坟地。", "叙事权回收"], ["我怕到了地下，他还要来哄我吃药。", "叙事权回收"]]}, "L64": {"no": "L64", "title": "皇帝为青梅将军废我后位？我笑着做回天庭女战神", "困境一句话": "凡间夫君萧承胤整整五年始终不肯废我，使我无法重归神位。", "标注": [["我是三界最看不起情爱的女战神。", "切入"], ["醉酒后，我一剑断了人间三千桩姻缘。", "切入"], ["天帝气得将我贬下凡间：“你不是笃定世间情爱最靠不住吗？”", "切入"], ["“你凡间夫君何时休了你，你何时重归神位。”", "切入"], ["“若他至死不放手，你便永远留在人间做他的妻！”", "切入"], ["我一点没怕。", "情绪策略"], ["因为我投生成了亡国公主。", "情绪策略"], ["而我的夫君，正是覆灭我母国的新帝萧承胤。", "情绪策略"], ["他恨透了我的父皇，登基那日屠尽前朝宗室，连我幼弟养的狗都没放过。", "情绪策略"], ["我以为这顶凤冠，最多戴三天。", "情绪策略"], ["可整整五年，他始终不肯废我。", "困境"], ["我砸碎他的玉玺，他命人重刻一枚。", "情绪策略"], ["我放走前朝死囚，他却将我困进怀里。", "情绪策略"], ["满朝跪求废后，他却当众撕碎奏折：", "情绪策略"], ["“朕的皇后，轮不到你们指手画脚。”", "情绪策略"], ["人人都说，冷血的新帝栽在了仇人之女手里。", "情绪策略"], ["我也几乎认命。", "情绪策略"], ["直到他的青梅女将军大胜归朝。", "情绪策略"], ["庆功宴上，女将军不要封地兵权，只求做他的妻。", "情绪策略"], ["萧承胤沉默许久，没有拒绝。", "情绪策略"], ["当晚，他抱着我低声安抚：", "推杆"], ["“即便她做了皇后，朕最爱的人依旧是你。”", "预期构建"], ["可次日猎场上，我被惊马甩落，女将军却恰好旧伤复发。", "预期构建"], ["萧承胤第一次没看我，将她抱离了猎场，彻夜守在榻前。", "预期构建"], ["昔日忌惮我的人，都等着看我发疯。", "预期构建"], ["我却兴奋得一夜未眠。", "预期构建"], ["五年了。", "预期构建"], ["他终于舍得废了我。", "预期构建"], ["我看着这个恋爱脑女将军，越看越觉得顺眼。", "叙事权回收"], ["这桩买卖，我们都不亏。", "叙事权回收"], ["她得到了帝王偏爱与后位。", "叙事权回收"], ["而我，也终于能重归神位，拿回我的三十万天兵了！", "叙事权回收"]]}, "L56": {"no": "L56", "title": "请在讣告上认出我", "困境一句话": "被她忘记了。", "标注": [["妈妈很会“杀人”。", "切入"], ["只要我惹她不开心。", "切入"], ["我在这个家就不存在了。", "切入"], ["只有哭着认错到她满意。", "切入"], ["我才能复活。", "切入"], ["否则我叫她妈妈。", "切入"], ["她只会笑眯眯问我：", "切入"], ["“你是谁家孩子？", "切入"], ["走丢了吗？”", "切入"], ["爸爸找我搭话。", "情绪策略"], ["她笑着给自己和妹妹收拾行李：", "情绪策略"], ["“还是你有心，自己家孩子还没照顾好，先关心别人家孩子。", "情绪策略"], ["“不行你认她当女儿，咱俩各过各的。”", "情绪策略"], ["爸爸就会悻悻离开我。", "情绪策略"], ["妹妹也扒着饭不敢抬头。", "情绪策略"], ["我不敢忤逆妈妈。", "情绪策略"], ["十八年来战战兢兢。", "情绪策略"], ["可还是在一次回家晚了后。", "困境"], ["被她忘记了。", "困境"], ["我说饿。", "情绪策略"], ["她问爸爸妹妹的洗澡水放好了没有。", "情绪策略"], ["我说要交学费。", "情绪策略"], ["她笑着问妹妹学习累不累。", "情绪策略"], ["我说我身体不舒服。", "情绪策略"], ["她一脸茫然的看着我：", "情绪策略"], ["“小朋友，你什么时候进来的？", "情绪策略"], ["“这是我家。”", "情绪策略"], ["生日这天。", "推杆"], ["爸爸给我买了个蛋糕。", "推杆"], ["我刚想说：", "推杆"], ["“妈妈我错了，我们一起吃蛋糕吧。”", "预期构建"], ["妈妈就笑眯眯看着爸爸：", "预期构建"], ["“你真好，我过生日都没这待遇。", "预期构建"], ["“一个不认识的孩子却有了。”", "预期构建"], ["爸爸想要递给我的动作僵住。", "预期构建"], ["把蛋糕放在了妈妈面前。", "预期构建"], ["妈妈笑着看向我：", "预期构建"], ["“小朋友，你刚刚想说什么？”", "预期构建"], ["我攥紧了胃癌单子。", "叙事权回收"], ["摇了摇头。", "叙事权回收"], ["我讨好了她十八年。", "叙事权回收"], ["如果这辈子逃不开这层母女关系。", "叙事权回收"], ["那我就投个好胎吧。", "叙事权回收"]]}, "L40": {"no": "L40", "title": "靖王府最没用的娇雀儿，九国暗卫却跪着叫主人", "困境一句话": "直到新帝谋反，带兵围了靖王府。", "标注": [["满京城都说，我是靖王养在府里的娇雀儿。", "切入"], ["夫君十六岁提刀上战场，我只会买珠宝做衣裳。", "切入"], ["他麾下暗卫个个以一敌百，我连杀鸡都不敢看。", "切入"], ["人人都说，靖王若倒了，我这漂亮废物活不过三日。", "切入"], ["我也乐得如此。", "情绪策略"], ["毕竟十年前，我嫌杀人太累，亲手解散了自己训练的九国暗卫。", "情绪策略"], ["临走前，我只留下一条规矩。", "情绪策略"], ["九枚暗令一旦聚齐，九国暗卫，重新只听我一人号令。", "情绪策略"], ["本以为这辈子都用不上了。", "情绪策略"], ["直到新帝谋反，带兵围了靖王府。", "困境"], ["他踩着我夫君的血，将九枚令牌一块块扔到桌上。", "情绪策略"], ["“北燕暗卫，归朕。”", "情绪策略"], ["“南楚死士，归朕。”", "情绪策略"], ["“西陵影卫，也归朕。”", "情绪策略"], ["最后一枚落下，他终于笑了。", "情绪策略"], ["“朕花了十年，才让九国暗卫尽归一人。”", "情绪策略"], ["“靖王，这次我看你还怎么保护你这娇雀儿？”", "情绪策略"], ["满府死寂。", "情绪策略"], ["我却盯着那九枚令牌，愣住。", "推杆"], ["十年前嫌麻烦，我才把他们拆了分给九国。", "预期构建"], ["没想到有人忙活十年，又替我全收回来了。", "预期构建"], ["我从夫君怀里探出头。", "预期构建"], ["“真的一枚不少？”", "预期构建"], ["新帝嗤笑。", "预期构建"], ["“怎么，废物也看得懂暗卫令？”", "预期构建"], ["我点点头，伸手按住最中间那枚令牌。", "叙事权回收"], ["下一瞬，院外三千暗卫齐齐收刀，随后全部朝我跪下。", "叙事权回收"], ["“恭迎主人。”", "叙事权回收"]]}, "L38": {"no": "L38", "title": "我学不会挽留，所以他把我的告别当成了撒娇", "困境一句话": "沈闻洲把“我能放下所有人”当成对他的试探，误以为我嘴硬，反复想听我亲口挽留他。", "标注": [["想走的人，我送到门口；要散的宴，我亲手撤席。", "切入"], ["十岁生日，哥哥答应陪我切蛋糕。", "切入"], ["我等到十二点，只等到妹妹晒出的游乐园合照。", "切入"], ["从此，我没再叫过他哥哥。", "切入"], ["高考后，爸妈藏起我的录取通知书，让我陪妹妹复读。", "情绪策略"], ["我拖着行李，再没回过家。", "情绪策略"], ["沈闻洲老爱拿这些事取笑我，说我怕被丢下，才抢着先走。", "情绪策略"], ["后来，取笑成了试探。", "困境"], ["他想知道，我能不要所有人，会不会也能不要他。", "困境"], ["他当着我的面录取学妹做领导，问我会不会生气。", "情绪策略"], ["可我直接辞职。", "情绪策略"], ["他又把股份转给青梅，问我会不会翻脸。", "情绪策略"], ["我签下放弃协议。", "情绪策略"], ["最后，他带女主管住进我们同居的房子。", "情绪策略"], ["问我：“这次也不生气？”", "情绪策略"], ["我替他们换好门锁，“方便你们进出。”", "情绪策略"], ["他笑我嘴硬，愈加想我亲口挽留他。", "情绪策略"], ["直到妹妹婚礼当天，新郎逃婚。", "推杆"], ["沈闻洲穿上礼服，站到了她身边，他期待地望向我：", "推杆"], ["“只是救场，你不会连这也介意吧？”", "推杆"], ["我第一次没有顺从，沉默了。", "预期构建"], ["沈闻洲等了两秒，瘪了瘪嘴：", "预期构建"], ["“有进步，不过下次，我还是想亲口听你说你舍不得我。”", "预期构建"], ["说罢，他替妹妹戴上了戒指，隔着头纱拥吻。", "预期构建"], ["欢呼声中，我默默摘下他送我的戒指。", "叙事权回收"], ["没有", "叙事权回收"]]}, "L31": {"no": "L31", "title": "爱意尽失", "困境一句话": "父子俩以我破坏家庭和谐为由动用家法。", "标注": [["纪念日前夕，秦昱珩和白月光手牵手走进酒店。", "切入"], ["我拨通他的电话，接听的人却是十三岁的儿子。", "情绪策略"], ["“爸爸正在开家长会，不许外人打扰！”", "情绪策略"], ["儿子冷淡的说完，便将我拉黑了。", "情绪策略"], ["当晚，父子俩以我破坏家庭和谐为由，动用家法。", "困境"], ["将我锁在狂风呼啸的露天阳台上，罚站了一整夜。", "推杆"], ["这一次，我真的学乖了！", "预期构建"], ["我拖着高烧病体，递出离婚协议书。", "叙事权回收"], ["主动向秦昱珩提出离婚！", "叙事权回收"]]}, "L73": {"no": "L73", "title": "夫君兄弟借草原套铃刑害我嫂嫂，万骑入场却跪迎我", "困境一句话": "谢家兄弟共同的白月光苏婉柔守寡归京后，兄弟二人为她一再逼我和长嫂退让，如今长嫂更因她指认割破王旗，被绑上木桩，面临致命的蒙眼套铃刑。", "标注": [["满京城都说，谢家两位主母，一个像水，一个像火。", "切入"], ["长嫂沈令仪是京城最端庄的贵女，说话从不高声，受了委屈也只会笑着说无妨。", "切入"], ["而我生在马背上，十六岁便能弯弓射狼。", "切入"], ["刚嫁进谢家那年，我一言不合就拔刀，吓得满府下人绕着我走。", "切入"], ["只有长嫂从不嫌我粗野。", "情绪策略"], ["她替我挡下那些闲言碎语，私下还会偷偷给我藏一壶烈酒。", "情绪策略"], ["成婚七年，我和她成了彼此最亲近的人。", "情绪策略"], ["我也学着她，收起弯刀，换上襦裙，做一个端庄的侯府主母。", "情绪策略"], ["直到谢家兄弟共同的白月光苏婉柔守寡归京。", "困境"], ["她说夜里梦魇，谢怀璋便逼长嫂让出亲手布置的主院。", "情绪策略"], ["她嫌我的马惊了她，谢怀瑾便拆掉马厩，收走我的佩刀。", "情绪策略"], ["今日草原新汗的接风宴上，她更是一口咬定长嫂割破新汗带来的王旗。", "情绪策略"], ["我赶到猎场时，长嫂已经被绑在木桩上，颈间系着银铃。", "情绪策略"], ["苏婉柔依偎在谢怀璋怀里，柔声解释：", "情绪策略"], ["“草原有种惩罚方式，叫蒙眼套铃。”", "情绪策略"], ["“新汗麾下的勇士蒙眼骑马，套中银铃，人便能活。”", "情绪策略"], ["“若套中的是脖子，也只能怪她命薄。”", "情绪策略"], ["长嫂脸色惨白，看见我却仍摇头：", "推杆"], ["“阿音，别管我，快回去。”", "推杆"], ["我看着她红肿的双眼，忽然笑了。", "推杆"], ["装了七年温顺主母，他们大概真忘了。", "预期构建"], ["我从来不是什么边关孤女。", "预期构建"], ["马蹄声骤然逼近，套索直奔长嫂的脖颈。", "叙事权回收"], ["我翻身上马，一刀斩断绳索，将长嫂护在身后。", "叙事权回收"], ["满场惊呼中，我把那枚银铃砸到新汗脚下。", "叙事权回收"], ["“乌尔图。”", "叙事权回收"], ["“七年不见，你手下的人，竟敢把套索往我嫂嫂脖子上套了？”", "叙事权回收"]]}, "L68": {"no": "L68", "title": "忘尘将尽，合欢满身，我也不再等宫墙里的白头", "困境一句话": "萧庭绪登基后摘下我的凤钗，要我把皇后之位让给长姐。", "标注": [["新皇登基后，封我做了贵妃。", "切入"], ["于是我成了皇城中最大的笑话。", "切入"], ["三年前，我与姐姐一同嫁入宫中。", "情绪策略"], ["她婚事显赫，嫁给英武不凡的太子。", "情绪策略"], ["而我只配嫁给资质平庸的三皇子萧庭绪。", "情绪策略"], ["好在婚后，他懂我。", "情绪策略"], ["“无妨的，我也处处不如太子兄长。”", "情绪策略"], ["我信以为真，从此一颗心全落在了他身上。", "情绪策略"], ["可太子意外去世，长姐一身素衣跪在御阶下哭得梨花带雨。", "情绪策略"], ["我的夫君亲自上前将她扶起，竟看得失了神。", "情绪策略"], ["登基那日，他亲手摘下我发间的凤钗，要我把皇后之位让给长姐。", "困境"], ["“她刚失了丈夫，连往日的尊荣也一并没了。”", "情绪策略"], ["“你还有我，后位便让给她吧。”", "情绪策略"], ["事后，他又怕我心有不甘，日后扰了长姐的安宁，便亲自端来一盏忘尘蛊。", "情绪策略"], ["“忘了从前那些事，你便能安心做贵妃，她也不必再对你心怀愧疚。”", "情绪策略"], ["我望着那盏蛊，忽然想笑。", "情绪策略"], ["同为一母所生，我却总不如长姐。", "情绪策略"], ["性子不得喜，容貌逊三分，婚事低一等。", "情绪策略"], ["就连最后属于我的夫君也一并输给了她。", "情绪策略"], ["“我若不喝呢？”", "推杆"], ["萧庭绪轻轻抚过我的脸。", "推杆"], ["“那朕便亲自灌你。”", "推杆"], ["我不再挣扎，仰头饮尽了忘尘蛊。", "预期构建"], ["趁他转身去陪长姐，我又翻找出盒内鸩酒一饮而尽。", "叙事权回收"], ["这一生输得彻底，沦为满城笑柄，我也认了。", "叙事权回收"], ["唯独不能到最后，连自己是谁都由他们替我决定。", "叙事权回收"]]}, "L83": {"no": "L83", "title": "那份不属于她的协议书", "困境一句话": "她被当众逼着把配型成功的肾源让给哭求者，而她是来给父亲捐肾的。", "标注": [["“求你把换肾名额还给我，我才二十四岁，我还想活下去。”", "切入"], ["血顺着她的手背往下滴，走廊里的人全围了过来。", "切入"], ["她举着手机，镜头一直对着我的脸。", "切入"], ["“我在配型名单上看到你了。", "情绪策略"], ["我做了三年透析，听说你打个电话，就能来做手术了。”", "情绪策略"], ["“你有人帮忙，以后还能再找机会，可我全家就盼着这一次了。”", "情绪策略"], ["她妈妈也扑过来跪在地上扯住我的衣服，求我签字放弃手术。", "困境"], ["旁边有人劝我：", "情绪策略"], ["“你条件好，再找一个不难，让让她吧。”", "情绪策略"], ["姑娘哭得更厉害了。", "情绪策略"], ["“你就帮帮我，给我留条活路，好吗？”", "情绪策略"], ["见我没说话，她直接拿出了准备好的协议书。", "推杆"], ["我低头看了一眼。", "推杆"], ["上面写着，自愿将配型成功的肾源无偿转让给她。", "推杆"], ["可谁告诉她，我是来换肾的？", "预期构建"], ["我是来给我爸捐肾的啊。", "叙事权回收"]]}, "L07": {"no": "L07", "title": "邻居儿子玩烟花害死我女儿，十年后跪地求我救他", "困境一句话": "十年前害死我女儿的男孩，如今被困水下，而我正身处救援队中。", "标注": [["女儿满月酒那天，邻居家三年级的小孩故意把点燃的礼花弹踢进婴儿车。", "切入"], ["女儿被爆炸的冲击波损伤颅脑，当场死亡，尸身烧了半截。", "切入"], ["我崩溃痛哭，小孩笑嘻嘻地说：“好响啊，真想再听一次。”", "情绪策略"], ["因为年纪小，他被教育了两句就放回来。", "情绪策略"], ["邻居夫妻俩半句对不起都没说，当夜就搬了家。", "情绪策略"], ["十年后，我所在的潜水救援队收到求救。", "困境"], ["一个十九岁的少年野潜，被困在水下七十米的洞穴，氧气还剩一个小时。", "困境"], ["他爸妈跪在我面前苦苦哀求。", "推杆"], ["“我们就这一个儿子，求您一定把他带出来。”", "推杆"], ["正是十年前的邻居夫妻。", "预期构建"], ["被困住的，是当年那个男孩。", "预期构建"], ["我慢慢地把刚穿好的潜水服脱下来。", "叙事权回收"], ["迎着所有人惊疑的目光，吐出两个字。", "叙事权回收"], ["“不救。”", "叙事权回收"]]}, "L02": {"no": "L02", "title": "听不懂好赖话的我，听话的跑路了", "困境一句话": "傅砚沉身边来了个女秘书。", "标注": [["我听不懂好赖话，但胜在听话。", "切入"], ["小时候，我哥气头上冲我吼：", "切入"], ["“有本事你以后别叫我哥！”", "切入"], ["我点点头，连名带姓叫了他整整两年。", "切入"], ["最后他红着眼，买满一屋子零食跟我道歉，我才重新改口。", "切入"], ["长大后，我嫁给了出了名冷淡的傅砚沉。", "情绪策略"], ["他话少，从不拐弯抹角，我不用费劲猜他的心思，婚后日子还算契合。", "情绪策略"], ["直到他身边来了个女秘书。", "困境"], ["她以替傅砚沉管账为由停掉我的副卡，每月只给我五百块生活费；", "情绪策略"], ["明知我过敏，仍把百合摆满主卧；", "情绪策略"], ["甚至在我去公司找傅砚沉时将我拦下，冷着脸说：", "情绪策略"], ["“没有预约的闲杂人等，不能上楼。”", "情绪策略"], ["我第一次主动向傅砚沉开口：", "推杆"], ["“能不能换掉她？”", "推杆"], ["他低头回复消息，语气敷衍：", "推杆"], ["“她能力强，我离不开她。”", "预期构建"], ["“你实在看不惯，就搬去国外住。", "预期构建"], ["眼不见为净。”", "预期构建"], ["我觉得这个办法很好。", "预期构建"], ["当晚就签好离婚协议，收拾行李，登上了飞往伦敦的航班。", "叙事权回收"], ["应酬桌上，傅砚沉还在向我哥炫耀：", "叙事权回收"], ["“念念从不无理取闹，现在估计已经消气，在家等我了。”", "叙事权回收"], ["我哥笑得格外幸灾乐祸。", "叙事权回收"], ["“是是是，我妹妹最听话了。”", "叙事权回收"], ["“你让她去国外，她当然能一辈子不回来碍你的眼。”", "叙事权回收"]]}, "L32": {"no": "L32", "title": "爱意已空", "困境一句话": "顾川舟在婚姻第八年与女助理公开暧昧，还当众羞辱我。", "标注": [["结婚第八年，顾川舟与女助理在朋友圈高调官宣：", "切入"], ["【磕我俩吧，巨甜】", "切入"], ["我点了个赞后，官宣文案瞬间秒删。", "情绪策略"], ["顾川舟打来视频电话，当着哭泣的女助理，和一众好友的面，骂我不懂幽默，愚蠢至极。", "困境"], ["五分钟后，女助理的朋友圈背景，换成了与顾川舟的贴脸亲密照。", "推杆"], ["换做从前，我一定会找上门，一哭二闹三上吊，搞得所有人都不开心。", "预期构建"], ["唯独这一次，我真的无所谓了。", "叙事权回收"]]}, "L05": {"no": "L05", "title": "熟读百本金丝雀追妻文后，我拒绝了第101个男人", "困境一句话": "白月光迟迟不回国，导致返回现代的条件无法触发。", "标注": [["看完第一百本金丝雀追妻火葬场文后，我总结出三条通关经验。", "切入"], ["第一，霸总的钱可以花，霸总的承诺听听就算。", "切入"], ["第二，白月光回国当天，行李箱必须保持满电。", "切入"], ["第三，男人一旦说“她只有我”，你就该让他知道，你也不是非他不可。", "切入"], ["所以穿进第一百零一本追妻文，成为沈砚舟养在身边的金丝雀时，我相当淡定。", "情绪策略"], ["系统告诉我，只要等白月光回国，再让沈砚舟亲口否认我们的关系，我就能返回现代。", "情绪策略"], ["这种题，我闭着眼都能过。", "情绪策略"], ["唯一的问题是，白月光迟迟不回国。", "困境"], ["沈砚舟也越来越不符合火葬场男主的职业规范。", "情绪策略"], ["我刷爆他的黑卡，他问我是不是额度太低。", "情绪策略"], ["我被人嘲讽替身，他让对方全家连夜搬出京市。", "情绪策略"], ["第三年，他甚至烧掉那份包养协议，将名下的一栋临湖别墅转给我。", "情绪策略"], ["“岑照晚。”", "情绪策略"], ["“你想走，随时可以。”", "情绪策略"], ["“想留下，也不必依附我。”", "情绪策略"], ["那一刻，我将写了三年的《金丝雀跑路手册》塞进柜底。", "情绪策略"], ["或许看过一百本火葬场文的人，也能撞上一回例外。", "情绪策略"], ["直到沈氏周年宴前夕，失踪七年的林妤宁突然回国。", "推杆"], ["沈砚舟丢下满会议室的股东，亲自去了机场。", "推杆"], ["系统激动得声音发颤。", "推杆"], ["“白月光已成功刷新。”", "预期构建"], ["“原剧情正式启动。”", "预期构建"], ["我从柜底翻出那本落灰的手册，郑重地拍了拍。", "叙事权回收"], ["“老伙计。”", "叙事权回收"], ["“该上班了。”", "叙事权回收"]]}, "L36": {"no": "L36", "title": "爱意成碑", "困境一句话": "沈聿在我车祸后弃我不顾，婚房里还出现了不属于我的内衣。", "标注": [["我出车祸那天，沈聿的车就停在路口。", "切入"], ["隔着一扇车窗，他看见我撑着地面朝他伸手，白裙染血。", "切入"], ["他抬手，遮住了副驾上江月的眼睛。", "切入"], ["\"晦气，别看。\"", "切入"], ["车子碾过一地碎玻璃，加速汇入主路，尾灯很快看不见了。", "切入"], ["当晚，手术室的灯亮了四个小时。", "情绪策略"], ["第二天，我签完字，自己打车回的婚房。", "情绪策略"], ["家里没人。", "情绪策略"], ["沈聿一晚上没回来，连电话都没有一个。", "情绪策略"], ["我走进卧室，拉开衣柜最底层那个小柜门——里面躺着我织了一半的婴儿袜。", "情绪策略"], ["我伸手摸了摸，又把柜门合上。", "情绪策略"], ["合到一半，柜门里挂着的一件内衣掉下来，掉在我脚边。", "情绪策略"], ["蕾丝的。", "情绪策略"], ["不是我的。", "困境"], ["七年了。", "情绪策略"], ["我弯腰捡起来，把它重新挂回去，挂得整整齐齐。", "推杆"], ["不属于我的，我不要了。", "预期构建"], ["我拿出手机，拨通了一个电话。", "叙事权回收"], ["\"陈总，我想好了。\"", "叙事权回收"], ["\"下星期，我入职。\"", "叙事权回收"]]}, "L70": {"no": "L70", "title": "不用等他死，我也能上天了", "困境一句话": "受愿力影响，我化人形被绑在乔屿身边，无法主动解除契约。", "标注": [["作为千年古树，我已经认下八百个孩子。", "切入"], ["所以当乔屿说：", "切入"], ["“树仙姐姐，你能当我媳妇吗？”", "切入"], ["我条件反射的应下。", "切入"], ["“行。”", "切入"], ["过后才反应过来。", "切入"], ["可愿力已入天道，无法反悔。", "切入"], ["本来再帮人实现一个愿望，我就修为圆满能上天当差了。", "情绪策略"], ["做他媳妇岂不是要等到他死。", "情绪策略"], ["我问王母还有没有别的办法。", "情绪策略"], ["她只说一句：“除非他主动解开契约。”", "情绪策略"], ["后来，受愿力影响，我化人形被绑在他身边。", "困境"], ["为了被他抛弃，我想尽办法作妖。", "情绪策略"], ["嫌他成绩不好，他就复读一年成了省状元。", "情绪策略"], ["嫌他穷，他就白手起家，登顶商界之巅。", "情绪策略"], ["我肆无忌惮花他钱，使唤他。", "情绪策略"], ["他不但没厌烦我，反倒爱惨了。", "情绪策略"], ["我没招了，只能接受这桩姻缘。", "情绪策略"], ["直到苏婉的出现。", "情绪策略"], ["她听话懂事，与我截然相反。", "情绪策略"], ["为了陪她，他回家的时间越来越晚。", "情绪策略"], ["也会忘记答应我的旅行，忘记我们的周年纪念。", "情绪策略"], ["我那颗去天庭当差的心又开始蠢蠢欲动了。", "情绪策略"], ["所以当他在睡梦中喊了苏婉的名字时。", "推杆"], ["我高兴地捧着他脸狂亲两口。", "预期构建"], ["太好了。", "预期构建"], ["不用等他死，我也能上天了。", "叙事权回收"]]}, "L80": {"no": "L80", "title": "低精力恋人只想睡觉", "困境一句话": "闻溪接回一个活力过剩的年轻男人，开始侵占“我”的生活空间与日常。", "标注": [["圈里都知道，闻溪养了一个特别懒的男人。", "切入"], ["那就是我。", "切入"], ["我不泡吧，不参加酒局，也不热衷打听豪门八卦。", "切入"], ["闻溪不回家，我能睡到中午。", "切入"], ["她带别的男人应酬，我还能顺手发一句注意安全。", "切入"], ["朋友都说我懂事。", "切入"], ["其实我只是懒得闹。", "切入"], ["吵架费嗓子，查手机还得记密码，闹脾气还要等人哄。", "切入"], ["太麻烦。", "切入"], ["闻溪喜欢安静，我又是个懒癌患者。", "切入"], ["一个懒得哄，一个懒得闹。", "切入"], ["这些年，我们一直合作愉快。", "切入"], ["直到她接回一个活力过剩的年轻男人。", "困境"], ["他凌晨两点打电话让我给他开门。", "情绪策略"], ["早上六点又叫我起来，替他准备闻溪喜欢的早餐。", "情绪策略"], ["后来，他搬进我的衣帽间，把我的衣服堆进储物室，还把我睡惯的床垫换成他喜欢的硬床。", "情绪策略"], ["我抱着枕头站在门外，第一次认真思考这段关系。", "推杆"], ["留下来，需要换房间、换作息、哄新人，还要替闻溪收拾烂摊子。", "预期构建"], ["离开，只需要叫一次搬家公司。", "预期构建"], ["我向来怕麻烦。", "预期构建"], ["所以这一次，我决定把闻溪这个最大的麻烦，一起清出去。", "叙事权回收"]]}, "L55": {"no": "L55", "title": "我把懂事还给他，他怎么不笑了", "困境一句话": "谢临总因秘书的急事丢下“我”，还要求“我”体谅她。", "标注": [["小时候，我攒钱给哥哥买生日礼物，他嫌幼稚：", "切入"], ["“生日而已，没必要年年过。”", "切入"], ["我记住了。", "切入"], ["后来全家给他庆生，我两手空空，连句祝福都没说。", "切入"], ["他追着我解释了半个月。", "切入"], ["我结婚那天，他叮嘱谢临：", "情绪策略"], ["“她记性好，你说话过过脑子。”", "情绪策略"], ["起初，谢临待我很好，我也事事把他放在心上。", "情绪策略"], ["后来，他的秘书总有急事。", "情绪策略"], ["我生日，她失恋；我生病，她醉酒。", "情绪策略"], ["他一次次丢下我，还要我体谅：", "困境"], ["“她身边没人，你懂点事。”", "情绪策略"], ["我渐渐懂了。", "情绪策略"], ["不再为他推掉聚会，不再等他空出周末。", "情绪策略"], ["他难得订好餐厅，我已经约了朋友。", "推杆"], ["电话里，他压着火问：", "推杆"], ["“我们多久没一起吃饭了？”", "推杆"], ["我看了眼身边的人，平静道：", "推杆"], ["“她们都到了，你懂点事。”", "预期构建"], ["当晚他等在家门口，说想和我谈谈。", "叙事权回收"], ["我递给他一份协议。", "叙事权回收"], ["“可以，等我有空，约律师一起。”", "叙事权回收"]]}, "L27": {"no": "L27", "title": "旧诺埋进枯梅雪", "困境一句话": "我被要求连续七年以心头血供养替命灯，最终将替夫君的师姐承受九重雷劫。", "标注": [["我是只不守规矩的小狐妖。", "切入"], ["族中为求庇护，把我送去嫁给了九重天的战神。", "切入"], ["成婚那日，我咬破他的手，问能不能不嫁。", "切入"], ["他没恼，只替我擦干净嘴。", "切入"], ["“先住着，哪日想家，我送你回去。”", "切入"], ["后来，我掀过仙宴，偷喝过帝君的酒，还把他师姐养的仙鹤薅秃了。", "情绪策略"], ["他替我赔礼，也纵着我胡闹。", "情绪策略"], ["师姐罚我抄经，他便拿走笔：“她坐不住，别难为她。”", "情绪策略"], ["我渐渐不想家了。", "情绪策略"], ["学着收起爪子，藏好尾巴，认认真真做他的夫人。", "情绪策略"], ["仙界夫妻，要替彼此供一盏命灯。", "情绪策略"], ["他说我是妖，点灯的法子与仙人不同，每月添一滴心头血就好。", "困境"], ["我怕疼。", "情绪策略"], ["可想到能护着他，又觉得没什么。", "情绪策略"], ["这一供，便是七年。", "情绪策略"], ["我越来越怕冷，尾巴上的毛也不再蓬松。", "情绪策略"], ["他给我送来最暖的皮裘，抱着我哄：", "情绪策略"], ["“等师姐渡完劫，我便陪你回青丘养一养。”", "情绪策略"], ["我欢欢喜喜收拾行李，还给未来的小狐狸缝了两件衣裳。", "情绪策略"], ["直到那日，命灯裂了，我抱去请掌灯仙官修补。", "推杆"], ["仙官看清灯底的名字，诧异地望着我。", "推杆"], ["“这是替命灯，怎么会在你手里？”", "推杆"], ["“谁的血供着，天劫便落在谁身上。”", "预期构建"], ["我翻过灯盏。", "预期构建"], ["那上面，刻着他师姐的名字。", "预期构建"], ["三日后，她便要渡九重雷劫。", "预期构建"], ["而我的夫君，昨日才摸着我的头说：“别怕，有我在，雷劈不到你。”", "叙事权回收"]]}, "L01": {"no": "L01", "title": "又一次拿到鬼牌后，失踪者不接受召回了", "困境一句话": "江野和苏妍故意让许宁反复抽中鬼牌、离队，好趁她不在相处；江野还打算旅行结束后再哄她。", "标注": [["毕业旅行最后一晚，班长提议玩“失踪者游戏”。", "切入"], ["抽中鬼牌的人，要独自离队二十四小时，谁都不许找。", "切入"], ["鬼牌又落在我手里。", "切入"], ["男友江野收走我的房卡，笑着提醒：", "切入"], ["“上次你躲厕所哭，害大家被老师骂。", "切入"], ["这回成熟点，别扫兴。”", "切入"], ["我拖着行李离开民宿。", "情绪策略"], ["走到楼下，才发现有证件落在房间。", "情绪策略"], ["折回去时，我听见有人问：", "情绪策略"], ["“每次都让许宁抽鬼牌，会不会太明显？”", "困境"], ["江野的白月光苏妍笑了：", "情绪策略"], ["“没办法，她在的话，我和江野总得装着避嫌，多累啊。”", "情绪策略"], ["江野沉默几秒，淡淡道：", "推杆"], ["“就一天而已。", "推杆"], ["等旅行结束，我再哄她。”", "推杆"], ["我摘下江野送的戒指，接受了海外联合培养项目的录取通知。", "预期构建"], ["原本我还在犹豫，要不要为了江野放弃。", "预期构建"], ["现在不用选了。", "预期构建"], ["明早他们结束游戏时，我会登上另一架飞机。", "预期构建"], ["这次的失踪者，不接受召回。", "叙事权回收"]]}, "L82": {"no": "L82", "title": "海棠折尽，世子别追了", "困境一句话": "我嫁给谢珩后整整半年使尽媚术，他依旧清心寡欲。", "标注": [["我娘是最受宠的妾。", "切入"], ["她临终前攥着我的手，再三叮嘱：", "切入"], ["“你没有做正妻的命。", "切入"], ["进了高门，腰要软，眼要媚，千万别信男人的真心。”", "切入"], ["我牢记教诲。", "切入"], ["苦练十六年媚眼、软腰、装病，只等进府做个最得宠的妾。", "切入"], ["谁知花轿从侯府正门抬入，我竟成了谢珩明媒正娶的夫人。", "切入"], ["不过我没慌。", "情绪策略"], ["妻也好，妾也罢，男人总归吃这一套。", "情绪策略"], ["可谢珩是个榆木脑袋。", "情绪策略"], ["我披着薄纱送汤，他闭眼给我裹上大氅；", "情绪策略"], ["我故意跌进他怀里，他扶稳我便去净手；", "情绪策略"], ["我含泪说睡不着，他连夜请来三位太医，诊我是否心火过旺。", "情绪策略"], ["整整半年，我把十八般本领轮番使尽，他依旧清心寡欲。", "困境"], ["全府都夸世子克己守礼，只有我夜夜怀疑人生。", "情绪策略"], ["不应该啊。", "情绪策略"], ["娘亲手教的本事，怎么可能半点用都没有呢？", "情绪策略"], ["直到谢珩的青梅拿着婚书闯进侯府，红着眼指向我。", "推杆"], ["“当年该嫁给世子的人是我！”", "推杆"], ["“是你抢了我的婚事，占了我的位置！”", "推杆"], ["满堂宾客都等着看我崩溃。", "推杆"], ["我却死死掐住掌心，才忍住没当场笑出声。", "预期构建"], ["我就知道！", "预期构建"], ["不是我学艺不精，是我嫁错了男人！", "预期构建"], ["我快步上前，一把握住她的手。", "叙事权回收"], ["“妹妹，你怎么才来？”", "叙事权回收"], ["“人还你，婚事也还你。", "叙事权回收"], ["你若不介意，今晚就能洞房。”", "叙事权回收"]]}, "L71": {"no": "L71", "title": "他要奔赴未来，我先停止付款", "困境一句话": "他因遇到条件更好的同校申请者而提出分手，并以“我”开小超市、不懂研究和规划为由贬低“我”。", "标注": [["毕业后，他说想出国深造，我偷偷替他准备第一年的费用。", "切入"], ["转账前一天，我看见他发的朋友圈。", "切入"], ["照片里，他和一个女孩并肩站在签证中心门口。", "切入"], ["配文是：", "切入"], ["【终于遇见能一起奔赴未来的人。", "切入"], ["】", "切入"], ["我打电话过去，他没有解释。", "情绪策略"], ["“正好跟你说，我们分手吧。”", "困境"], ["“她跟我申请了同一所学校，家里条件也好。”", "情绪策略"], ["“你只是个开小超市的，我以后跟人聊研究、聊规划，你都不懂。”", "情绪策略"], ["挂断电话，我取消了待支付的学费。", "叙事权回收"], ["停掉他名下每月自动充值的购物卡，取消他父母不限额的门店消费卡。", "叙事权回收"], ["他姐姐小饭馆的内部供货价，即刻到期。", "叙事权回收"], ["替他留给导师的高端礼盒、送给学院领导的节庆提货券，全部撤回。", "叙事权回收"], ["他不知道，全市三十家连锁超市，实际持有人都是我。", "叙事权回收"], ["我供他读书时，没指望他回报。", "推杆"], ["但他既然觉得我会拖累他的未来，", "预期构建"], ["那我倒想看看，没了我，他的未来怎么开始。", "叙事权回收"]]}, "L03": {"no": "L03", "title": "声声慢，月月圆，三人成行再不见", "困境一句话": "婚礼当天，老公与姐姐的拥吻视频被公开，而我因两人的救命恩情压下反应，选择先还完恩情再离开。", "标注": [["婚礼当天，老公和姐姐的拥吻视频被投放到了大屏幕上。", "切入"], ["身为当事人的我，却没有任何反应。", "困境"], ["姐姐宋月浑身僵住，急忙抓住我的手，眼泪滴滴砸在我手上。", "推杆"], ["“不是的！", "推杆"], ["声声，你听我......”", "推杆"], ["“没关系。”", "预期构建"], ["我打断，轻轻擦去她的眼泪，就像小时候她哄我那样。", "预期构建"], ["“姐姐，不必道歉。”", "预期构建"], ["因为那是从冰天雪地里，把差点冻死的我捡回家的姐姐。", "情绪策略"], ["是后来为了救我，右手永久伤残的姐姐。", "情绪策略"], ["陆叙怀拿着婚戒的手在颤抖，“声声，那晚我们都喝多了。”", "情绪策略"], ["我依旧说着没关系。", "情绪策略"], ["当年我抑郁症差点跳楼的时候，是他把我从悬崖边拉了回来。", "情绪策略"], ["在一阵喧哗中。", "叙事权回收"], ["我提着沉重的婚纱，亲手拔掉了大屏幕的电源。", "叙事权回收"], ["“视频是p的，请大家不要胡乱揣测，伤害我的家人。”", "叙事权回收"], ["“另外，婚礼继续。”", "叙事权回收"], ["浪漫的婚礼进行曲奏响，热闹而诡异。", "叙事权回收"], ["婚礼结束。", "叙事权回收"], ["我朝他们摆摆手，“我去外面透透气，别跟过来。”", "叙事权回收"], ["离开这里，漫天鹅毛大雪，星星点点的鲜血瞬间从喉咙溢出，砸在了雪地里。", "叙事权回收"], ["我想，恩情终于还完了。", "叙事权回收"]]}, "L09": {"no": "L09", "title": "两座空城，困不住远走的人", "困境一句话": "父母没有离婚，却把我轮流安置在没有厨房、没有床的房子里。", "标注": [["一号去爸爸那里，十五号去妈妈那里。", "切入"], ["爸爸租的单间没有厨房，我吃了六年泡面。", "切入"], ["妈妈住的房子没有我的床，我就在客厅铺折叠垫。", "切入"], ["我从没抱怨过，觉得只要不被丢掉什么都好。", "切入"], ["十八岁生日，爸爸临时出差，妈妈也要加班。", "情绪策略"], ["我一个人吃完泡面，接了份跑腿订单。", "情绪策略"], ["收货地址是一套江景房。", "情绪策略"], ["门开时，一个小女孩正在写作文：", "情绪策略"], ["“老师说要写最幸福的一天，可以写我们去看极光吗？”", "情绪策略"], ["妈妈从厨房出来，手里端着刚包好的饺子。", "情绪策略"], ["爸爸跟在后面，笑着开口：", "情绪策略"], ["“怎么不行？", "情绪策略"], ["咱们还可以去更多地方。”", "情绪策略"], ["我站在门外，手里还拎着他们订的蛋糕。", "情绪策略"], ["女孩看到蛋糕盒，兴奋地喊：", "情绪策略"], ["“爸，你还给妈妈买了结婚纪念日蛋糕！”", "情绪策略"], ["原来他们没离婚。", "情绪策略"], ["那两间没有厨房、没有床的房子，只是轮流放我的地方。", "困境"], ["妈妈慌乱地将女孩拉进屋，爸爸直接拿出手机报警：", "推杆"], ["“有个跑腿的精神不正常，私闯民宅吓到我女儿了！”", "推杆"], ["我平静地放下蛋糕，同意了边防科研所的绝密协议。", "预期构建"], ["就让我这个精神病人，永远消失在他们的世界里。", "叙事权回收"]]}, "L15": {"no": "L15", "title": "新家户型图上没有我的名字，我转头去了大西北", "困境一句话": "新家户型图上没有我的名字，家人因偿还陶舒父亲的恩情把房间和关照优先给她，甚至把我的男友也变成补偿她的附属品。", "标注": [["搬新家那天，我妈在家庭群里发了张户型图。", "切入"], ["三室一厅，每间卧室旁边都标了名字。", "切入"], ["主卧爸妈，次卧我哥，阳光最好的南向房间，写着\"舒舒的房间\"。", "切入"], ["陶舒的爸爸当年是为了救落水的哥哥淹死的，她成了孤儿后，被我们家接来当亲生女儿养了十年。", "切入"], ["我把图片放大又缩小，翻了两遍，没找到我的名字。", "困境"], ["我问我妈，她愣了一下，像是刚想起还有这件事。", "推杆"], ["\"你不是说以后想考外地的研究生吗？", "预期构建"], ["等你考上就搬走了，到时候空着多浪费。\"", "预期构建"], ["\"舒舒不一样，她爸是为了咱家才没的，她在这个世界上没别的家了，这间大卧室必须给她留着。\"", "预期构建"], ["我哥已经在帮陶舒选窗帘了。", "情绪策略"], ["粉色碎花的，她喜欢。", "情绪策略"], ["而和我相恋三年的男友裴临，正把新组装好的书架搬进她的房间，低声问她要不要加层隔板放手办。", "情绪策略"], ["我坐在客厅的纸箱上，看着所有人忙忙碌碌。", "情绪策略"], ["原来不是他们忘了我。", "情绪策略"], ["是他们潜意识里觉得，为了偿还那份恩情，我就理所应当交出属于我的一切。", "情绪策略"], ["就连我的男朋友，都成了用来补偿她的附属品。", "情绪策略"], ["既然在这张设计图里没有我的位置，那我就把这一切彻底让给他们。", "叙事权回收"], ["我低头点开手机，签了那份去大西北基地、五年不能回家的保密协议。", "叙事权回收"], ["这一次，我真的要走了，而且再也不回来了。", "叙事权回收"]]}, "L72": {"no": "L72", "title": "蒙特利尔没有春天", "困境一句话": "他们联名举报念初高考作弊，让柔柔从榜眼变成状元。", "标注": [["他们连学士服都没来得及换，便捧着鲜花来接机。", "切入"], ["竹马望着航站楼感慨：", "切入"], ["“当年我们五个一起考上清大，本来是件喜事。”", "切入"], ["“可柔柔的爸妈说，她考不中省状元，就不给她出学费。”", "切入"], ["“我们只好联名举报念初高考作弊，让柔柔从榜眼变成状元。”", "困境"], ["“不过，我们凑钱送她出国留学，也算对得起她了。”", "情绪策略"], ["说完，他转头看向苏柔：", "情绪策略"], ["“对了，你当初不肯告诉我们念初的学校地址，现在总能说了吧？”", "情绪策略"], ["苏柔俏皮地吐了吐舌头：", "情绪策略"], ["“是蒙特利尔的修女学院啦。”", "情绪策略"], ["“我怕你们知道地址后经常跑去看她，影响她学业怎么办？”", "情绪策略"], ["男友皱眉：", "情绪策略"], ["“你不是说给她申请了常青藤名校吗？”", "情绪策略"], ["苏柔不悦地嘟嘴：", "情绪策略"], ["“修女学院怎么了？”", "情绪策略"], ["“那所学校很难进的，我费了好大劲才弄到的名额。”", "情绪策略"], ["“听说从那儿毕业的女生都很懂事，将来还不是便宜了你？”", "情绪策略"], ["哥哥笑着打趣：", "情绪策略"], ["“行了，这不挺好嘛。”", "情绪策略"], ["“我们读清大，她出国镀金，都有光明的未来。”", "推杆"], ["几个人顿时笑成一团。", "预期构建"], ["只有飘在半空中的我，呆呆地望着传送带上的黑色镀金骨灰盒。", "叙事权回收"]]}, "L58": {"no": "L58", "title": "二选一的玉佩，却没有一枚是为了留下我", "困境一句话": "他们只是怕我抢走妹妹的修炼资源，才合演了这场戏，将我骗下山。", "标注": [["娘说她要入无情峰，斩断尘缘。", "切入"], ["爹说他要下山，做个逍遥散仙。", "切入"], ["离开前，他们拿出两枚玉佩，让我和妹妹各选一个归宿。", "切入"], ["妹妹舍不得娘，哭着选了她。", "切入"], ["我只好跟着爹下山。", "切入"], ["可走到山脚，爹便将我寄养在一户凡人家中。", "情绪策略"], ["他说自己生性爱自由，身边不适合带着孩子。", "情绪策略"], ["“等你生辰，爹就回来看你。”", "情绪策略"], ["我信了。", "情绪策略"], ["可一年、两年、十年过去，我始终没有等到他。", "情绪策略"], ["后来养父母病逝，我也染上瘟疫，死在一间破庙里。", "情绪策略"], ["临死前，血脉镜在我眼前亮起。", "情绪策略"], ["镜中，娘没有修无情道，爹也没有云游四海。", "情绪策略"], ["他们一直住在无情峰。", "情绪策略"], ["娘教妹妹练剑，爹陪妹妹看灯。", "情绪策略"], ["一家三口，从未分开。", "情绪策略"], ["原来和离是假，二选一也是假。", "情绪策略"], ["他们只是怕我抢走妹妹的修炼资源，才合演了这场戏，将我骗下山。", "困境"], ["再睁眼，我回到选择玉佩那日。", "推杆"], ["妹妹一脸为难地看着我。", "推杆"], ["我平静地将两枚玉佩都推给妹妹。", "预期构建"], ["“不用为难，姐姐什么都不需要。”", "预期构建"], ["这一世，我不会再把一场抛弃，当成选择。", "叙事权回收"]]}, "L52": {"no": "L52", "title": "东北大鹅误闯沪上豪门，怀崽回村后沪少追疯了", "困境一句话": "傅砚礼的江南白月光离婚回国后，他开始偏向她，甚至在我查出怀孕时也因她胃疼而不接电话。", "标注": [["我是个土生土长的东北大妞，却成了沪上太子爷最得宠的金丝雀。", "切入"], ["别人收礼欲拒还迎，我不一样。", "切入"], ["傅砚礼送包我背，送车我开，给副卡我当场亲他一口。", "切入"], ["毕竟东北孩子走到哪儿都得大大方方，不能让金主的钱白花。", "切入"], ["沪圈笑我不像金丝雀，倒像只误闯豪门的东北大鹅。", "情绪策略"], ["可傅砚礼偏偏吃这一套。", "情绪策略"], ["我一句想他，他能撂下欧洲的百亿项目，连夜回来陪我吃铁锅炖。", "情绪策略"], ["我以为这只金饭碗能端到退休。", "情绪策略"], ["直到他的江南白月光离婚回国。", "困境"], ["她会陪老爷子喝茶，替傅夫人抄经，还能穿着高定陪傅砚礼出席国际峰会。", "情绪策略"], ["而我穿着礼服，只会问侍者：", "情绪策略"], ["“牛排能配头蒜不？”", "情绪策略"], ["所有人都说，天鹅回来了，我这只东北大鹅也该让位了。", "情绪策略"], ["傅砚礼开始陪她参加家宴，把答应送我的别墅借给她办画展。", "情绪策略"], ["就连我查出怀孕那天，他也因为白月光胃疼没接电话。", "情绪策略"], ["第二天，她递来一张八位数支票：", "推杆"], ["“傅家不会要你的孩子。”", "推杆"], ["她等着我哭。", "推杆"], ["我却数清上面的零，大方收下：", "预期构建"], ["“谢谢嗷，正好俺家该换收割机了。”", "预期构建"], ["当晚，我卖掉傅砚礼送的包和跑车，挺着肚子坐上回东北的火车。", "叙事权回收"], ["沪国少爷不养我没关系。", "叙事权回收"], ["俺家三千亩苞米，养得起。", "叙事权回收"]]}, "L60": {"no": "L60", "title": "日出很美，只是我看不到了", "困境一句话": "整个伞包都是空的，导致“我”在空中没有降落伞，无法安全着陆。", "标注": [["飞到半空，驾驶舱突然冒烟，机长冲我们喊：", "切入"], ["“液压失灵，必须减重跳伞，否则全机坠毁！”", "切入"], ["竹马第一个把伞包塞进我怀里：", "切入"], ["“小鹿你先跳，你最轻！”", "切入"], ["哥哥扣好自己的肩带，拼命把我往舱门推：", "切入"], ["“你恐高是吧？", "切入"], ["闭眼跳就行，我们随后就到！”", "切入"], ["闺蜜抹着眼泪冲我点头。", "切入"], ["男友方屿握了一下我的手，松开了。", "切入"], ["“我答应过你爸，什么时候都让你走在我前面。”", "切入"], ["我咬着嘴唇跳了出去。", "情绪策略"], ["风灌进耳朵的那一秒，我拉了开伞绳。", "情绪策略"], ["撑开的不是降落伞。", "情绪策略"], ["而是漫天剪碎的彩带和一张卡片：", "情绪策略"], ["【恐高症脱敏挑战，成功！", "情绪策略"], ["】", "情绪策略"], ["耳麦里传来五个人的大笑。", "情绪策略"], ["竹马笑得上气不接下气：", "情绪策略"], ["“我就说相比于怕高，她肯定更怕死！”", "情绪策略"], ["方屿的声音最清晰：", "情绪策略"], ["“宝贝别生气，我们跟你开个玩笑而已。”", "推杆"], ["“备用伞在你背后左边的拉环，等会我们去找你。”", "预期构建"], ["我伸手去摸，左边根本没有拉环。", "预期构建"], ["整个伞包都是空的。", "困境"], ["他们成功了。", "叙事权回收"], ["我真的战胜了恐高，只是代价是再也看不到明天的日出了。", "叙事权回收"]]}, "L39": {"no": "L39", "title": "听不懂好赖话的我，胜在听话", "困境一句话": "傅清妤身边来了男秘书，她纵容他停掉我的副卡、把百合摆满主卧并拦我上楼，最后叫我搬去国外。", "标注": [["我听不懂好赖话，但胜在听话。", "切入"], ["小时候，我姐气头上冲我吼：", "切入"], ["“有本事你以后别叫我姐！”", "切入"], ["我点点头，连名带姓叫了她整整两年。", "切入"], ["最后她红着眼，买满一屋子零食跟我道歉，我才重新改口。", "切入"], ["长大后，我娶了出了名冷淡的傅清妤。", "情绪策略"], ["她话少，从不拐弯抹角，我不用费劲猜她的心思，婚后日子还算契合。", "情绪策略"], ["直到她身边来了个男秘书。", "困境"], ["他以替傅清妤管账为由停掉我的副卡，每月只给我五百块生活费；", "情绪策略"], ["明知我过敏，仍把百合摆满主卧；", "情绪策略"], ["甚至在我去公司找傅清妤时将我拦下，冷着脸说：", "情绪策略"], ["“没有预约的闲杂人等，不能上楼。”", "情绪策略"], ["我第一次主动向傅清妤开口：", "推杆"], ["“能不能换掉他？”", "推杆"], ["她低头回复消息，语气敷衍：", "推杆"], ["“他能力强，我离不开他。”", "预期构建"], ["“你实在看不惯，就搬去国外住。", "预期构建"], ["眼不见为净。”", "预期构建"], ["我觉得这个办法很好。", "预期构建"], ["当晚就签好离婚协议，收拾行李，登上了飞往伦敦的航班。", "叙事权回收"], ["应酬桌上，傅清妤还在向我姐炫耀：", "叙事权回收"], ["“知遇从不无理取闹，现在估计已经消气，在家等我了。”", "叙事权回收"], ["我姐笑得格外幸灾乐祸。", "叙事权回收"], ["“是是是，我弟弟最听话了。”", "叙事权回收"], ["“你让他去国外，他当然能一辈子不回来碍你的眼。”", "叙事权回收"]]}, "L81": {"no": "L81", "title": "烬中雾信", "困境一句话": "家人以姐姐受刺激为由把我推回火场取相册，导致我被困火中，最终只能由消防员救出。", "标注": [["我回江城参加项目验收会。", "切入"], ["父母在会场外堵住我，要我参加一档亲情修复综艺。", "切入"], ["“这么多年了，你总该给家里一个解释。”", "切入"], ["录制第一天，主持人问我，为什么五年都不肯回家。", "情绪策略"], ["姐姐先红了眼。", "情绪策略"], ["“她一直介意自己是领养的。”", "情绪策略"], ["前男友谢屿白跟着叹气。", "情绪策略"], ["“那次佳宜的生日宴失火，我们先救了她姐姐，她就记到了现在。”", "情绪策略"], ["爸爸看向我。", "情绪策略"], ["“你最后不也没事了？”", "情绪策略"], ["“你姐姐有哮喘，我们先顾她，有什么错？”", "情绪策略"], ["他们说的先顾姐姐。", "情绪策略"], ["是起火后，我明明已经跑到了门口。", "情绪策略"], ["姐姐却忽然哭起来，说她的全家福相册还在卧室。", "情绪策略"], ["妈妈一把将我推了回去。", "困境"], ["“你去拿，你姐姐不能再受刺激了。”", "情绪策略"], ["等我找到相册，火已经封住了出口。", "情绪策略"], ["隔着翻涌的烟，谢屿白背着姐姐叫我：“阿雾，你去阳台等，我马上回来救你。”", "推杆"], ["我信了。", "预期构建"], ["抱着相册，一直等到阳台的玻璃炸裂。", "预期构建"], ["最后救我出来的，是消防员。", "情绪策略"], ["住院那几天，所有人忙着陪姐姐做心理疏导。", "情绪策略"], ["没人知道，我在那本相册里翻出了一张收养证明。", "叙事权回收"], ["被收养人的姓名栏里。", "叙事权回收"], ["写的不是我，是沈佳宜。", "叙事权回收"]]}, "L14": {"no": "L14", "title": "我是一个永远不会被甩的金丝雀", "困境一句话": "沈肆头顶原本显示的一百年新鲜感倒计时，突然暴跌成三个月。", "标注": [["我是一个永远不会被甩的金丝雀。", "切入"], ["因为我能看见男人头顶的“新鲜感倒计时”。", "切入"], ["看见富二代头顶剩倒计时三天时，我哭诉老家猪圈塌了，卷走一百万连夜跑路。", "切入"], ["看见暴发户头顶剩半小时，我当场表演心梗，骗走一套房直接死遁。", "切入"], ["直到我遇到沈肆，他头顶居然写着：一百年！", "情绪策略"], ["我脑子一热长出了恋爱脑，乖乖陪了他四年。", "情绪策略"], ["他也确实是个满分金主，给钱给爱从不含糊。", "情绪策略"], ["直到第四年，他招了个冷静聪明的首席女律师，拿着我的账单去他面前施压：", "情绪策略"], ["“沈总，江小姐每月七位数的流水是致命的财务红灯。”", "情绪策略"], ["“作为法务，我建议您立即停止对她的无底线输血，资本容不下一个只会吞金的漂亮挂件。”", "情绪策略"], ["沈肆抓起账本砸她脸上骂她滚，一如既往地护着我。", "情绪策略"], ["我刚要笑，一抬头，他头顶的【一百年】突然暴跌成【三个月】！", "困境"], ["原来一百年也会过期。", "情绪策略"], ["我自嘲地扯了扯嘴角，连夜切除恋爱脑，打包了所有行李。", "情绪策略"], ["第二天我去公司，女律师堵在电梯口，一脸平静：", "推杆"], ["“沈总在挨新老板训，江小姐今天要不到零花钱了。”", "推杆"], ["我眼皮都没抬，直接越过她按亮了顶层董事长的专属电梯。", "预期构建"], ["谁说我是来找沈肆的？", "叙事权回收"], ["就在五分钟前，我在楼下撞见了刚空降夺权的沈肆死对头，傅寒州。", "叙事权回收"], ["他头顶的倒计时，写着四个大字：【至死方休】。", "叙事权回收"]]}, "L10": {"no": "L10", "title": "供他博士登顶，他嫌我一身市井", "困境一句话": "他以学历、灵魂和阶层差距为由嫌弃并抛下林岚，却不知道自己读博期间依赖的高端生鲜供应链由林岚一手建立。", "标注": [["来到我的生鲜店里，说我只是个卖菜的，浑身市井气，配不上他现在的圈子。", "切入"], ["他的眼神漠然且居高临下：", "切入"], ["“林岚，我们不仅是学历脱节，更是灵魂和阶层的鸿沟。", "切入"], ["“你给不了我事业上的助力，体面放手对大家都好。”", "切入"], ["我没争辩，也没挽留，只平静地点了点头：", "推杆"], ["“好，你想分手，我同意。”", "预期构建"], ["等他高傲离去，我转头拨通了特助的电话。", "预期构建"], ["停了每天清晨专供他公寓的顶级生鲜。", "预期构建"], ["取消他父母每周由专人直供的有机蔬果配送。", "预期构建"], ["通知他姐姐，其名下餐厅的特供底价渠道即刻关闭，往后按市价现结。", "预期构建"], ["作废他拿去打点学院领导的所有高端生鲜折扣卡。", "预期构建"], ["他自诩清贵。", "情绪策略"], ["却忘了。", "情绪策略"], ["他博导赞不绝口的空运海鲜。", "情绪策略"], ["同僚艳羡的高级车厘子。", "情绪策略"], ["从没花过他一分钱。", "情绪策略"], ["他更不知道。", "情绪策略"], ["在他读博的这几年，全城高端商超背后的冷链物流龙头，是我一手做起来的。", "困境"], ["从分手这一刻起，他可以继续不食人间烟火。", "叙事权回收"], ["但他和他全家每一口的体面，都得自己掏钱买单。", "叙事权回收"]]}, "L63": {"no": "L63", "title": "夫君为白月光逼我入狼栏，狼王却向我俯首", "困境一句话": "顾砚川为了让有了身孕的柳明珠名正言顺进府，把我当成彩头，送进了七年来从未有人活着走出的狼栏。", "标注": [["在侯府做了七年主母，我已经和中原女子没什么两样。", "切入"], ["脱下骑装，换上襦裙，将一头长发挽成端庄的发髻。", "切入"], ["久而久之，大家都以为，我只是顾砚川从边关捡回来的孤女。", "切入"], ["直到柳明珠有了身孕。", "困境"], ["为了让她名正言顺进府，顾砚川竟把我当成彩头。", "困境"], ["把我送进了草原王接风宴的狼栏。", "困境"], ["柳明珠亲手把红绸系在我腰间，笑得温柔：", "情绪策略"], ["“大汗最爱看狼夺红绸。”", "情绪策略"], ["“狼咬断绸子，你便能活着出来。”", "情绪策略"], ["“若是咬到了人，也只能怪你命薄。”", "情绪策略"], ["狼栏外，满座权贵笑着下注，赌我能在狼口下撑多久。", "情绪策略"], ["顾砚川隔着木栏握住我的手，语气一如既往地温柔：", "情绪策略"], ["“你若能活着回来，还是侯府最尊贵的主母。”", "情绪策略"], ["“若回不来，我也会替你风光下葬。”", "情绪策略"], ["可这场夺绸宴办了七年。", "情绪策略"], ["至今还没有一个人，能活着走出狼栏。", "情绪策略"], ["铁门打开，一头通体雪白的巨狼缓步走了出来。", "推杆"], ["我认出了它。", "预期构建"], ["当年我在雪地里救下它时，它还只是一只会咬我靴子的狼崽。", "预期构建"], ["它第一次学会收起獠牙，还是我教的。", "预期构建"], ["巨狼低伏身体，朝我猛扑而来。", "预期构建"], ["所有人都等着看我被撕碎。", "预期构建"], ["我站在原地，只轻轻唤了一声：", "叙事权回收"], ["“雪牙，过来。”", "叙事权回收"], ["下一刻，巨狼收起獠牙，伏在我脚边。", "叙事权回收"], ["高台之上，草原王霍然起身。", "叙事权回收"]]}, "L62": {"no": "L62", "title": "被困在黄铜胆瓶的他，总是在恨我", "困境一句话": "我只能在裴衍初身边活七年且永不能与他相认，而他早已认出我并恨我。", "标注": [["我是新帝亲封的“蠢妃”。", "切入"], ["入宫七年，我有孕七次，也被人害得滑胎七次。", "切入"], ["就连陛下最喜欢的嗓子，也被毒哑了。", "切入"], ["我害怕极了，去求裴衍初救我。", "切入"], ["他却淡淡道：", "切入"], ["“朕护得了你一次，护不了你一世。”", "切入"], ["后来，他不再见我，还赐我封号“蠢妃”，让我沦为六宫笑柄。", "切入"], ["原来这就是他的保护。", "情绪策略"], ["只要我失宠，便没人屑于再害我。", "情绪策略"], ["可从前的裴衍初，分明不是这样的。", "情绪策略"], ["他还是废太子时，我是陪他熬过漫漫长夜的雀儿。", "情绪策略"], ["我曾一夜飞越八百里塞外，替他送去救命的军报。", "情绪策略"], ["后来他登基了，我却死了。", "情绪策略"], ["史书载，新帝抱雀恸哭，遍问归期。", "情绪策略"], ["这一世，我终于化作人回到他身边。", "情绪策略"], ["代价是只能活七年，且永不能与他相认。", "困境"], ["我一直以为，他只是没有认出我。", "推杆"], ["直到那日，我听见他对宠妃说：", "推杆"], ["“朕早认出她是雀儿了。", "预期构建"], ["当年朕哭着求她回来，她不肯。”", "预期构建"], ["“如今朕不要了，她却回来了。”", "预期构建"], ["“朕只觉得苍天在戏弄朕。", "预期构建"], ["所以，朕宁愿她从未回来。”", "预期构建"], ["原来他认得我，也是真的恨我。", "预期构建"], ["我靠在门外，忽然松了口气。", "叙事权回收"], ["幸好他已经不爱我了。", "叙事权回收"], ["不然七日后，我魂归天上，他又该哭了。", "叙事权回收"]]}, "L22": {"no": "L22", "title": "港圈大佬拿我顶罪，却不知我是黑手党千金", "困境一句话": "傅景琛为替宋嫣脱责，将海外生意负责人的名字改成了我，逼我替她向黑手党交代。", "标注": [["在国内谈判时遇袭，我重伤昏迷在码头，", "切入"], ["被港圈大佬傅景琛捡回了家。", "切入"], ["他查不出我的来历，便断定我是无依无靠的落难孤女。", "切入"], ["我懒得解释，索性留在他的别墅里养伤。", "情绪策略"], ["偶尔闲来无事，", "情绪策略"], ["我随口替他指出几处商业漏洞，又顺手逼退了几个难缠的对手。", "情绪策略"], ["傅景琛惊觉我的敏锐，将我视作无可替代的珍宝。", "情绪策略"], ["他捧着我的脸，爱不释手：", "情绪策略"], ["“你简直是上天赐给我的宝贝。”", "情绪策略"], ["直到他的青梅宋嫣留学回国。", "情绪策略"], ["宋嫣嫉妒他在意我，处处与我攀比，我懒得理会。", "情绪策略"], ["她却为了证明自己，私自揽下海外生意，惹怒了黑手党。", "情绪策略"], ["对方扣了人和船，点名要傅氏给个交代。", "情绪策略"], ["傅景琛没有片刻犹豫，将负责人的名字改成了我。", "困境"], ["“你聪明，懂变通，等去了黑手党的地盘，你就认下这件事。”", "情绪策略"], ["“嫣儿胆子小，受不得惊吓。”", "情绪策略"], ["宋嫣假惺惺地道歉，傅景琛却心疼地安抚她：", "情绪策略"], ["“没关系，她这条命是我救的，现在是还恩的时候了。”", "情绪策略"], ["我垂下眼，平静地点了头。", "推杆"], ["他以为交出去的是替罪羊，", "预期构建"], ["却不知是放虎归山，要拿命偿的。", "叙事权回收"]]}, "L08": {"no": "L08", "title": "替太子爷斩了九千朵桃花后，我回天庭上班了", "困境一句话": "为保住编制，我必须替陆淮之斩尽命盘中的烂桃花，而最后一劫是他的命定白月光回国。", "标注": [["我是姻缘司的实习仙女。", "切入"], ["当值打盹，失手将整整一篓烂桃花，全倒在了京圈太子爷陆淮之的命盘里。", "切入"], ["凡人哪受得住这万千桃花煞，搞不好要暴毙横死。", "切入"], ["为了保住铁饭碗，我只能下凡当了他二十年的恶毒青梅，兢兢业业帮他斩桃花。", "切入"], ["学妹给他递情书，我当场撕碎。", "情绪策略"], ["校花给他送便当，我顺手喂狗。", "情绪策略"], ["富家千金约他看电影，我直接拉响影院火警。", "情绪策略"], ["我没日没夜斩了九千九百九十九朵烂桃花，只剩最后一劫，他的命定白月光沈清璇回国了。", "困境"], ["游艇酒会上，沈清璇红着眼逼问：“陆淮之，你选她还是选我？”", "推杆"], ["陆淮之漫不经心地靠着沙发，眼神玩味地看向我，笃定我会像以往那样手撕情敌、哭着宣誓主权。", "预期构建"], ["周围富二代也纷纷嗤笑，等着看我卑微挽留。", "预期构建"], ["可下一秒，他命盘上的死结应声而解。", "预期构建"], ["劫数已尽，编制稳了！", "预期构建"], ["我二话不说，朝沈清璇深鞠一躬：", "叙事权回收"], ["“祝二位百年好合，我下班了，告辞！”", "叙事权回收"]]}, "L74": {"no": "L74", "title": "逼自己一把后，我离开了她", "困境一句话": "我因胃病辞职休养后，梁惜音纵容新招的男秘书把我的零花钱削到五百，认定三年没工作的我离不开她。", "标注": [["小时候，我姐嫌接我放学麻烦，让我有本事自己回家。", "切入"], ["我逼自己认路，坐错三趟公交后，再没等过她。", "切入"], ["后来她天天骑车守在校门口，我也只跟同学一起走。", "切入"], ["大学时，妈妈拿生活费逼我跟女友分手。", "切入"], ["我逼自己一天打三份工，毕业后还清她的钱，连婚礼都没让她插手。", "切入"], ["所以梁惜音一直知道，我不肯被人拿捏，也真能狠下心。", "情绪策略"], ["结婚前，她收起笑，认真向我保证：", "情绪策略"], ["“在我这里，你永远不用看谁的脸色。”", "情绪策略"], ["我为她留在这座城市，推掉外派，后来又因胃病加重辞职在家休养。", "情绪策略"], ["直到她招来一个男秘书。", "困境"], ["他替她管账，把我的零花钱削到五百，说全职先生不用出门，花不了多少钱。", "困境"], ["我去找梁惜音，她正签字报销他新买的名表。", "推杆"], ["“他年轻，你让让他。", "推杆"], ["反正家里又不缺你那份工资。”", "推杆"], ["我问她，是不是也觉得我离不开她。", "预期构建"], ["她笑了：“你都三年没工作了，别逞强。”", "预期构建"], ["那晚，我逼自己拨通老领导的电话，问海外分部还缺不缺人。", "叙事权回收"], ["她看完我的项目材料，当场安排了视频面试。", "叙事权回收"], ["我拿到录用通知，订了单程票，也联系了律师。", "叙事权回收"], ["当年坐错三趟公交，我都能找到回家的路。", "叙事权回收"], ["如今走错一段婚姻，再换条路就是了。", "叙事权回收"]]}, "L84": {"no": "L84", "title": "我死在北境三年后，他们来接我了", "困境一句话": "我死在北境，家人却以为我平安归来，直到尸骨被刨出接回。", "标注": [["我从北境回京那日，正好赶上萧景珩登基。", "切入"], ["他连明黄龙袍都未换，便带着亲人赶来城门接我。", "切入"], ["他望着官道尽头感慨：", "切入"], ["“其实当初北境可汗压根没提过要联姻，只是她一日在侯府，莹儿便一日占不了嫡女的名分。”", "切入"], ["“我只好伪造了一封北境的密信，让她自愿替妹出塞。”", "切入"], ["“如今莹儿凭着侯府嫡女的身份讲了这门好姻缘，她也顶着护国和亲的名头受万民敬仰，也算两全其美了。”", "切入"], ["说完，他转头望向身侧的庶妹温莹儿：", "情绪策略"], ["“如今朕已登基，她终究是朕早年许下的皇后。”", "情绪策略"], ["“等她回宫，你以后可绝不能再仗着朕疼你使小性子，更不许惹她不快。”", "情绪策略"], ["温莹儿娇笑着挽住他的手臂：", "情绪策略"], ["“知道啦！", "情绪策略"], ["满京城谁不知道陛下最疼姐姐？”", "情绪策略"], ["“这才刚一登基，就火急火燎派仪仗去接回来，生怕被谁抢了似的！”", "情绪策略"], ["哥哥在旁抚掌大笑，满脸欣慰：", "情绪策略"], ["“放心吧，当初送她去时，我特意暗中交代过北境。”", "情绪策略"], ["“只做名誉联姻，绝不许他们碰她一根手指，得像祖宗一样好生供着！”", "情绪策略"], ["萧景珩满意地点点头：", "情绪策略"], ["“是啊，前日朕刚下旨说要接她回京，北境那边一刻都不敢怠慢。”", "情绪策略"], ["“这些年她定是过得极舒心，等今日人接回来，咱们一家人便能彻底团圆了。”", "情绪策略"], ["城门下几人顿时笑成一团。", "情绪策略"], ["我飘在城门半空，彻底愣住了。", "推杆"], ["京城下旨要接我回京那晚，北境确实一刻都不敢怠慢。", "预期构建"], ["连夜把我的尸骨刨了出来。", "困境"], ["此刻，正端端正正摆在迎面驶来的回京花轿里呢。", "叙事权回收"]]}, "L50": {"no": "L50", "title": "剜尽心鳞后，我带着孩子葬入归墟", "困境一句话": "裴照七年来剜取我的心鳞，将我当作救醒另一个女人的药；心鳞剜尽后，我还被所有人要求继续牺牲，甚至连未出世的孩子也不被他珍视。", "标注": [["成婚七年，裴照每月都会亲手剜下我的一片心鳞。", "切入"], ["他说鲛人天生体寒，只有定期拔除病鳞，我才能活得长久。", "切入"], ["我怕疼。", "情绪策略"], ["可每次醒来，他都会抱着我，一遍遍哄：", "情绪策略"], ["“阿音，再忍忍，我不会害你。”", "情绪策略"], ["直到最后一片心鳞长出来，我才在禁宫看见一个沉睡的女人。", "情绪策略"], ["她身上覆着我的鳞，容貌与裴照书房里那幅画像一模一样。", "情绪策略"], ["原来我不是他的妻。", "情绪策略"], ["只是他养了七年的药。", "困境"], ["我逃回海族求父王救我。", "情绪策略"], ["父王却说，只要那个女人醒来，人族便会退兵。", "情绪策略"], ["母后握着我的手哭：", "情绪策略"], ["“你弟弟才刚继承王位，海族不能再打了。”", "情绪策略"], ["青梅竹马的少主也劝我：", "情绪策略"], ["“阿音，只差最后一步了，你不能让两族再起战火。”", "情绪策略"], ["他们都忘了，心鳞剜尽的鲛人，活不过三日。", "情绪策略"], ["最后一夜，裴照端着药来取我的心头血。", "推杆"], ["我将手放在尚未显怀的小腹上，问他：", "推杆"], ["“若我有了你的孩子呢？”", "预期构建"], ["他沉默很久，还是割开了我的手腕。", "预期构建"], ["鲜血落进药碗时，他低声道：", "预期构建"], ["“她等不起了。”", "预期构建"], ["“孩子......以后还会有的。”", "预期构建"], ["我忽然就不疼了。", "预期构建"], ["我看着这个爱了七年的男人，轻轻点头。", "预期构建"], ["“好。”", "预期构建"], ["明日归墟海眼开启，我会带着孩子一起回到海底。", "叙事权回收"], ["这一次，我谁也不求了。", "叙事权回收"], ["我只想在临死前，给未出世的孩子取一个名字。", "叙事权回收"], ["然后带着他，一起沉入无人打扰的深海。", "叙事权回收"]]}, "L13": {"no": "L13", "title": "小姐被逼进狼窝替绿茶赎罪，我王妈教他们重新做人", "困境一句话": "周成把我家小姐绑去狼场替她赎罪。", "标注": [["我是霸总文里的王妈。", "切入"], ["在钱家干了二十年保姆，手机里存了三千部狗血短剧。", "切入"], ["深知豪门千金不是被挖肾，就是替人坐牢顶罪。", "切入"], ["为了防患于未然.", "切入"], ["我每月八千工资，七千拿去桥洞底下精准扶贫。", "切入"], ["二十年里，我捡过饿昏的、打架断腿的、被人追杀的野崽子。", "切入"], ["按头收了七个干儿子。", "切入"], ["天天逼他们发誓以后要罩着我家大小姐。", "切入"], ["好不容易熬到大小姐顺风顺水嫁人，我收拾行李准备退休。", "情绪策略"], ["结果大小姐那个白眼狼丈夫就精准踩中了短剧所有雷点。", "情绪策略"], ["他的小青梅嘴欠惹了港城活阎王。", "情绪策略"], ["周成转头就把我家小姐绑去狼场替她赎罪。", "困境"], ["铁笼前周成按着小姐的手，满脸理所当然。", "情绪策略"], ["“思思胆子小，她看见狼就会被吓晕的。”", "情绪策略"], ["“你胆子大，只要你替着思思挺过这一劫，我以后一定好好对你。”", "情绪策略"], ["小青梅也假惺惺的道。", "情绪策略"], ["“苒苒姐，都是我身子骨不争气，等你从狼窝出来，我给你买水致谢。”", "情绪策略"], ["小姐被关进狼窝里，吓得六神无主。", "情绪策略"], ["我抬头看着高台上坐在主位上的那人。", "推杆"], ["港城地下的掌权人，人人害怕的活阎王。", "推杆"], ["得罪过他的人，最后都在他的狼场里消失。", "推杆"], ["他脖子上挂着一枚狼牙哨，造型别致。", "推杆"], ["我推着老花镜又仔细看了看。", "推杆"], ["那狼牙哨是我给我家老三的那一个......", "预期构建"], ["没错吧？", "叙事权回收"]]}, "L16": {"no": "L16", "title": "笨蛋美人重生后，亲手废了太子", "困境一句话": "太子废弃原配的承诺，废去她的妃位并将她送回家，最终使她失去家族体面、病死老宅。", "标注": [["全上京都知道，我是出了名的笨蛋美人。", "切入"], ["太子娶我那日，满朝文武替他惋惜：“殿下怎么就挑了个花瓶？”", "切入"], ["嫁进东宫三年，我会在他议事时闯进去问今晚吃什么。", "切入"], ["他无奈，但也宠我。", "切入"], ["直到精通诗书药理的沈吟霜进了东宫。", "情绪策略"], ["太子第一次露出为难：“阿鸢，她是父皇钦点的良娣，你要大度些。”", "情绪策略"], ["我点头。", "情绪策略"], ["后来，她帮我理中馈：“阿鸢不擅长这些，我来就好。”", "情绪策略"], ["她代我侍奉婆母：“皇后喜欢聪明人，阿鸢待在院子里便好。”", "情绪策略"], ["太子也说：“有她帮衬，你能轻松些。”", "情绪策略"], ["轻松到东宫上下全听她的令，嫁妆也被挪去置办她的册封之仪。", "情绪策略"], ["册封？", "情绪策略"], ["婢女告诉我：“太子要请旨废妃了，沈良娣说，您担不起后位。”", "情绪策略"], ["我去找太子，他还是一脸为难：“让出这个位置，我封你做贵妃，一样享福。”", "情绪策略"], ["可废妃圣旨下来那天，没有贵妃册封，只有一杯送行的薄酒。", "困境"], ["“她说你留在宫中会不自在，不如回家。”", "情绪策略"], ["回到家中，父亲已被罢官：“岳家的体面随太子妃名分一同收回。”", "情绪策略"], ["我终于知道，从头到尾，他没有一句是真的。", "情绪策略"], ["入冬那日，我病死在老宅的柴房。", "情绪策略"], ["听说新太子妃大婚时，太子笑着对群臣说：“从前是孤糊涂，误娶了个笨女人。”", "情绪策略"], ["再睁眼，我又坐在铜镜前。", "推杆"], ["婢女正替我梳发髻，她笑盈盈的。", "推杆"], ["“小姐今日真美，太子殿下见了一定欢喜。”", "推杆"], ["我对着镜子笑了笑，还是那张漂亮的脸，还是那双天真的眼。", "推杆"], ["“是啊，笨蛋都要出嫁了。”", "预期构建"], ["只是这一世，谁再让我让一让。", "叙事权回收"], ["我就让他知道，笨蛋咬起人来，是不知道松口的。", "叙事权回收"]]}, "L34": {"no": "L34", "title": "爱意西沉", "困境一句话": "他却因我的父母横了白月光一眼，就设计他们负债跳楼。", "标注": [["邻家小叔喝醉酒，将我错认成白月光，发狠疼爱一整晚。", "切入"], ["清醒后，他冷脸将我踢下床：", "切入"], ["“沈星悦，念在昨晚是你初夜的份上，我会给你一场婚礼。”", "切入"], ["“至于其他，不要妄想。”", "切入"], ["男人起身要走，却被我揪住衣角。", "情绪策略"], ["上辈子我如愿嫁给他，尽心做了五年人人夸赞的好妻子。", "情绪策略"], ["他却因我的父母横了白月光一眼，就设计他们负债跳楼。", "困境"], ["我拒绝白月光出席父母葬礼。", "情绪策略"], ["反被他丢弃路边，遭遇卡车碾压，四分五裂，一尸三命。", "推杆"], ["重活一世，我神情冷淡对他说：", "预期构建"], ["“莫叔叔，你误会了，昨晚什么都没发生。”", "叙事权回收"]]}, "L12": {"no": "L12", "title": "天生低精力的我一心只想装尸体", "困境一句话": "假千金故意泼汤想让“我”出丑，形成回家后的直接冲突。", "标注": [["因为天生低精力，我从小把自己当尸体养。", "切入"], ["别人家孩子学说话走路，而我学如何保持体温偏低，心跳每分钟只跳三十下。", "切入"], ["幼儿园时玩捉迷藏，同桌故意把我锁进柜子。", "切入"], ["活也活得，死也死得。", "切入"], ["于是我憋气等死，还贴心地调整了一个太平间停放姿势。", "切入"], ["等他打开柜门看到我归西的模样，边哭边尿说自己杀人了。", "切入"], ["后来在街上被人贩子盯上，刚被捂嘴我就进入状态，连瞳孔都懒得聚焦。", "情绪策略"], ["人贩子抱着我，跑掉了三双鞋才赶到医院，崩溃大喊：", "情绪策略"], ["「不关我的事啊，她本来就是死的。」", "情绪策略"], ["十八岁时，首富亲生父母终于来接我回家。", "情绪策略"], ["我原本懒得动，但听说家里连翻身都有人代劳，我才勉为其难地点了点头。", "情绪策略"], ["结果刚踏进家门，假千金就脚下一滑，手里的汤不偏不倚朝我脸上泼来，想看我出丑。", "困境"], ["我觉得躲闪太费腰，索性由她浇了一头，直挺挺倒了下去。", "推杆"], ["全场顿时死寂。", "预期构建"], ["大哥冲过来探了探我的鼻息，脸色惨白地跌坐在地：", "预期构建"], ["「她...她好像没气了！」", "叙事权回收"]]}, "L51": {"no": "L51", "title": "他朝春归，我已成木", "困境一句话": "裴寂将唯一的祝福给了江照月，我因此逐渐化为木雕。", "标注": [["他因此广结善缘，唯独南疆的巫师江照月恨毒了他。", "切入"], ["而我是他们斗法的筹码。", "切入"], ["她咒我双目失明，裴寂便说：", "情绪策略"], ["“愿吾妻重见光明。”", "情绪策略"], ["她咒我忘记所爱，他就吻着我的额头祝我：", "情绪策略"], ["“愿阿宁永远记得我。”", "情绪策略"], ["每次死里逃生，他都会抱紧我。", "情绪策略"], ["“别怕，她咒你多少次，我便救你多少次。”", "情绪策略"], ["直到我生辰那日，江照月闯入宴席，一字一顿地说：", "情绪策略"], ["“我咒你三年不得言、不得动，血肉成木。”", "情绪策略"], ["裴寂正要开口，江照月却因下咒太重，当场遭到反噬。", "情绪策略"], ["她抓住他的衣袖，含泪道：", "情绪策略"], ["“当年我求你娶我，你却选了她，我因此恨了你三年。”", "情绪策略"], ["“诅咒必须当日解除，而我也活不过今日。”", "情绪策略"], ["“今日，你唯一的祝福，给谁？”", "情绪策略"], ["裴寂沉默许久，最终抱住她。", "情绪策略"], ["“我祝江照月平安无恙。”", "情绪策略"], ["金光落下，她转危为安。", "情绪策略"], ["我的身体却寸寸僵硬，逐渐化为木雕。", "困境"], ["裴寂替我合上眼，痛苦道：", "推杆"], ["“阿宁，只是三年，你等等我。”", "推杆"], ["可他不知道，我不只是他的妻子，也是他的攻略者。", "预期构建"], ["裴寂爱上我那日，系统曾问我是否脱离世界。", "预期构建"], ["我舍不得他，主动放弃奖励，选择留在他身边。", "预期构建"], ["如今，我后悔了。", "叙事权回收"]]}, "L59": {"no": "L59", "title": "擅长逼自己一把后，我把自己逼走了", "困境一句话": "沈淮招来女秘书后，女秘书替他管账并把“我”的生活费削到五百，沈淮也认为“我”离不开他。", "标注": [["小时候，我哥嫌接我放学麻烦，让我有本事自己回家。", "切入"], ["我逼自己认路，坐错三趟公交后，再没等过他。", "切入"], ["后来他天天开车守在校门口，我也只跟同学一起走。", "切入"], ["大学时，妈妈拿生活费逼我跟男友分手。", "情绪策略"], ["我逼自己一天打三份工，毕业后还清她的钱，连婚礼都没让她插手。", "情绪策略"], ["所以沈淮一直知道，我不肯被人拿捏，也真能狠下心。", "情绪策略"], ["求婚时，他收起笑，认真向我保证：", "情绪策略"], ["“在我这里，你永远不用看谁的脸色。”", "情绪策略"], ["我为他留在这座城市，推掉外派，后来又辞职备孕。", "情绪策略"], ["直到他招来一个女秘书。", "情绪策略"], ["她替他管账，把我的生活费削到五百，说全职太太不用出门，花不了多少钱。", "困境"], ["我去找沈淮，他正签字报销她新买的包。", "情绪策略"], ["“她年轻，你让让她。", "情绪策略"], ["反正家里又不缺你那份工资。”", "情绪策略"], ["我问他，是不是也觉得我离不开他。", "推杆"], ["他笑了：“你都三年没工作了，别逞强。”", "预期构建"], ["那晚，我逼自己拨通老领导的电话，问海外分部还缺不缺人。", "叙事权回收"], ["他看完我的项目材料，当场安排了视频面试。", "叙事权回收"], ["我拿到offer，订了单程票，也联系了律师。", "叙事权回收"], ["当年坐错三趟公交，我都能找到回家的路。", "叙事权回收"], ["如今走错一段婚姻，再换条路就是了。", "叙事权回收"]]}, "L24": {"no": "L24", "title": "被NPD妈妈冷战一个月后，我死在她没回头的雨夜", "困境一句话": "雨夜里，我被持刀男人尾随，向妈妈呼救，她却以为我是在等她哄，挽着爸爸离开，最终我被刺死。", "标注": [["高考前，我补课到深夜，吃饭时随口说了句有点累，她便一个多月没再正眼看我。", "切入"], ["我问她明天几点出门，她让爸爸替她回答；爸爸给我夹了块排骨，她又笑着放下筷子：", "切入"], ["“还是你疼她。", "切入"], ["我辛辛苦苦给她报班，倒成了逼她受罪。”", "切入"], ["后来，爸爸只敢趁她不在时问我累不累。", "情绪策略"], ["那晚补课到十点，爸妈撑着一把伞来接我。", "情绪策略"], ["妈妈挽着爸爸走在前面，伞始终偏向他，我背着书包淋在雨里，她一次也没回头。", "情绪策略"], ["走到江滨公园外，一个戴帽子的男人跟了我两条街。", "困境"], ["我快步追向爸妈，他也越走越快，手里的弹簧刀露出一截寒光。", "困境"], ["眼看爸妈就要转过街角，我喊出了一个多月没叫过的称呼：", "推杆"], ["“妈！”", "推杆"], ["爸爸刚要回头，妈妈却挽紧他的胳膊：", "预期构建"], ["“别回头。", "预期构建"], ["她不是嫌我管得多吗？", "预期构建"], ["一路磨磨蹭蹭，无非是等我先哄她。", "预期构建"], ["让她自己慢慢走吧。”", "预期构建"], ["偏向爸爸的伞尖很快消失在街角。", "叙事权回收"], ["下一秒，男人从身后捂住我的嘴，刀尖刺进胸口。", "叙事权回收"], ["我倒在雨里，仍望着那个空荡荡的街角。", "叙事权回收"], ["这场冷战，最后还是我先开了口。", "叙事权回收"]]}, "L61": {"no": "L61", "title": "借药时他声声哀求说只疼一瞬，取走后世间再无九转莲", "困境一句话": "“这是专门吞吃灵草的蛊虫，已将你的本体吃了九成九！”", "标注": [["我是一株能治百病的九转花妖。", "切入"], ["师父拿我试药时烧坏了根，师兄也摘过我的莲叶抵赌债。", "切入"], ["但我睡上一觉后，照样会开花。", "切入"], ["他们便都说我不记疼，好养极了。", "切入"], ["是仙尊废了二人的修为，将我抱出了药炉：", "情绪策略"], ["“能再长，也不是给他们剜的。”", "情绪策略"], ["此后百年，他用心头血养我的根，连一片枯叶也舍不得摘。", "情绪策略"], ["我渐渐敢在他面前哭了，因为他真的会怕我疼。", "情绪策略"], ["直到这日，我在心口摸到异物。", "情绪策略"], ["我以为是与他结出的灵胎，欢喜地去找相熟的医修。", "情绪策略"], ["对方却脸色惨白：", "情绪策略"], ["“这是专门吞吃灵草的蛊虫，已将你的本体吃了九成九！”", "困境"], ["我以为是中了暗算，慌忙去找九渊求救。", "推杆"], ["却在殿外听见他与掌门谈话：", "推杆"], ["“你种的蛊已经能给小师妹入药，可你骗了她百年，不觉残忍吗？”", "预期构建"], ["“她不记疼的，哪怕留下一缕根，睡一觉就能长回来。”", "预期构建"], ["掌门叹了口气，问出我的心声：", "预期构建"], ["“可你也说过，让她疼了，便是错。”", "预期构建"], ["“所以事后我会去领天罚。”", "预期构建"], ["“但师妹守着苍生结界，系着天下万民的安危，她必须活。”", "预期构建"], ["我低头看着心口。", "预期构建"], ["师父要我的根，师兄要我的叶，九渊却更贪心，", "预期构建"], ["他要我被人好好爱着，满心欢喜地养出一味救命药。", "预期构建"], ["从始至终，他们想要的只是九转莲。", "预期构建"], ["我忽然不想再开花了。", "叙事权回收"], ["取蛊时，我会散尽最后一缕神识。", "叙事权回收"], ["留下的那缕根，让它做一株野花吧，别再长成会疼的九转莲。", "叙事权回收"]]}, "L25": {"no": "L25", "title": "铜镜说你非良人", "困境一句话": "爹早已另有妻女，却把娘养作京郊外室。", "标注": [["爹对娘百依百顺，唯独不许她照镜子。", "切入"], ["他说年少时两人只要争执，娘就会钻进面铜镜，害他翻山越岭都找不见。", "切入"], ["两人成婚前，娘又赌气带着镜子跑出去。", "切入"], ["爹慌得连夜去找，结果坠了马，生生摔断一条腿。", "切入"], ["娘匆匆回来时，他拖着流血的断腿，跌跌撞撞将她抱进怀里。", "切入"], ["“何宛，下一次你再敢消失，就先杀了我…”", "切入"], ["娘双眼泛红，轻抚他的背安慰。", "切入"], ["“那面铜镜我刚刚已经摔碎，这辈子再也没法回现代了。”", "切入"], ["那天后，娘嫁给爹，生下了我。", "情绪策略"], ["从此收敛了离经叛道的脾性，像所有古代女子一样守在院落，等着爹归来。", "情绪策略"], ["直到我八岁那年，偷跑到京城书斋旁听，被永安侯嫡女萧凝儿当场捉住。", "情绪策略"], ["她用石头砸破我的额头，见我哭着要回家，讥讽一笑。", "情绪策略"], ["“我爹说过，他那养在京郊的外室也是这样，稍有不顺就哭着闹着要跑回家。”", "情绪策略"], ["“后来他哄得她再也回不去家，还生了个贱种，人才总算老实呢。”", "情绪策略"], ["我羞愤地转身就跑，却撞见僵在原地的娘。", "情绪策略"], ["顺着她的目光回头，竟看见爹温柔笑着，左手牵着另一个女子，右手揉着萧凝儿的头。", "情绪策略"], ["这一刻我才明白，萧凝儿口中的外室，就是娘。", "困境"], ["娘什么都没说，红着眼带我离去。", "推杆"], ["却在到家时，从怀中掏出枚锈迹斑斑的铜镜。", "预期构建"], ["“茗儿，你可愿随娘回现代去？”", "叙事权回收"]]}, "L66": {"no": "L66", "title": "等在暴雪里的第四年", "困境一句话": "他们抽走我的登山杖，让我在岔路口等人来接，却根本没来找我，害我在暴雪中等到右腿失去知觉，事后却说只是点人数时漏了我。", "标注": [["他邀请我参加一档前任复合综艺。", "切入"], ["闺蜜和竹马作为他的助力团，也陪他一起上了节目。", "切入"], ["录制第一天，主持人问起我们分手的原因。", "切入"], ["闺蜜许芝先叹了口气。", "切入"], ["“因为一次登山。”", "切入"], ["竹马程越笑着接话：“那天大家赶着下山，点人数时漏了她。", "切入"], ["谁知道她能记恨这么久。”", "切入"], ["陆景白看向我。", "切入"], ["“我承认，没确认你有没有上车，是我疏忽。”", "切入"], ["“但救援队后来不是找到你了吗？”", "切入"], ["他们说的漏了我，是抽走我的登山杖，让我留在岔路口等。", "困境"], ["临走前，程越拍着胸口保证。", "情绪策略"], ["“景白会来接你了，你千万别乱走。”", "情绪策略"], ["我信了。", "情绪策略"], ["从下午三点，等到暴雪封山。", "情绪策略"], ["搜救队找到我时，我的右腿已经失去知觉。", "情绪策略"], ["住院第六天，程越来探病，借我的平板登录了账号。", "推杆"], ["他走后。", "推杆"], ["一条群消息弹了出来。", "推杆"], ["许芝问：“她还不知道，我们那天根本没去找她吧？”", "预期构建"], ["有人发来一张温泉酒店的合照。", "预期构建"], ["周聿白坐在最中间，怀里裹着怕冷的许芝。", "预期构建"], ["程越说：“她腿要是真好不了了，你打算怎么办？”", "预期构建"], ["过了很久，周聿白回了一句。", "叙事权回收"], ["“我会娶她，这事就别再提了。”", "叙事权回收"]]}, "L17": {"no": "L17", "title": "丁克妈妈穿越回去抹杀我后，她悔疯了", "困境一句话": "父母要穿越回去做丁克、抹杀六岁的女儿，她因此化作光晕在时空夹缝中苟活。", "标注": [["于是我六岁那年，我妈遗憾地告诉我说，她要穿越回六年前，跟我爸一起做丁克。", "切入"], ["“当初有你本身就是个错误，你也别怪我们。”", "切入"], ["她居高临下地看着我，“等我回去及时吃药避开那场意外，你就会从这个世界上消失。”", "切入"], ["我爸叹口气摸了摸我的头，“别怕，抹杀的时候本体是不会有太大痛苦的。”", "切入"], ["“你忍忍就过去了。”", "切入"], ["“做丁克是我跟你妈年轻时候的梦想，以后我们也不会再有别的孩子。”", "切入"], ["然后小小的我就化作了一道看不见的光晕，在时空夹缝中苟活。", "困境"], ["后来几十年时间，因为混得够久，资历够老，我在时空交界处开了一家远近闻名的时空当铺。", "情绪策略"], ["专门弥补那些穿越者都弥补不了的遗憾。", "情绪策略"], ["直到某天，一对白发苍苍的老人领着一个跟我同龄的男孩走进了我的当铺，恭恭敬敬地开口：", "推杆"], ["“老板，医生说我只有三天时间了。”", "推杆"], ["“我想把我的穿越能力当了，换更多时间陪我儿子。”", "推杆"], ["我定神看了看那两张化成灰都忘不掉的脸，摸摸怀里的猫，笑了。", "预期构建"], ["“抱歉，帮不了。”", "叙事权回收"]]}, "L33": {"no": "L33", "title": "爱意诀别", "困境一句话": "周瑾元明确告诉我，副驾驶柜里的钻戒不是给我的。", "标注": [["我哮喘发作时，周瑾元正在宴厅中央与女秘书亲密共舞。", "切入"], ["即便我口吐白沫，陷入昏迷，男人依旧搂着女秘书，耳鬓厮磨，谈笑风生。", "切入"], ["回家途中，我在副驾驶柜里，发现一枚钻戒。", "情绪策略"], ["没等我开口，周瑾元皱眉抢过去，冷声说：", "情绪策略"], ["“不是给你的。”", "困境"], ["我点了点头，指着路口前方的婚纱店，平静道：", "推杆"], ["“麻烦你靠边停下车。”", "预期构建"], ["之前定制的婚纱长裙，如今想来，是该退掉了。", "叙事权回收"]]}, "L11": {"no": "L11", "title": "全家怨我逼走假千金，我不认亲后，你们怎么后悔了", "困境一句话": "父亲撤掉寻找我的千万悬赏，转而悬赏她的下落。", "标注": [["假千金在我回顾家那天失踪了。", "切入"], ["她把母亲送的珠宝全部留下。", "切入"], ["把父亲给的银行卡放回书房。", "切入"], ["给三个哥哥各写了一封告别信。", "切入"], ["唯独给我留了一摞剪去她身影的全家福。", "切入"], ["照片背面写着：", "切入"], ["“我占了她二十年的人生，也该把一切还给她。”", "切入"], ["于是，我成了逼走她的罪人。", "切入"], ["母亲不许我叫她妈妈。", "情绪策略"], ["父亲迟迟不肯公开我的身份。", "情绪策略"], ["三个哥哥与我同住一个屋檐，却从未喊过我妹妹。", "情绪策略"], ["后来，全家乘游艇出海，途中遭遇风暴。", "情绪策略"], ["我把救生衣让给母亲，将受伤的哥哥推上救援艇，自己却被巨浪卷进海里。", "情绪策略"], ["搜救持续到第七日。", "情绪策略"], ["我没等来救援。", "情绪策略"], ["因为失踪许久的假千金，突然在邻市出现。", "情绪策略"], ["母亲当即命令搜救直升机改道。", "情绪策略"], ["父亲撤掉寻找我的千万悬赏，转而悬赏她的下落。", "困境"], ["三个哥哥撤走整支海上搜救队，连夜赶往邻市。", "情绪策略"], ["无人知道，我被困在离岸百里的礁洞里，渐渐没了声息。", "情绪策略"], ["再睁眼，我回到顾家人找上门认亲的当天。", "推杆"], ["父亲将亲子鉴定和一张支票拍在桌上。", "推杆"], ["母亲红着眼警告我：", "推杆"], ["“你要是敢抢清清的东西，我就不认你这个女儿。”", "推杆"], ["三个哥哥站在门外，冷眼看着我。", "推杆"], ["我将亲子鉴定推回他们面前，淡淡开口：", "预期构建"], ["“好啊，那就别认了。”", "叙事权回收"]]}, "L69": {"no": "L69", "title": "我等梨花开，君却迟迟不归", "困境一句话": "我服下慢性毒药，毒入脏腑，最多只能活到开春。", "标注": [["嫁进王府三年，我和死对头萧紫嫣共侍一夫。", "切入"], ["每到戌时，谢临渊都会翻一块铜牌。", "切入"], ["海棠朝上，去萧紫嫣房里。", "切入"], ["梨花朝上，来我的院子。", "切入"], ["可三年里，那块铜牌从未翻出过梨花。", "切入"], ["谢临渊怕我难过，对我一直很好。", "情绪策略"], ["春日陪我踏青，夏日带我出城纵马。", "情绪策略"], ["秋日陪我狩猎，冬日带我踏雪寻梅。", "情绪策略"], ["为了调养我虚弱的身子，他还花重金寻来名贵补药让我喝了整整三年。", "情绪策略"], ["所以我时常觉得。", "情绪策略"], ["萧紫嫣得到了名分，而我得到了偏爱。", "情绪策略"], ["后来，乡下从医的三叔伯来府中探望我，我向他炫耀我名贵的补药。", "情绪策略"], ["他只是嗅了嗅，便将药碗打翻。", "情绪策略"], ["“荒唐！", "情绪策略"], ["这哪是补药？", "情绪策略"], ["这是慢性毒药！", "困境"], ["只是药剂太少，寻常人无法分辨。”", "情绪策略"], ["他是江湖有名的游医不可能骗我，见我愣在原地，他慌忙将手搭在我的脉搏。", "情绪策略"], ["最后，摇了摇头。", "情绪策略"], ["“积少成多，毒入脏腑，最多只能活到开春了。”", "推杆"], ["原来，他对我好不是偏爱我，是亏欠我。", "预期构建"], ["傍晚，谢临渊给我送来一盒我最爱的桃花酥，就去了萧紫嫣房里。", "预期构建"], ["我拿着那枚铜牌，将它扔进池中。", "叙事权回收"], ["眼睛看着那朵梨花一点点沉下去。", "叙事权回收"], ["耳朵听着他们在隔壁说笑打闹。", "叙事权回收"], ["罢了，今后梨花等不到，心也彻底死了。", "叙事权回收"]]}, "L04": {"no": "L04", "title": "我停在十七岁的门外", "困境一句话": "十七岁生日那晚，因为我说想去外地上大学，她又把我赶了出去。", "标注": [["她最恨被人关在门外。", "切入"], ["可从我七岁起，她就喜欢删除我的密码锁指纹。", "切入"], ["忘了洗碗，删一次。", "切入"], ["考试掉出前十，删一次。", "切入"], ["顶嘴，就连密码也一起换掉。", "切入"], ["“我不让你尝尝没家的滋味，你怎么知道珍惜？”", "切入"], ["十七岁生日那晚，因为我说想去外地上大学，她又把我赶了出去。", "困境"], ["我蹲在凌晨的门边。", "情绪策略"], ["楼道的声控灯亮了又灭。", "情绪策略"], ["一个醉酒男走出电梯，问我怎么不回家。", "推杆"], ["我没理他，他却越靠越近。", "推杆"], ["我赶紧起身按门铃。", "推杆"], ["妈妈打开可视对讲，第一句话是：", "推杆"], ["“想通了？”", "预期构建"], ["我浑身颤抖：", "预期构建"], ["“妈，你先开门，有人跟着我。”", "预期构建"], ["她看了眼我空荡荡的身后。", "预期构建"], ["“哪有人？", "预期构建"], ["不认错就算了，还学会撒谎？", "预期构建"], ["你就在外面好好反省！”", "预期构建"], ["对讲屏幕灭下的瞬间，男人的手攥紧我脖颈。", "预期构建"], ["我发不出半点声音，只能拼命拍门。", "预期构建"], ["屋里，爸爸已经摸到了门把手。", "预期构建"], ["她却说：", "预期构建"], ["“今天谁给她开门，谁就跟她一起出去。”", "预期构建"], ["视线的最后，门把手动了一下，又停住。", "预期构建"], ["我等的那扇门，终究没有开。", "叙事权回收"], ["门后的那个家，我终究无法再珍惜。", "叙事权回收"]]}, "L06": {"no": "L06", "title": "送完那块蛋糕，我成了人间落魄客", "困境一句话": "那两间没有厨房、没有床的房子，只是轮流放我的地方。", "标注": [["一号去妈妈那里，十五号去爸爸那里。", "切入"], ["妈妈租的单间没有厨房，我吃了六年泡面。", "切入"], ["爸爸住的房子没有我的床，我就在客厅铺折叠垫。", "切入"], ["我从没抱怨过，觉得只要不被丢掉什么都好。", "情绪策略"], ["十八岁生日，妈妈临时出差，爸爸也要加班。", "情绪策略"], ["我一个人吃完泡面，接了份跑腿订单。", "情绪策略"], ["收货地址是一套江景房。", "情绪策略"], ["门开时，一个小男孩正在写作文：", "情绪策略"], ["“老师说要写最幸福的一天，可以写我们去看极光吗？”", "情绪策略"], ["爸爸从厨房出来，手里端着刚包好的饺子。", "情绪策略"], ["妈妈跟在后面，笑着开口：", "情绪策略"], ["“怎么不行？", "情绪策略"], ["咱们还可以去更多地方。”", "情绪策略"], ["我站在门外，手里还拎着他们订的蛋糕。", "情绪策略"], ["男孩看到蛋糕盒，兴奋地喊：", "情绪策略"], ["“妈，你还给爸爸买了结婚纪念日蛋糕！”", "情绪策略"], ["原来他们没离婚。", "困境"], ["那两间没有厨房、没有床的房子，只是轮流放我的地方。", "困境"], ["爸爸慌乱地将男孩拉进屋，妈妈直接拿出手机报警：", "推杆"], ["“有个跑腿的精神不正常，私闯民宅吓到我儿子了！”", "预期构建"], ["我平静地放下蛋糕，同意了边防科研所的绝密协议。", "叙事权回收"], ["就让我这个精神病人，永远消失在他们的世界里。", "叙事权回收"]]}, "L18": {"no": "L18", "title": "真千金教唆爸妈让废物假千金独立后，全家都后悔了", "困境一句话": "真千金裴念舒找上门，动摇了爸妈对假千金的照料方式。", "标注": [["五岁那年，道士批命我是天仙下凡。", "切入"], ["全家必须寸步不离的供着，伺候着，才能让富裕起来。", "切入"], ["绝不能怠慢。", "切入"], ["爸妈信了，对我言听计从，硬是把我养成个衣来伸手，饭来张口，走路都有人背着的废物。", "切入"], ["怪的是，我家真就从小作坊发展成了顶级豪门。", "切入"], ["直到真千金裴念舒找上门。", "困境"], ["她看着亲生父母跪地给我系鞋带。", "情绪策略"], ["还要拉着她，教她怎么伺候我时，当场气哭了。", "情绪策略"], ["她连夜劝爸妈，", "情绪策略"], ["“她已经成年了，再这样下去彻底废了！", "情绪策略"], ["万一以后你们不在了，她怎么办？”", "情绪策略"], ["爸妈越听越觉得有理。", "情绪策略"], ["晚饭时，我指了指盘子里的大虾。", "推杆"], ["平时爸妈早就争着帮我剥虾，喂到我嘴里。", "预期构建"], ["爸妈对视了一眼，谁都没有动。", "叙事权回收"]]}, "L65": {"no": "L65", "title": "爸爸在家长会上给别人当爸爸，他听到我的作文题目后脸白了", "困境一句话": "爸爸在家长会上牵着姜瑶，给别人当爸爸，把我排除在外。", "标注": [["可没人知道，他已经死很久了。", "切入"], ["他嘴里的肉还没咽下，手机就响了。", "切入"], ["电话那头，苏阿姨带着哭腔：“阿川，瑶瑶发烧了，三十八度九。”", "切入"], ["爸爸脸色一变，筷子往碗里一丢，抓起外套就走。", "切入"], ["我追到门口：“爸爸，明天的家长会......”", "情绪策略"], ["门砰地关上。", "情绪策略"], ["明天家长会的主题是《我的爸爸》，老师要求爸爸参加。", "情绪策略"], ["妈妈往我碗里夹了块排骨：“先吃饭。”", "情绪策略"], ["第二天，教室门被推开，爸爸走了进来。", "情绪策略"], ["我眼睛一亮，刚要站起来，却见他牵着姜瑶，身边跟着苏阿姨。", "困境"], ["我慢慢坐了回去。", "推杆"], ["轮到我上台时，爸爸正低头给姜瑶拧水杯。", "推杆"], ["我攥紧作文本，平静地念：", "预期构建"], ["“我的作文题目是——《如果我的爸爸还活着》。”", "叙事权回收"]]}, "L41": {"no": "L41", "title": "他们赌我不是美人鱼，直到我永回大海", "困境一句话": "他们把我的三次救命经历当成赌局，赌我能装到第几次。", "标注": [["她哭着求我：", "切入"], ["“姐姐，你不是美人鱼吗？", "切入"], ["顾沉为了替你捞珍珠淹死了，快拿护心鳞救他啊！”", "切入"], ["七岁那年，哥哥从海边捡回我。", "情绪策略"], ["我告诉他们，我有三片心鳞，能活死人、肉白骨。", "情绪策略"], ["三片用尽，我必须在日落前回海，否则会化成泡沫。", "情绪策略"], ["后来哥哥潜水时心脏骤停，我用掉第一片；", "情绪策略"], ["竹马车祸瘫痪，我用第二片替他续命。", "情绪策略"], ["如今，我摸着顾沉苍白的脸，毫不犹豫剖开心口。", "推杆"], ["把最后一片心鳞化成糖丸，送向顾沉。", "推杆"], ["可糖丸刚贴上他的嘴唇，他却突然坐起。", "预期构建"], ["哥哥一把将糖丸打落，踩得粉碎。", "预期构建"], ["江桃一秒收泪，笑嘻嘻朝三人伸手。", "预期构建"], ["“我赢了，彩头拿来！”", "预期构建"], ["“就说她在骗人。", "预期构建"], ["三片救命鳞都没了，她怎么还没死？”", "预期构建"], ["我这才明白，他们从没受伤。", "预期构建"], ["所谓三次濒死，只是一场赌我能装到第几次的“人鱼鉴定”。", "困境"], ["顾沉替我擦掉嘴角的血，笑道：“道具挺逼真，没扫兴。”", "情绪策略"], ["哥哥踢开糖丸的碎屑：“多大了，还演美人鱼？", "情绪策略"], ["幼稚。”", "情绪策略"], ["原来他们从未相信过我。", "情绪策略"], ["罢了。", "叙事权回收"], ["天边夕阳只剩一线。", "叙事权回收"], ["我摘下婚戒放到江桃手里。", "叙事权回收"], ["“恭喜，你赢了，这是彩头。”", "叙事权回收"], ["笑声里，我翻过栏杆。", "叙事权回收"], ["人鱼最后一次落海，不是救人。", "叙事权回收"], ["是回家。", "叙事权回收"]]}, "L20": {"no": "L20", "title": "我赠你一场后会无期的告别", "困境一句话": "气氛和谐又热闹，如果没有我的话。", "标注": [["我邀请闺蜜、丈夫和竹马上了《旧友重见》的节目。", "切入"], ["谈起友谊破裂的原因，闺蜜把两个男人拉到身侧，捂嘴戏谑笑：", "切入"], ["「我们三人可好好的。", "切入"], ["「从来都是宁宁单方面孤立我们，你得问她。」", "切入"], ["丈夫抚了抚眉心，无奈摊手：", "切入"], ["「你们就庆幸她和你们决裂得早吧。", "切入"], ["「不像我，现在每天被她闹着要离婚，心力交瘁。」", "切入"], ["三人嬉笑着坐下。", "情绪策略"], ["闺蜜摸到茶几上为破冰准备的猜词小游戏，招呼着玩起来。", "情绪策略"], ["她刚做出来动作，竹马和丈夫就默契地报出答案。", "情绪策略"], ["气氛和谐又热闹，如果没有我的话。", "困境"], ["直到节目的心理专家开口提醒。", "推杆"], ["自始至终沉默的我，终于翻开厚厚的一本本子，开始谈心结。", "推杆"], ["「四个人玩游戏，我从来都是当裁判，负责掐表和记分。」", "推杆"], ["其他三人如出一辙地惊愕，很快变成嘲讽：", "推杆"], ["「就因为这一件鸡毛蒜皮的小事？」", "推杆"], ["我轻轻摇了摇头：", "预期构建"], ["「这样的小事，不止一件。」", "预期构建"], ["小小的事变成小小的结，一个接一个。", "预期构建"], ["我没力气也没办法，解开它们了。", "叙事权回收"]]}};</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const make = (tag,cls='',value) => {
+    const el=document.createElement(tag);
+    if(cls) el.className=cls;
+    if(value!==undefined) el.textContent=value;
+    return el;
+  };
+  const str = value => value==null?'':String(value);
+  const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
+  const pad = n => String(n).padStart(2,'0');
+  const names=['切入卡','困境卡','情绪策略卡','预期循环卡','推杆卡','叙事权回收卡','叙事模型卡'];
+  const numerals=['壹','贰','叁','肆','伍','陆','柒'];
+  const shelf=$('shelf'),query=$('query'),paper=$('paper'),lead=$('lead'),notes=$('notes');
+  const drawerMedia=matchMedia('(max-width:1100px)');
+  const stackedMedia=matchMedia('(max-width:760px)');
+  const normalizeNo = value => {
+    let s=str(value).trim().replace(/^#/,'');
+    if(/^\d+$/.test(s)) s='L'+s;
+    return s.replace(/^l(?=\d)/i,'L');
+  };
+  const comparable = value => normalizeNo(value).toUpperCase().replace(/^L0+(?=\d)/,'L');
+  const fold = value => str(value).normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+  function readSlots(value){
+    const pairs=Array.isArray(value)?value:value&&typeof value==='object'?Object.entries(value):[];
+    return pairs.filter(pair=>Array.isArray(pair)&&pair.length>=2).filter(pair=>{
+      const label=str(pair[0]).trim();
+      return !/^(?:原?[作著译编撰]者|署名|笔名|撰稿人|创作人|原著人)(?:信息|姓名|简介|介绍)?[：:]?$/.test(label)&&!/^a[u]thor(?:s|name|info)?$/i.test(label);
+    }).map(pair=>[str(pair[0]),str(pair[1])]);
+  }
+  const input=Array.isArray(DATA)?DATA:DATA&&typeof DATA==='object'&&DATA.cards?[DATA]:[];
+  function readCards(raw){
+    const cards=Object.create(null);
+    names.forEach(name=>{cards[name]=readSlots(raw?.[name]);});
+    return cards;
+  }
+  const books=input.filter(b=>b&&typeof b==='object').map((b,i)=>{
+    const no=normalizeNo(b.no)||'L'+(i+1);
+    const title=str(b.t)||'未题名';
+    const cards=readCards(b.cards);
+    let zw=null;
+    if(b.zw&&str(b.zw.dy)){
+      const z=b.zw;
+      const roundCards=Array.isArray(z.roundCards)?z.roundCards.map(rc=>({
+        name:str(rc?.name),cards:readCards(rc?.cards)
+      })):[];
+      zw={
+        dy:str(z.dy),
+        cards:roundCards[0]?.cards||readCards(z.cards),
+        stages:Array.isArray(z.stages)?z.stages:[],
+        roundCards
+      };
+    }
+    return {no,title,dy:str(b.dy),cards,zw,search:fold(no+' '+title),key:comparable(no)};
+  });
+  let selected=-1,active=-1,reference=-1,pages=[],source='',follow=true,zoom=0;
+  let selectedNodes=[],drawerOpen=false,highlightTimer=0,gesture=null;
+  let zwBook=null,zwZone='导语',zwCurStage=-1;
+  let zwOffsets=[],paperSwipe=null;
+  const cardFooter=make('div','original-card-footer');
+  cardFooter.setAttribute('aria-live','polite');
+  cardFooter.style.cssText='display:block;clear:both;margin:28px 0 12px;padding:15px 8px 10px;border-top:1px solid currentColor;text-align:center;font-size:13px;line-height:1.8;opacity:.72;letter-spacing:.04em;';
+  lead.after(cardFooter);
+  paper.style.touchAction='pan-y pinch-zoom';
+  if(!paper.hasAttribute('tabindex')) paper.tabIndex=0;
+  paper.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight');
+  const anchors=[];
+  const noResult=make('p','no-result','未找到相符的岛屿');
+  noResult.hidden=true;
+  const tabs=names.map((name,i)=>{
+    const btn=make('button','tab',name.slice(0,-1));
+    btn.type='button';
+    btn.id='tab-'+i;
+    btn.setAttribute('role','tab');
+    btn.setAttribute('aria-label',name);
+    btn.setAttribute('aria-controls','notes');
+    btn.setAttribute('aria-selected','false');
+    btn.tabIndex=i===0?0:-1;
+    btn.addEventListener('click',()=>switchCard(i));
+    $('tabs').append(btn);
+    return btn;
+  });
+  $('tabs').addEventListener('keydown',e=>{
+    if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey) return;
+    const current=tabs.indexOf(document.activeElement);
+    if(current<0||!pages.length) return;
+    let next=current;
+    if(e.key==='ArrowRight') next=(current+1)%tabs.length;
+    else if(e.key==='ArrowLeft') next=(current+tabs.length-1)%tabs.length;
+    else if(e.key==='Home') next=0;
+    else if(e.key==='End') next=tabs.length-1;
+    else return;
+    e.preventDefault();
+    switchCard(next);
+    tabs[next].focus({preventScroll:true});
+  });
+  const listFragment=document.createDocumentFragment();
+  books.forEach((book,i)=>{
+    const a=make('a','entry');
+    a.href='#'+encodeURIComponent(book.no);
+    a.title=book.no+' · '+book.title;
+    a.append(make('span','number',book.no),make('span','name',book.title));
+    a.addEventListener('click',e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0) return;
+      e.preventDefault();
+      go(i);
+    });
+    anchors.push(a);
+    listFragment.append(a);
+  });
+  shelf.append(listFragment,noResult);
+  function filterList(){
+    const keys=query.value.trim().split(/\s+/).map(fold).filter(Boolean);
+    let count=0;
+    books.forEach((b,i)=>{
+      const show=keys.every(k=>b.search.includes(k));
+      anchors[i].hidden=!show;
+      if(show) count++;
+    });
+    $('total').textContent=keys.length?count+' / '+books.length+' 座':'共 '+books.length+' 座';
+    $('clearSearch').hidden=!query.value;
+    $('shortcut').hidden=!!query.value;
+    noResult.hidden=count!==0;
+    noResult.textContent=books.length?'未找到相符的岛屿':'暂无收录';
+    shelf.scrollTop=0;
+    if(!keys.length) revealEntry();
+  }
+  function revealEntry(){
+    const a=anchors[selected];
+    if(!a||a.hidden||!shelf.clientHeight) return;
+    const r=a.getBoundingClientRect(),box=shelf.getBoundingClientRect();
+    if(r.top<box.top+5||r.bottom>box.bottom-5){
+      shelf.scrollTop+=r.top-box.top-(box.height-r.height)*.42;
+    }
+  }
+  function clearSearch(focus=true){
+    query.value='';
+    filterList();
+    if(focus) query.focus({preventScroll:true});
+  }
+  function toggleDrawer(open,search=false){
+    const wasOpen=drawerOpen;
+    drawerOpen=!!open&&drawerMedia.matches;
+    document.body.classList.toggle('open',drawerOpen);
+    $('veil').hidden=!drawerOpen;
+    $('book').inert=drawerOpen;
+    $('library').inert=drawerMedia.matches&&!drawerOpen;
+    $('directory').setAttribute('aria-expanded',String(drawerOpen));
+    if(drawerOpen){
+      revealEntry();
+      (search?query:$('closeLibrary')).focus({preventScroll:true});
+    }else if(wasOpen&&drawerMedia.matches){
+      $('directory').focus({preventScroll:true});
+    }
+    if(!drawerMedia.matches) requestAnimationFrame(revealEntry);
+  }
+  $('directory').onclick=()=>toggleDrawer(true);
+  $('closeLibrary').onclick=$('veil').onclick=()=>toggleDrawer(false);
+  drawerMedia.addEventListener('change',()=>toggleDrawer(false));
+  query.addEventListener('input',filterList);
+  $('clearSearch').onclick=()=>clearSearch();
+  query.addEventListener('keydown',e=>{
+    if(e.isComposing) return;
+    const first=anchors.findIndex(a=>!a.hidden);
+    if(e.key==='Enter'&&first>-1){e.preventDefault();go(first);}
+    if(e.key==='ArrowDown'&&first>-1){e.preventDefault();anchors[first].focus();}
+  });
+  shelf.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp') return;
+    const shown=anchors.filter(a=>!a.hidden),index=shown.indexOf(document.activeElement);
+    if(index<0) return;
+    e.preventDefault();
+    const next=index+(e.key==='ArrowDown'?1:-1);
+    if(next<0) query.focus();else if(shown[next]) shown[next].focus();
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.isComposing||e.metaKey||e.ctrlKey||e.altKey) return;
+    if(e.key==='/'&&document.activeElement!==query){
+      e.preventDefault();
+      if(drawerMedia.matches) toggleDrawer(true,true);
+      query.focus({preventScroll:true});
+      query.select();
+    }else if(e.key==='Escape'){
+      if(document.activeElement===query&&query.value){e.preventDefault();clearSearch();}
+      else if(drawerOpen){e.preventDefault();toggleDrawer(false);}
+      else if(document.activeElement===query) query.blur();
+    }
+  });
+  function go(index){
+    if(index<0||index>=books.length) return;
+    if(query.value) clearSearch(false);
+    if(drawerOpen) toggleDrawer(false);
+    const hash='#'+encodeURIComponent(books[index].no);
+    if(location.hash!==hash) location.hash=hash;
+    else if(index!==selected) render(index);
+    else revealEntry();
+  }
+  $('prevBook').onclick=()=>go(selected-1);
+  $('nextBook').onclick=()=>go(selected+1);
+  function route(){
+    if(!books.length){render(-1);return;}
+    let hash=location.hash.slice(1);
+    try{hash=decodeURIComponent(hash);}catch(e){}
+    const no=normalizeNo(hash);
+    let index=books.findIndex(b=>b.no===no);
+    if(index<0&&no) index=books.findIndex(b=>b.key===comparable(no));
+    if(index<0) index=0;
+    if(drawerOpen) toggleDrawer(false);
+    if(index!==selected) render(index);
+  }
+  window.addEventListener('hashchange',route);
+  function buildLookup(raw){
+    let flat='';
+    const offsets=[];
+    const skipped=/[\s，。！？…、：；,.!?;:「」『』“”‘’—（）()·《》〈〉【】"']/;
+    for(let i=0;i<raw.length;i++){
+      if(!skipped.test(raw[i])){flat+=raw[i];offsets.push(i);}
+    }
+    return (value,from=0,stage=false)=>{
+      const part=str(value).trim();
+      if(!part||!raw) return null;
+      const token=part.replace(/[\s，。！？…、：；,.!?;:「」『』“”‘’—（）()·《》〈〉【】"']/g,'');
+      let exact=raw.indexOf(part,from);
+      // 顺序锚句只向前查找，禁止回绕至之前的重复句。
+      if(exact!==-1){
+        if(!stage&&(!token||token.length<2&&raw.indexOf(part,exact+1)!==-1)) return null;
+        return {start:exact,end:exact+part.length};
+      }
+      if(!token||(!stage&&token.length<2)) return null;
+      const startAt=from>0?offsets.findIndex(offset=>offset>=from):0;
+      if(startAt<0) return null;
+      const at=flat.indexOf(token,startAt);
+      if(at===-1) return null;
+      return {start:offsets[at],end:offsets[at+token.length-1]+1};
+    };
+  }
+  function registerReference(node,range,page,timed=false){
+    let n=page.refs.findIndex(r=>r.start===range.start&&r.end===range.end);
+    if(n<0){
+      n=page.refs.length;
+      page.refs.push({...range,nodes:[],timed});
+    }
+    const item=page.refs[n];
+    if(timed) item.timed=true;
+    item.nodes.push(node);
+    return n;
+  }
+  function bindReference(node,range,page,pageIndex){
+    const n=registerReference(node,range,page);
+    node.classList.add('ref');
+    node.tabIndex=0;
+    node.setAttribute('role','button');
+    node.setAttribute('title','在原文中定位');
+    node.setAttribute('aria-label','定位原句：'+node.textContent);
+    node.setAttribute('aria-controls','lead');
+    const choose=()=>{
+      if(active===pageIndex&&pages[active]===page&&node.isConnected) paintReference(n,true);
+    };
+    node.addEventListener('click',()=>{
+      const sel=window.getSelection();
+      if(sel&&!sel.isCollapsed&&sel.containsNode(node,true)) return;
+      choose();
+    });
+    node.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}
+    });
+    return n;
+  }
+  function splitStages(value){
+    const result=[];
+    let buffer='';
+    const closing=[];
+    const pairs={'「':'」','『':'』','“':'”','‘':'’'};
+    for(const char of str(value)){
+      if(pairs[char]) closing.push(pairs[char]);
+      else if(closing.length&&char===closing[closing.length-1]) closing.pop();
+      if((char==='；'||char===';')&&!closing.length){
+        const item=buffer.trim();
+        if(item) result.push(item);
+        buffer='';
+      }else buffer+=char;
+    }
+    if(buffer.trim()) result.push(buffer.trim());
+    return result;
+  }
+  function parseStage(text,position){
+    const raw=text.trim();
+    const anchorMatch=/锚(?:句|点)?\s*[：:]?\s*「([\s\S]*)」/.exec(raw);
+    let anchor='', tail='';
+    let body=raw;
+    const qi=raw.indexOf('起「');
+    if(qi>=0){
+      const qe=raw.indexOf('」',qi);
+      if(qe>qi){
+        anchor=raw.slice(qi+2,qe).trim();
+        body=raw.slice(0,qi)+raw.slice(qe+1);
+        const zi=body.indexOf('止「');
+        if(zi>=0){ const ze=body.indexOf('」',zi); if(ze>zi){ tail=body.slice(zi+2,ze).trim(); body=body.slice(0,zi)+body.slice(ze+1); } }
+      }
+    }else if(anchorMatch){
+      anchor=anchorMatch[1].trim();
+      body=raw.slice(0,anchorMatch.index).trim();
+    }
+    body=body.trim();
+    body=body.replace(/[\s，,、：:｜|＋+／\/—–\-→⇒（(【\[]+$/g,'').trim();
+    body=body.replace(/^(?:阶段名称|阶段名)\s*[：:]\s*/,'');
+    let name='',action='';
+    const wrapped=/^(?:【([^】]+)】|\[([^\]]+)\]|「([^」]+)」|〔([^〕]+)〕|《([^》]+)》)\s*([\s\S]*)$/.exec(body);
+    const parenthesized=/^([^（(]+?)\s*[（(]([\s\S]+)[）)]$/.exec(body);
+    const separated=/^([\s\S]+?)\s*(?:[:：｜|＋+／\/→⇒＝=]|—+|–+|-{1,})\s*([\s\S]+)$/.exec(body);
+    const secondary=/^([^，,、\s]+?)\s*(?:[，,、]|\s+)\s*([\s\S]+)$/.exec(body);
+    if(wrapped){
+      name=wrapped[1]||wrapped[2]||wrapped[3]||wrapped[4]||wrapped[5]||'';
+      action=wrapped[6]||'';
+    }else if(parenthesized&&!/[：:｜|＋+]/.test(parenthesized[1])){
+      name=parenthesized[1];
+      action=parenthesized[2];
+    }else if(separated){
+      name=separated[1];
+      action=separated[2];
+    }else if(secondary){
+      name=secondary[1];
+      action=secondary[2];
+    }else{
+      name=body;
+    }
+    name=name.trim().replace(/^[\s，,、：:｜|＋+／\/—–\-→⇒]+|[\s，,、：:｜|＋+／\/—–\-→⇒]+$/g,'');
+    action=action.trim().replace(/^[\s，,、：:｜|＋+／\/—–\-→⇒]+/,'').replace(/^做什么\s*[：:]\s*/,'').trim();
+    if(!name) name='阶段'+(position+1);
+    return {name,action,anchor,tail};
+  }
+  function makeSkeleton(pair,page,index,lookup){
+    const label=str(pair[0]);
+    const slot=make('div','slot skeleton');
+    const dt=make('dt','',label);
+    const dd=make('dd','stages');
+    const items=splitStages(pair[1]);
+    let searchFrom=0;
+    items.forEach((text,position)=>{
+      const stage=parseStage(text,position);
+      const button=make('button','stage');
+      button.type='button';
+      button.append(make('span','stage-chip',stage.name));
+      if(stage.action) button.append(make('span','stage-action',stage.action));
+      if(stage.anchor){
+        const line=make('span','stage-anchor');
+        line.append(document.createTextNode('起'),make('span','quote','「'+stage.anchor+'」'));
+        if(stage.tail) line.append(document.createTextNode('止'),make('span','quote','「'+stage.tail+'」'));
+        button.append(line);
+      }
+      let hit=null;
+      if(stage.anchor){
+        const h1=lookup(stage.anchor,searchFrom,true);
+        if(h1){
+          let e2=h1.end;
+          if(stage.tail){ const h2=lookup(stage.tail,h1.start,true); if(h2&&h2.end>h1.end) e2=h2.end; }
+          hit={start:h1.start,end:e2};
+        }
+      }
+      if(hit){
+        searchFrom=hit.end;
+        const n=registerReference(button,hit,page);
+        button.title='在原文中定位该阶段整段';
+        button.setAttribute('aria-controls','lead');
+        button.setAttribute('aria-label',stage.name+'，'+(stage.action?stage.action+'，':'')+'定位原句：'+stage.anchor);
+        button.addEventListener('click',()=>{
+          if(active!==index||pages[active]!==page||!button.isConnected) return;
+          paintReference(n,true);
+        });
+      }else{
+        button.disabled=true;
+        button.title=stage.anchor?'原文中未找到该锚句':'该阶段暂无锚句';
+      }
+      dd.append(button);
+    });
+    if(!items.length) dd.append(make('p','empty-card','暂无阶段内容'));
+    slot.append(dt,dd);
+    return slot;
+  }
+  function makeSlot(pair,page,index,lookup){
+    const label=str(pair[0]),value=str(pair[1]);
+    if(names[index]==='叙事模型卡'&&/骨架/.test(label)) return makeSkeleton(pair,page,index,lookup);
+    const special=/原句|原文|采样|取样|锚|摘句|引文|引句|例句|样本|文本证据|原话|摘录|情绪模型|信息差|双势|推杆|爆点/.test(label);
+    if(/\r?\n/.test(value)){
+      const slot=make('div','slot'+(special?' anchor':''));
+      const dd=make('dd');const box=make('div','rows');
+      const merged=value.replace(/「([^」]*)」/g,(m0,g)=>'「'+g.replace(/\r?\n/g,' ')+'」');
+      merged.split(/\r?\n/).forEach(line=>{
+        line=line.trim();if(!line)return;
+        let fields=[],buf='',inQ=false;
+        for(const ch of line){
+          if(ch==='「')inQ=true;else if(ch==='」')inQ=false;
+          if(ch==='；'&&!inQ){fields.push(buf);buf='';}else buf+=ch;
+        }
+        fields.push(buf);
+        fields=fields.map(s=>s.trim()).filter(Boolean);
+        fields=fields.flatMap(f=>{
+          const mm=/^([^=「」]{1,12})=「([^」]+)」(.*)$/.exec(f);
+          return mm?[mm[1]+'=','「'+mm[2]+'」',mm[3]].filter(s=>s):[f];
+        });
+        const row=make('div','row');
+        const targets=[];
+        let quoteCount=0;
+        fields.forEach((f,i)=>{
+          const chunks=f.split(/(「[^」]*」|『[^』]*』|“[^”]*”)/g).filter(Boolean);
+          chunks.forEach((part,k)=>{
+            const quoted=/^(?:「[^」]*」|『[^』]*』|“[^”]*”)$/.test(part);
+            if(!quoted){
+              const node=make('span',i===0&&k===0&&part.length<=10?'chip':'txt',part);
+              row.append(node);
+              if(special&&chunks.length===1&&part.trim().length>=5){
+                const hit=lookup(part)||(/^.{1,12}[：:]/.test(part)?lookup(part.replace(/^.{1,12}[：:]/,'')):null);
+                if(hit) targets.push({node,hit});
+              }
+              return;
+            }
+            quoteCount++;
+            const node=make('span','quote',part);
+            const inner=part.slice(1,-1);
+            const hit=lookup(inner);
+            if(hit){
+              targets.push({node,hit});
+            }else if(/；|…+|\.{3,}/.test(inner)){
+              node.replaceChildren(document.createTextNode(part[0]));
+              let from=0;
+              for(const seg of inner.split(/(；|…+|\.{3,})/g)){
+                const piece=seg.trim().length>=3?lookup(seg,from):null;
+                if(piece){
+                  const sub=make('span','',seg);
+                  targets.push({node:sub,hit:piece});
+                  node.append(sub);
+                  from=piece.end;
+                }else node.append(document.createTextNode(seg));
+              }
+              node.append(document.createTextNode(part[part.length-1]));
+            }
+            row.append(node);
+          });
+        });
+        if(targets.length===1&&quoteCount<=1&&targets[0].node.parentElement===row){
+          row.classList.add('can-jump');
+          bindReference(row,targets[0].hit,page,index);
+        }else{
+          targets.forEach(({node,hit})=>bindReference(node,hit,page,index));
+        }
+        box.append(row);
+      });
+      dd.append(box);slot.append(make('dt','',label),dd);
+      return slot;
+    }
+    const slot=make('div','slot'+(special?' anchor':''));
+    const dt=make('dt','',label),dd=make('dd');
+    let firstMatch=-1;
+    const parts=value.split(/(「[^」]*」|『[^』]*』|“[^”]*”|\r?\n)/g);
+    for(const part of parts){
+      if(!part) continue;
+      const quoted=/^(?:「[^」]*」|『[^』]*』|“[^”]*”)$/.test(part);
+      const inner=quoted?part.slice(1,-1):part;
+      const check=quoted||special||(parts.length===1&&inner.trim().length>=5);
+      let hit=check?lookup(inner):null;
+      if(!hit&&special&&!quoted&&inner.includes('：')){
+        const after=inner.slice(inner.indexOf('：')+1).trim();
+        if(after.length>=3) hit=lookup(after);
+      }
+      if(!quoted&&!hit){dd.append(document.createTextNode(part));continue;}
+      const span=make('span',quoted?'quote':'',part);
+      if(hit){
+        const n=bindReference(span,hit,page,index);
+        if(firstMatch===-1) firstMatch=n;
+      }else if(quoted&&inner.includes('\n')){
+        span.replaceChildren();
+        inner.split(/\r?\n/).forEach(sg=>{
+          const s=make('span','',sg);
+          const frag=sg.trim().length>=3?lookup(sg):null;
+          if(frag){
+            const n=bindReference(s,frag,page,index);
+            if(firstMatch===-1) firstMatch=n;
+          }
+          span.append(s,document.createElement('br'));
+        });
+        if(span.lastChild&&span.lastChild.tagName==='BR')span.removeChild(span.lastChild);
+      }else if(quoted&&/(?:…+|\.{3,})/.test(inner)){
+        span.replaceChildren(document.createTextNode(part[0]));
+        const snippets=inner.split(/(…+|\.{3,})/g);
+        let snippetFrom=0;
+        for(const snip of snippets){
+          const fragment=snip.trim().length>=3?lookup(snip,snippetFrom):null;
+          if(fragment) snippetFrom=fragment.end;
+          if(fragment){
+            const s=make('span','',snip);
+            const n=bindReference(s,fragment,page,index);
+            if(firstMatch===-1) firstMatch=n;
+            span.append(s);
+          }else span.append(document.createTextNode(snip));
+        }
+        span.append(document.createTextNode(part[part.length-1]));
+      }
+      dd.append(span);
+    }
+    
+    slot.append(dt,dd);
+    return slot;
+  }
+  function makeCard(book,name,index,lookup,cardSet){
+    const el=make('article','card current scroll');
+    el.id='analysis-'+index;
+    el.tabIndex=0;
+    el.setAttribute('aria-labelledby','heading-'+index);
+    const header=make('header','card-title');
+    const ribbon=make('span','ribbon',numerals[index]);
+    ribbon.setAttribute('aria-hidden','true');
+    const title=make('h2','',name);
+    title.id='heading-'+index;
+    const mini=make('span','card-index');
+    mini.setAttribute('aria-hidden','true');
+    names.forEach((_,i)=>mini.append(make('i',i===index?'on':'')));
+    header.append(ribbon,title,make('span','card-rule'),mini);
+    el.append(header);
+    const page={el,refs:[]};
+    const slots=(cardSet||book.cards)[name]||[];
+    if(slots.length){
+      const definition=make('dl');
+      slots.forEach(pair=>definition.append(makeSlot(pair,page,index,lookup)));
+      el.append(definition);
+    }else el.append(make('p','empty-card','暂无分析内容'));
+    return page;
+  }
+  function centerWithin(box,node,force=false){
+    if(!box||!node||!node.isConnected) return;
+    const r=node.getBoundingClientRect(),v=box.getBoundingClientRect();
+    if(!v.height||!box.clientHeight) return;
+    if(force||r.top<v.top+8||r.bottom>v.bottom-8){
+      const space=Math.max(10,(box.clientHeight-r.height)*.42);
+      const top=box.scrollTop+r.top-v.top-box.clientTop-space;
+      box.scrollTop=clamp(top,0,Math.max(0,box.scrollHeight-box.clientHeight));
+    }
+  }
+  function clearHighlight(){
+    selectedNodes.forEach(node=>node.classList.remove('selected'));
+    selectedNodes=[];
+    const marks=Array.from(lead.querySelectorAll('mark[data-island-ref]'));
+    marks.forEach(mark=>mark.replaceWith(...Array.from(mark.childNodes)));
+    if(marks.length) lead.normalize();
+  }
+  function markReference(item){
+    if(!item||item.start<0||item.end>source.length||item.end<=item.start) return false;
+    const walker=document.createTreeWalker(lead,NodeFilter.SHOW_TEXT,{
+      acceptNode(node){
+        return node.parentElement?.closest('.six-tail')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const pieces=[];
+    let pos=0;
+    while(walker.nextNode()){
+      const node=walker.currentNode,len=node.data.length;
+      const a=Math.max(0,item.start-pos),b=Math.min(len,item.end-pos);
+      if(a<b) pieces.push({node,a,b});
+      pos+=len;
+      if(pos>=item.end) break;
+    }
+    if(pos<item.end||!pieces.length) return false;
+    for(const {node,a,b} of pieces){
+      const range=document.createRange();
+      range.setStart(node,a);
+      range.setEnd(node,b);
+      const mark=make('mark','island-reference');
+      mark.dataset.islandRef='1';
+      mark.style.cssText='padding:0;margin:0;color:inherit;background:rgba(255,196,52,.55);box-shadow:inset 0 -2px rgba(204,132,0,.7);';
+      range.surroundContents(mark);
+    }
+    return true;
+  }
+  let sixMode=false;
+  const SIXCOLORS={'切入':'#2f6fd0','困境':'#c62828','推杆':'#d97a1a','预期构建':'#7a4fc9','情绪策略':'#b89000','叙事权回收':'#2e7d46'};
+  function sixSents(raw){
+    const parts=[];
+    raw.split(/\n+/).forEach(l=>l.split(/(?<=[。！？…])/).forEach(p=>{const t=p.trim();if(t)parts.push(t);}));
+    const out=[];
+    for(const p of parts){
+      if(out.length&&/^[”’」』"']+$/.test(p)) out[out.length-1]+=p;
+      else out.push(p);
+    }
+    return out;
+  }
+  function sixBuild(){
+    const book=books[selected];
+    const rec=book&&typeof SIXDATA!=='undefined'&&SIXDATA?.[book.no];
+    if(!rec||!Array.isArray(rec['标注'])) return null;
+    const cut=source.length;
+    const map=new Map();
+    rec['标注'].forEach(a=>{map.set(String(a[0]).trim().replace(/\s+/g,''),Array.isArray(a[1])?a[1]:[a[1]]);});
+    return {cut,map};
+  }
+  function applySix(){
+    if(!sixMode){lead.textContent=source;return;}
+    const b=sixBuild();
+    $('sixNote').style.display=b?'none':'block';
+    if(!b){lead.textContent=source;return;}
+    const frag=document.createDocumentFragment();
+    const arr=sixSents(source.slice(0,b.cut));
+    let cur=0,pos=0,matched=false;
+    const flush=(end)=>{if(end>pos){frag.appendChild(document.createTextNode(source.slice(pos,end)));pos=end;}};
+    arr.forEach(s=>{
+      const i=source.indexOf(s,cur);
+      if(i<0)return;
+      flush(i);
+      const lbs=b.map.get(s.replace(/\s+/g,''))||[];
+      const span=document.createElement('span');
+      span.className='six-sent';span.dataset.lbs=lbs.join('|');
+      span.appendChild(document.createTextNode(s));
+      if(lbs.length){
+        matched=true;
+        const c1=SIXCOLORS[lbs[0]]||'#888';
+        span.style.background=c1+'24';
+        if(lbs[1])span.style.borderBottom='3px solid '+(SIXCOLORS[lbs[1]]||'#888');
+        const tail=document.createElement('span');
+        tail.className='six-tail';tail.style.color=c1;tail.style.borderColor=c1;
+        tail.textContent=lbs.join('/');
+        span.appendChild(tail);
+      }
+      frag.appendChild(span);
+      cur=i+s.length;pos=i+s.length;
+    });
+    flush(source.length);
+    $('sixNote').style.display=matched?'none':'block';
+    lead.replaceChildren(frag);
+  }
+  $('sixView').onclick=()=>{
+    const repaint=follow&&selectedNodes.length>0&&reference>=0;
+    const oldTop=paper.scrollTop;
+    clearHighlight();
+    sixMode=!sixMode;
+    $('sixView').setAttribute('aria-checked',String(sixMode));
+    $('sixLegend').hidden=!sixMode;
+    if(!sixMode){
+      $('sixNote').style.display='none';
+      lead.textContent=source;
+    }else applySix();
+    if(repaint) paintReference(reference,true);
+    else paper.scrollTop=oldTop;
+  };
+  function zoneRange(at,span){
+    if(!Number.isInteger(at)||at<0||at>=source.length||!Number.isInteger(span)||span<1) return null;
+    const item={start:at,end:Math.min(source.length,at+span)};
+    let startNode=null,startOff=0,endNode=null,endOff=0,acc=0;
+    const walker=document.createTreeWalker(lead,NodeFilter.SHOW_TEXT,{acceptNode(n){
+      const p=n.parentElement;return p&&p.closest('.six-tail')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
+    while(walker.nextNode()){
+      const n=walker.currentNode,len=n.textContent.length;
+      if(!startNode&&item.start<acc+len){startNode=n;startOff=item.start-acc;}
+      if(item.end<=acc+len){endNode=n;endOff=item.end-acc;break;}
+      acc+=len;
+    }
+    if(!startNode||!endNode) return null;
+    const rng=document.createRange();
+    rng.setStart(startNode,startOff);
+    rng.setEnd(endNode,endOff);
+    return rng;
+  }
+  function scrollRange(item){
+    const rng=zoneRange(item.start,item.end-item.start);
+    if(!rng) return false;
+    const r=rng.getBoundingClientRect(),v=paper.getBoundingClientRect();
+    if(!v.height) return false;
+    const space=Math.max(10,(paper.clientHeight-(r.bottom-r.top))*.42);
+    const top=clamp(paper.scrollTop+r.top-v.top-paper.clientTop-space,0,Math.max(0,paper.scrollHeight-paper.clientHeight));
+    paper.scrollTo({top,behavior:'instant'});
+    return true;
+  }
+  function paintReference(n,move=false){
+    const refs=pages[active]?.refs||[];
+    reference=refs.length?clamp(n,0,refs.length-1):-1;
+    const item=refs[reference];
+    $('concordance').hidden=false;
+    $('prevCitation').disabled=$('nextCitation').disabled=refs.length<2;
+    $('citationCount').disabled=!item;
+    $('citationCount').textContent=item?'引文 '+(reference+1)+' / '+refs.length:'本卡无匹配引文';
+    if(!item||!move) return;
+    clearHighlight();
+    if(item.start<0||item.end>source.length||item.end<=item.start) return;
+    if(follow&&markReference(item)){
+      selectedNodes=item.nodes.filter(node=>node.isConnected);
+      selectedNodes.forEach(node=>node.classList.add('selected'));
+    }
+    scrollRange(item);
+  }
+  function revealTab(index){
+    const tab=tabs[index],bar=$('tabs');
+    if(!tab) return;
+    const t=tab.getBoundingClientRect(),b=bar.getBoundingClientRect();
+    if(t.left<b.left||t.right>b.right){
+      bar.scrollLeft+=t.left-b.left-(b.width-t.width)/2;
+    }
+  }
+  function switchCard(index,move=follow){
+    if(!Number.isInteger(index)||!pages[index]) return;
+    if(index===active&&notes.firstElementChild===pages[index].el){revealTab(index);return;}
+    gesture=null;
+    clearHighlight();
+    active=index;
+    reference=-1;
+    tabs.forEach((tab,i)=>{
+      const current=i===index;
+      tab.setAttribute('aria-selected',String(current));
+      tab.tabIndex=current?0:-1;
+    });
+    const page=pages[index];
+    notes.setAttribute('aria-labelledby',tabs[index].id);
+    notes.removeAttribute('aria-label');
+    notes.replaceChildren(page.el);
+    page.el.scrollTop=0;
+    revealTab(index);
+    paintReference(0,move);
+  }
+  function cycleReference(delta){
+    const page=pages[active];
+    if(!page?.refs.length) return;
+    const n=(reference+delta+page.refs.length)%page.refs.length;
+    paintReference(n,true);
+    centerWithin(page.el,page.refs[n].nodes[0]);
+  }
+  $('prevCitation').onclick=()=>cycleReference(-1);
+  $('nextCitation').onclick=()=>cycleReference(1);
+  $('citationCount').onclick=()=>cycleReference(0);
+  $('follow').onclick=()=>{
+    follow=!follow;
+    $('follow').setAttribute('aria-checked',String(follow));
+    if(!follow) clearHighlight();
+    else if(reference!==-1) paintReference(reference,true);
+  };
+  notes.addEventListener('touchstart',e=>{
+    gesture=null;
+    if(e.touches.length!==1||active<0||drawerOpen) return;
+    const point=e.touches[0];
+    gesture={id:point.identifier,x:point.clientX,y:point.clientY,axis:'',index:active};
+  },{passive:true});
+  notes.addEventListener('touchmove',e=>{
+    if(!gesture) return;
+    if(e.touches.length!==1){gesture=null;return;}
+    const point=e.touches[0];
+    if(point.identifier!==gesture.id){gesture=null;return;}
+    const dx=point.clientX-gesture.x,dy=point.clientY-gesture.y;
+    const ax=Math.abs(dx),ay=Math.abs(dy);
+    if(!gesture.axis){
+      if(Math.max(ax,ay)<10) return;
+      if(ay>=ax){gesture=null;return;}
+      if(ax>ay*1.35) gesture.axis='x';
+      else return;
+    }
+    if(gesture.axis==='x'&&e.cancelable) e.preventDefault();
+  },{passive:false});
+  notes.addEventListener('touchend',e=>{
+    const start=gesture;
+    gesture=null;
+    if(!start||start.index!==active||e.touches.length||drawerOpen) return;
+    const point=Array.from(e.changedTouches).find(t=>t.identifier===start.id);
+    if(!point) return;
+    const dx=point.clientX-start.x,dy=point.clientY-start.y;
+    const threshold=clamp(notes.clientWidth*.12,38,68);
+    if(Math.abs(dx)<threshold||Math.abs(dx)<=Math.abs(dy)*1.45) return;
+    if(e.cancelable) e.preventDefault();
+    const next=active+(dx<0?1:-1);
+    if(next>=0&&next<pages.length) switchCard(next);
+  },{passive:false});
+  notes.addEventListener('touchcancel',()=>{gesture=null;},{passive:true});
+  function render(index){
+    clearHighlight();
+    gesture=null;
+    if(anchors[selected]) anchors[selected].removeAttribute('aria-current');
+    selected=index;
+    active=-1;
+    reference=-1;
+    pages=[];
+    source='';
+    lead.textContent='';
+    const book=books[index];
+    if(!book){
+      $('bookNo').hidden=true;
+      $('bookTitle').textContent='导语群岛';
+      $('bookTitle').removeAttribute('title');
+      $('wordCount').textContent='0 字';
+      $('position').replaceChildren();
+      $('concordance').hidden=false;
+      zwBook=null;
+      zwZone='导语';
+      zwCurStage=-1;
+      zwOffsets=[];
+      paperSwipe=null;
+      cardFooter.hidden=true;
+      $('zoneSwitch').hidden=true;
+      zwShelf.hidden=true;
+      shelf.hidden=false;
+      paintReference(-1,false);
+      $('prevBook').disabled=$('nextBook').disabled=true;
+      tabs.forEach(t=>{
+        t.disabled=true;
+        t.setAttribute('aria-selected','false');
+        t.tabIndex=-1;
+      });
+      notes.removeAttribute('aria-labelledby');
+      notes.setAttribute('aria-label','分析卡');
+      notes.replaceChildren(make('p','no-result','暂无收录'));
+      document.title='导语群岛 · 短篇小说导语研究站';
+      return;
+    }
+    if(anchors[index].hidden) clearSearch(false);
+    anchors[index].setAttribute('aria-current','page');
+    revealEntry();
+    $('bookNo').hidden=false;
+    $('bookNo').textContent=book.no;
+    $('bookTitle').textContent=book.title;
+    $('bookTitle').title=book.title;
+    $('position').replaceChildren(make('b','',pad(index+1)),make('i','','/'),make('span','',pad(books.length)));
+    $('position').setAttribute('aria-label','第 '+(index+1)+' 座，共 '+books.length+' 座');
+    $('prevBook').disabled=index===0;
+    $('nextBook').disabled=index===books.length-1;
+    $('prevBook').title=index>0?'上一座岛 · '+books[index-1].title:'已是第一座岛';
+    $('nextBook').title=index<books.length-1?'下一座岛 · '+books[index+1].title:'已是最后一座岛';
+    document.title=book.no+' · '+book.title+' — 导语群岛';
+    zwBook=book.zw?book:null;
+    zwZone='导语';
+    zwCurStage=-1;
+    zwOffsets=[];
+    paperSwipe=null;
+    cardFooter.hidden=false;
+    $('concordance').hidden=false;
+    zwStageEls=[];
+    zwShelfBook=null;
+    zwShelf.replaceChildren();
+    zwShelf.hidden=true;
+    shelf.hidden=false;
+    $('zoneSwitch').hidden=!zwBook;
+    $('zoneLead').classList.add('on');
+    $('zoneBody').classList.remove('on');
+    $('originalHeading').textContent='导语原文';
+    if(zwBook) buildZwShelf(book);
+    tabs.forEach(t=>{t.disabled=false;});
+    $('tabs').scrollLeft=0;
+    applyRoundCards(-1);
+  }
+  const zwShelf=$('zwShelf');
+  let zwStageEls=[],zwShelfBook=null,zwRows=[];
+  function readOriginalCard(book,i){
+    if(i<0) return {text:book.dy,caption:'导语',shared:''};
+    const raw=book.zw.dy;
+    let first=i,stop=i+1;
+    while(first>0&&zwOffsets[first]==null) first--;
+    while(stop<zwOffsets.length&&zwOffsets[stop]==null) stop++;
+    const start=zwOffsets[first]??0;
+    const end=zwOffsets[stop]??raw.length;
+    const name=zwRows[i]?.name||'';
+    const caption=zwOffsets.length>1?('正文 · 回合 '+(i+1)+(name?' · '+name:'')):'正文';
+    const shared=stop-first>1?'分界锚句缺失，回合 '+(first+1)+'–'+stop+' 共用此段原文':'';
+    return {text:raw.slice(start,end),caption,shared};
+  }
+  function applyRoundCards(i){
+    const book=books[selected];
+    if(!book||!Number.isInteger(i)||i< -1) return;
+    const body=i>=0;
+    if(body&&(!book.zw||book!==zwShelfBook||i>=zwOffsets.length)) return;
+    const keep=active<0?0:active;
+    paperSwipe=null;
+    gesture=null;
+    clearHighlight();
+    active=-1;
+    reference=-1;
+    zwCurStage=i;
+    zwZone=body?'正文':'导语';
+    const card=readOriginalCard(book,i);
+    source=card.text;
+    zwShelf.hidden=!body;
+    shelf.hidden=body;
+    $('zoneLead').classList.toggle('on',!body);
+    $('zoneBody').classList.toggle('on',body);
+    $('zoneLead').setAttribute('aria-pressed',String(!body));
+    $('zoneBody').setAttribute('aria-pressed',String(body));
+    $('originalHeading').textContent=body?(zwOffsets.length>1?'正文原文 · '+(i+1)+' / '+zwOffsets.length:'正文原文'):'导语原文';
+    $('originalHeading').title=card.caption+(card.shared?' · '+card.shared:'');
+    $('wordCount').textContent=Array.from(source.replace(/\s/g,'')).length+' 字';
+    cardFooter.hidden=false;
+    const count=book.zw?zwOffsets.length+1:1;
+    const hint=body?(i===0?'右滑返回导语 · 点顶部「导语」按钮亦可':'右滑上一回合 · 左滑下一回合'):(book.zw?'左滑进入正文':'');
+    cardFooter.replaceChildren(make('div','',card.caption+' · 完 · '+(i+2)+' / '+count));
+    if(card.shared) cardFooter.append(make('div','',card.shared));
+    if(hint&&!(body&&zwOffsets.length===1)) cardFooter.append(make('div','',hint));
+    paper.setAttribute('aria-label',card.caption+'原文'+(card.shared?'，'+card.shared:''));
+    if(sixMode) applySix();
+    else lead.textContent=source;
+    const lookup=buildLookup(source);
+    const cardSet=body?(book.zw.roundCards[i]?.cards||(i===0?book.zw.cards:readCards(null))):book.cards;
+    pages=names.map((name,idx)=>makeCard(book,name,idx,lookup,cardSet));
+    $('concordance').hidden=false;
+    switchCard(clamp(keep,0,pages.length-1),false);
+    zwStageEls.forEach((el,k)=>{
+      const current=body&&k===i;
+      el.classList.toggle('cur',current);
+      if(current) el.setAttribute('aria-current','page');
+      else el.removeAttribute('aria-current');
+    });
+    paper.scrollTo({top:0,left:0,behavior:'instant'});
+    if(body&&zwStageEls[i]) centerWithin(zwShelf,zwStageEls[i]);
+    else if(!body) revealEntry();
+  }
+  function setZone(z){
+    if(!zwBook||zwBook!==books[selected]||(z!=='导语'&&z!=='正文')) return;
+    applyRoundCards(z==='导语'?-1:0);
+  }
+  $('zoneLead').onclick=()=>setZone('导语');
+  $('zoneBody').onclick=()=>setZone('正文');
+  // 纵向滚动只负责阅读，不再通过 scroll 推断 zone 或重建分析卡。
+  function buildStageOffsets(zw){
+    const raw=zw.dy,base=0;
+    const skip=/[\s，。！？…、：；,.!?;:「」『』“”‘’—（）()·《》〈〉【】]/;
+    const offs=[];
+    let flat='';
+    for(let i=0;i<raw.length;i++){
+      if(!skip.test(raw[i])){flat+=raw[i];offs.push(base+i);}
+    }
+    let from=0;
+    return zw.stages.map(s=>{
+      const token=str(s.anchor).replace(/[\s，。！？…、：；,.!?;:「」『』“”‘’—（）()·《》〈〉【】]/g,'');
+      if(!token) return null;
+      let at=flat.indexOf(token,from);
+      if(at===-1&&token.length>8){
+        const prefix=token.slice(0,8);
+        const candidate=flat.indexOf(prefix,from);
+        if(candidate!==-1&&flat.indexOf(prefix,candidate+1)===-1) at=candidate;
+      }
+      if(at===-1) return null;
+      from=at+1;
+      return offs[at];
+    });
+  }
+  function buildZwShelf(book){
+    zwShelfBook=book;
+    zwShelf.replaceChildren();
+    zwStageEls=[];
+    const z=book.zw;
+    const count=Math.max(1,z.stages.length,z.roundCards.length);
+    zwRows=Array.from({length:count},(_,i)=>{
+      const stage=z.stages[i]||{};
+      return {no:stage.no??i+1,name:str(stage.name)||z.roundCards[i]?.name||'',anchor:str(stage.anchor)};
+    });
+    zwOffsets=buildStageOffsets({dy:z.dy,stages:zwRows});
+    zwOffsets[0]=0;
+    let last=0;
+    for(let i=1;i<zwOffsets.length;i++){
+      const at=zwOffsets[i];
+      if(!Number.isInteger(at)||at<=last||at>=z.dy.length) zwOffsets[i]=null;
+      else last=at;
+    }
+    const back=make('button','zw-back','← 导语 · 返回岛屿目录');
+    back.type='button';
+    back.onclick=()=>{
+      if(drawerOpen) toggleDrawer(false);
+      setZone('导语');
+    };
+    zwShelf.append(back);
+    zwRows.forEach((s,i)=>{
+      const a=make('a','entry');
+      a.href='#'+encodeURIComponent(book.no);
+      if(zwOffsets[i]==null) a.title='原文分界未匹配，本回合将显示相邻共享原文';
+      const nm=make('span','name',s.name||'回合 '+(i+1));
+      if(s.anchor) nm.append(make('span','zw-anchor',s.anchor.slice(0,18)));
+      a.append(make('span','number',str(s.no)),nm);
+      a.addEventListener('click',e=>{
+        if(e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey) return;
+        e.preventDefault();
+        if(drawerOpen) toggleDrawer(false);
+        jumpStage(i);
+      });
+      zwStageEls.push(a);
+      zwShelf.append(a);
+    });
+  }
+  function jumpStage(i){
+    if(!zwBook||zwBook!==books[selected]||!Number.isInteger(i)||i<0||i>=zwOffsets.length) return;
+    applyRoundCards(i);
+  }
+  function turnOriginal(delta){
+    if(drawerOpen||!zwBook||zwBook!==books[selected]||!zwOffsets.length) return false;
+    const current=zwZone==='导语'?-1:zwCurStage;
+    if(delta!==1&&delta!==-1) return false;
+    // 导语不可后退；正文第一回合不可通过手势或方向键返回导语。
+    if(delta<0&&current===0){applyRoundCards(-1);return true;}
+    if(delta<0&&current<0) return false;
+    const next=current+delta;
+    if(next<0||next>=zwOffsets.length) return false;
+    jumpStage(next);
+    return true;
+  }
+  paper.addEventListener('touchstart',e=>{
+    paperSwipe=null;
+    if(drawerOpen||!zwBook||e.touches.length!==1) return;
+    if(e.target.closest?.('button,a,input,textarea,select,[contenteditable=true]')) return;
+    const p=e.touches[0];
+    paperSwipe={id:p.identifier,x:p.clientX,y:p.clientY,axis:'',book:selected,stage:zwCurStage,top:paper.scrollTop};
+  },{passive:true});
+  paper.addEventListener('touchmove',e=>{
+    const g=paperSwipe;
+    if(!g) return;
+    if(e.touches.length!==1||drawerOpen){paperSwipe=null;return;}
+    const p=e.touches[0];
+    if(p.identifier!==g.id){paperSwipe=null;return;}
+    const ax=Math.abs(p.clientX-g.x),ay=Math.abs(p.clientY-g.y);
+    if(!g.axis){
+      if(Math.max(ax,ay)<12) return;
+      if(ay>=ax||Math.abs(paper.scrollTop-g.top)>6){paperSwipe=null;return;}
+      if(ax<=ay*1.8) return;
+      g.axis='x';
+    }
+    if(ay>=ax){paperSwipe=null;return;}
+    if(e.cancelable) e.preventDefault();
+  },{passive:false});
+  paper.addEventListener('touchend',e=>{
+    const g=paperSwipe;
+    paperSwipe=null;
+    if(!g||g.axis!=='x'||e.touches.length||drawerOpen||g.book!==selected||g.stage!==zwCurStage) return;
+    const p=Array.from(e.changedTouches).find(t=>t.identifier===g.id);
+    if(!p) return;
+    const dx=p.clientX-g.x,dy=p.clientY-g.y;
+    if(Math.abs(dx)<60||Math.abs(dx)<=Math.abs(dy)*1.8||Math.abs(paper.scrollTop-g.top)>8) return;
+    const sel=window.getSelection();
+    if(sel&&!sel.isCollapsed&&sel.containsNode(lead,true)) return;
+    if(e.cancelable) e.preventDefault();
+    turnOriginal(dx>0?-1:1);
+  },{passive:false});
+  paper.addEventListener('touchcancel',()=>{paperSwipe=null;},{passive:true});
+  paper.addEventListener('keydown',e=>{
+    if(e.target!==paper||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.repeat) return;
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft') return;
+    if(turnOriginal(e.key==='ArrowRight'?1:-1)) e.preventDefault();
+  });
+  function setZoom(value){
+    const oldHeight=lead.offsetHeight,ratio=oldHeight?paper.scrollTop/oldHeight:0;
+    zoom=clamp(value,-3,8);
+    document.documentElement.style.setProperty('--inc',zoom+'px');
+    $('smaller').disabled=zoom===-3;
+    $('larger').disabled=zoom===8;
+    if(oldHeight) paper.scrollTop=ratio*lead.offsetHeight;
+    try{localStorage.setItem('island-lead-zoom',String(zoom));}catch(e){}
+  }
+  $('smaller').onclick=()=>setZoom(zoom-1);
+  $('larger').onclick=()=>setZoom(zoom+1);
+  try{
+    const saved=Number(localStorage.getItem('island-lead-zoom'));
+    if(Number.isFinite(saved)) setZoom(saved);
+  }catch(e){}
+  const grip=$('grip'),spread=$('spread');
+  const ratios={wide:43,narrow:40};
+  let drag=null;
+  function layout(){
+    const vertical=stackedMedia.matches;
+    return {vertical,key:vertical?'narrow':'wide',min:vertical?30:37,max:vertical?63:53,base:vertical?40:43};
+  }
+  function setSplit(value){
+    const cfg=layout();
+    const ratio=clamp(value,cfg.min,cfg.max);
+    ratios[cfg.key]=ratio;
+    spread.style.setProperty('--share',ratio+'%');
+    grip.setAttribute('aria-orientation',cfg.vertical?'horizontal':'vertical');
+    grip.setAttribute('aria-valuemin',cfg.min);
+    grip.setAttribute('aria-valuemax',cfg.max);
+    grip.setAttribute('aria-valuenow',Math.round(ratio));
+    grip.setAttribute('aria-valuetext','原文占阅读区域的 '+Math.round(ratio)+'%');
+  }
+  function resetSplit(){setSplit(layout().base);}
+  grip.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!e.isPrimary) return;
+    gesture=null;
+    const cfg=layout();
+    drag={id:e.pointerId,position:cfg.vertical?e.clientY:e.clientX,ratio:ratios[cfg.key],vertical:cfg.vertical,size:cfg.vertical?spread.clientHeight:spread.clientWidth};
+    grip.setPointerCapture(e.pointerId);
+    document.body.classList.add('resizing');
+  });
+  grip.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id||!drag.size) return;
+    const pos=drag.vertical?e.clientY:e.clientX;
+    setSplit(drag.ratio+(pos-drag.position)*100/drag.size);
+  });
+  function finishDrag(){drag=null;document.body.classList.remove('resizing');}
+  grip.addEventListener('lostpointercapture',finishDrag);
+  grip.addEventListener('pointercancel',finishDrag);
+  grip.addEventListener('dblclick',resetSplit);
+  grip.addEventListener('keydown',e=>{
+    const cfg=layout();
+    const minus=cfg.vertical?'ArrowUp':'ArrowLeft';
+    const plus=cfg.vertical?'ArrowDown':'ArrowRight';
+    if(e.key===minus||e.key===plus){e.preventDefault();setSplit(ratios[cfg.key]+(e.key===plus?2:-2));}
+    else if(e.key==='Home'){e.preventDefault();setSplit(cfg.min);}
+    else if(e.key==='End'){e.preventDefault();setSplit(cfg.max);}
+    else if(e.key==='Enter'){e.preventDefault();resetSplit();}
+  });
+  stackedMedia.addEventListener('change',()=>{
+    finishDrag();
+    gesture=null;
+    setSplit(ratios[layout().key]);
+    if(active>=0) requestAnimationFrame(()=>revealTab(active));
+  });
+  setSplit(ratios[layout().key]);
+  toggleDrawer(false);
+  filterList();
+  route();
+})();
+</script>
+</body>
+</html>
