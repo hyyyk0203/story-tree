@@ -871,6 +871,19 @@ body.resizing{user-select:none;cursor:col-resize}
   }
   function sixBuild(){
     const book=books[selected];
+    // 单一数据源：优先从当前书的卡数据派生（与右侧七卡同源），SIXDATA 仅作旧书回退
+    if(book&&book.cards&&Array.isArray(book.cards['切入卡'])){
+      const cmap={'切入卡':'切入','困境卡':'困境','情绪策略卡':'情绪策略','预期循环卡':'预期构建','推杆卡':'推杆','叙事权回收卡':'叙事权回收'};
+      const out=[];
+      names.forEach(n=>{
+        const lb=cmap[n];if(!lb)return;
+        (book.cards[n]||[]).forEach(p=>{
+          let t=str(p[1]);const m=t.match(/^「([\s\S]*)」$/);if(m)t=m[1];
+          sixSents(t).forEach(s=>out.push([s,lb]));
+        });
+      });
+      if(out.length)return {cut:source.length,map:new Map(out.map(e=>[e[0].replace(/\s+/g,''),[e[1]]]))};
+    }
     const rec=book&&typeof SIXDATA!=='undefined'&&SIXDATA?.[book.no];
     if(!rec||!Array.isArray(rec['标注'])) return null;
     const cut=source.length;
