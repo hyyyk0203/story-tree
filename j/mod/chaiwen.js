@@ -1,18 +1,116 @@
 /* 拆文库模块 v6 —— 2026-12-15（张力边界回退+四角色底色）
    #/chaiwen = 书架 · #/chaiwen/aylg|ayjs = 单书拆解页
    v6变更（12-15 10:10）：单元边界=主导权切换逐行重筛（离港61单元·用户带教标准：一轮出招接招=一单元/主导换人即切/骨架链全元素不漏）；新增叙事模型区（模型名入库+骨架式+锚句·骨架词8词v1.1）；底色条目去横线 */
+window.goCw=function(){ go('#/chaiwen'); };
+window.goCwSJ=function(){ go('#/chaiwen/sj3'); };
 MOD.chaiwen = {
   esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); },
 
   async route(parts){
+    if(parts && parts[0]==='sj3') return this.sj3shelf();
+    if(parts && parts[0] && parts[0].indexOf('sj3-')===0) return this.sj3book(parts[0]);
     if(parts && parts[0]) return this.book(parts[0]);
     return this.shelf();
+  },
+
+  async sj3load(status){
+    if(window.SJ3_DATA && window.SJ3_DATA.length===10) return true;
+    window.SJ3_DATA=[];
+    var SRC=['https://hyyyk0203.github.io/story-tree/j/data/sj3/p','https://cdn.jsdelivr.net/gh/hyyyk0203/story-tree@main/j/data/sj3/p'];
+    var ok=0, jobs=[];
+    function fp(i){
+      return (async function(){
+        for(var t=0;t<2;t++){
+          for(var s2=0;s2<SRC.length;s2++){
+            try{
+              var ctl=new AbortController(); var tm=setTimeout(function(){ctl.abort()},12000);
+              var r=await fetch(SRC[s2]+(i<10?'0'+i:i)+'.js?t='+Date.now(),{signal:ctl.signal,cache:'no-store'});
+              clearTimeout(tm); if(!r.ok) throw new Error('http'+r.status);
+              (new Function(await r.text()))();
+              if(window.SJ3_DATA.length>=i){ ok++; if(status) status.textContent='数据加载 '+ok+'/10'; return true; }
+            }catch(e){}
+          }
+          await new Promise(function(res){setTimeout(res,800*(t+1))});
+        }
+        return false;
+      })();
+    }
+    for(var i=1;i<=10;i++) jobs.push(fp(i));
+    await Promise.all(jobs);
+    return window.SJ3_DATA.length===10;
+  },
+  sj3all(){
+    var B=[]; (window.SJ3_DATA||[]).forEach(function(seg){ B=B.concat(seg); });
+    B.sort(function(a,b){ return a.no<b.no?-1:1; });
+    return B;
+  },
+  async sj3shelf(){
+    showSection('拆文<em>库</em>', '三件卡 v3 · 100本 · 困境/切入/叙事权回收', async function(L, V){
+      L.innerHTML = '<div style="padding:6px 2px 2px">'
+        + '<div style="display:flex;gap:10px;margin-bottom:14px"><div onclick="goCw()" style="cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--gold);letter-spacing:2px;background:var(--card)">← 拆文库书架</div><div onclick="backHome()" style="cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--dim);letter-spacing:2px;background:var(--card)">⌂ 主页</div></div>'
+        + '<div id="sj3st" style="text-align:center;color:var(--gold);font-size:12px;padding:26px 0;letter-spacing:2px">数据加载 0/10</div>'
+        + '<div id="sj3grid" style="display:none;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px"></div></div>';
+      var ok = await MOD.chaiwen.sj3load(L.querySelector('#sj3st'));
+      var grid = L.querySelector('#sj3grid'); grid.style.display='grid';
+      if(!ok){ grid.innerHTML='<div style="color:#a66;padding:20px">数据加载失败，请刷新重试</div>'; return; }
+      L.querySelector('#sj3st').style.display='none';
+      grid.innerHTML = MOD.chaiwen.sj3all().map(function(x){
+        return '<div onclick="go(\'#/chaiwen/sj3-'+x.no+'\')" style="cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 10px">'
+          +'<div style="font-size:15px;font-weight:700;color:var(--gold);letter-spacing:1px">'+x.no+'</div>'
+          +'<div style="font-size:11.5px;line-height:1.7;color:var(--dim);margin-top:6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical">'+x.dy.split('\n')[0].slice(0,40)+'</div>'
+          +'<div style="font-size:10px;color:var(--tx3);margin-top:8px">回收 '+(x.回收&&x.回收.事件?x.回收.事件.length:0)+' 处</div></div>';
+      }).join('');
+      window.scrollTo(0,0);
+    });
+  },
+  sj3esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); },
+  sj3anchor(list){
+    return (list||[]).map(function(a){ return '<div style="font-size:13px;line-height:1.95;color:var(--paper);border-left:2px solid var(--gold)55;padding-left:10px;margin:0 0 6px">'+MOD.chaiwen.sj3esc(a)+'</div>'; }).join('');
+  },
+  sj3field(label,val){
+    if(!val) return '';
+    return '<div style="margin:0 0 10px"><div style="font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:3px">'+label+'</div><div style="font-size:13.5px;line-height:1.9;color:var(--paper)">'+MOD.chaiwen.sj3esc(val)+'</div></div>';
+  },
+  async sj3book(id){
+    var no=id.replace('sj3-','');
+    showSection('拆文<em>库</em>', '三件卡 v3 · '+no, async function(L, V){
+      L.innerHTML='<div id="sj3st2" style="text-align:center;color:var(--gold);font-size:12px;padding:26px 0">数据加载 0/10</div>';
+      var ok = await MOD.chaiwen.sj3load(L.querySelector('#sj3st2'));
+      if(!ok){ L.innerHTML='<div style="color:#a66;padding:20px">数据加载失败，请刷新重试</div>'; return; }
+      var x = MOD.chaiwen.sj3all().find(function(b){ return b.no===no; });
+      if(!x){ L.innerHTML='<div style="color:#a66;padding:20px">未找到 '+no+'</div>'; return; }
+      var g=x.困境||{}, q=x.切入||{}, r=x.回收||{}, C=MOD.chaiwen;
+      function sec(title,inner){ return '<div style="border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 14px;background:var(--card)"><div style="font-size:12px;color:var(--gold);letter-spacing:3px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:8px">'+title+'</div>'+inner+'</div>'; }
+      var evHtml=(r.事件||[]).map(function(e){
+        return '<div style="border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 10px">'
+          +'<div style="font-size:11px;color:var(--gold);margin-bottom:6px">'+C.sj3esc(e.ID||'')+'</div>'
+          +'<div style="margin-bottom:8px">'+C.sj3anchor(e.锚句||[])+'</div>'
+          +C.sj3field('回收详情',e.详情)+C.sj3field('收回了什么 R',e['收回了什么'])+C.sj3field('怎么收回的 M',e['怎么收回的'])+C.sj3field('技巧 T',e.技巧)+C.sj3field('公式',e.公式)+'</div>';
+      }).join('');
+      L.innerHTML='<div style="max-width:860px;margin:0 auto;padding:6px 2px 60px">'
+        +'<div style="display:flex;gap:10px;margin-bottom:14px"><div onclick="goCwSJ()" style="cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--gold);background:var(--card)">← 书架</div><div onclick="backHome()" style="cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--dim);background:var(--card)">⌂ 主页</div></div>'
+        +'<div style="font-size:22px;font-weight:700;color:var(--paper);letter-spacing:2px;margin-bottom:14px">'+C.sj3esc(x.no)+'</div>'
+        +sec('导语','<div style="font-size:13.5px;line-height:2.1;color:var(--paper)">'+C.sj3esc(x.dy).replace(/\n/g,'<br>')+'</div>')
+        +sec('困境卡 · T［A→B］','<div style="margin-bottom:10px"><div style="font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:3px">锚句</div>'+C.sj3anchor(g.锚句||[])+'</div>'
+          +C.sj3field('困境详情',g.详情)+C.sj3field('损失了什么 B（是什么）',g['损失了什么'])+C.sj3field('怎么损失的 A（怎么办）',g['怎么损失的'])+C.sj3field('技巧 T（怎么更好）',g.技巧)+C.sj3field('公式',g.公式))
+        +sec('切入卡 · P＋F','<div style="margin-bottom:10px"><div style="font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:3px">锚句</div>'+C.sj3anchor(q.锚句||[])+'</div>'
+          +C.sj3field('切入详情',q.详情)+C.sj3field('困境切口 P',q.切口)+C.sj3field('第一动 F',q.第一动)+C.sj3field('公式',q.公式))
+        +sec('叙事权回收卡 · T［M→R］ · '+(r.事件||[]).length+'处', evHtml||'<div style="color:var(--tx3)">本篇无独立回收事件</div>')
+        +'</div>';
+      window.scrollTo(0,0);
+    });
   },
 
   shelf(){
     const D = window.CHAIWEN;
     showSection('拆文<em>库</em>', '叙事模型入库 · 底色四角色 · 热点画面', (L, V) => {
       L.innerHTML = '<div style="padding:6px 2px 2px">'
+        + '<div style="display:flex;gap:10px;margin-bottom:14px"><div onclick="backHome()" style="cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--gold);letter-spacing:2px;background:var(--card)">⌂ 返回主页</div></div>'
+        + '<div style="cursor:pointer;border:1px solid var(--gold);border-radius:10px;background:var(--card);padding:14px 16px;margin-bottom:14px" onclick="goCwSJ()">'
+        + '<div style="position:absolute;right:16px;top:12px;font-size:12px;color:var(--tx3);letter-spacing:2px"></div>'
+        + '<div style="font-size:18px;letter-spacing:3px;color:var(--paper)">三件卡 v3 · 100本<span style="font-size:11px;color:var(--gold2);margin-left:10px">困境·切入·叙事权回收</span></div>'
+        + '<div style="font-size:12.5px;color:var(--dim);margin-top:9px;line-height:1.7">是什么 · 怎么办 · 怎么更好（技巧放大器）· 平级双视角 + 公式合成 · v3全量重标版</div>'
+        + '<div style="font-size:13px;color:var(--gold2);margin-top:11px">进入 →</div></div>'
         + '<div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;line-height:2;color:var(--dim)">'
         + '拆法：<span style="color:var(--gold)">单元</span>=张力输入→释放落点 · 每单元：<span style="color:var(--gold)">原文全铺</span>→<span style="color:var(--gold)">底色</span>（高位=卡点前给伤害·低位=承受伤害·载体=助高位·支援者=助低位）→<span style="color:var(--gold)">热点画面</span></div>'
         + D.books.map((b) => '<div style="cursor:pointer;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:14px 16px;position:relative" onclick="go(\'#/chaiwen/' + b.id + '\')">'

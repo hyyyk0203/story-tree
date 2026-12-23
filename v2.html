@@ -330,7 +330,7 @@ async function route(){
   let head = parts[0] || 'home';   // 12-03 09:41修：let（grid换名重赋——const版=Assignment to constant variable炸全路由=dbt/树全不渲的真根）
   if(head === 'home'){ showHome(); return; }
   if(head === 'books'){ head = 'books12'; }
-if(head === 'dbt' || head === 'tree' || head === 'grid' || head === 'yq' || head === 'yq20' || head === 'wt' || head === 'sys' || head === 'repo' || head === 'ciyuan'){ location.hash = '#/home'; return; }   // 13.4大扫除（用户12-07 22:19授权）：节拍树grid/循环库wt/预期构建yq全套下线——死路由统一归home
+   // 13.4大扫除（用户12-07 22:19授权）：节拍树grid/循环库wt/预期构建yq全套下线——死路由统一归home
   if(!MOD[head]){ try{ await loadMod(head); }catch(e){ if(!MOD[head]){          // 12-06 01:55修：竞速另一路已注册成功=不报失败（假警报根治）
       try{ await new Promise(r => setTimeout(r, 1500)); await loadMod(head); }  // 12-06 01:30修：一次竞速败≠判死——静等1.5s自动重试一轮再报
       catch(e2){ return; } } } }
@@ -363,7 +363,6 @@ function buildHome(){                          // 12-17七卷书封改版：canv
     ['典籍书库','CLASSICS','学习讲故事的经典书籍 · txt/PDF在线读 · EPUB建设位', '书架已立·待首批藏书', 'books12', 3, '#f5e4bf'],
     ['导语分析','OPENINGS','全书卡 · 一本导语＝一张卡 · 账/图/笔三层 · 流量池', '六库在线', '~quanshu.html', 4, '#f5dfb1'],
     ['体系刊物','JOURNAL','叙事账本体系 · 科研论文规格 · 刊架', '01创刊号/02导语/03流量池/04心跳模型', 'cards', 1, '#173c36'],
-    ['三件卡','SANJIAN','困境·切入·叙事权回收 v3 · 100本 · 平级双视角+公式合成', '全量v3在线', 'sj3', 2, '#3c2a30'],
 
   ];
   const no = (i) => '0' + (i + 1);
