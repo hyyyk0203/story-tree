@@ -13,8 +13,13 @@ MOD.chaiwen = {
     return this.shelf();
   },
 
+  _sj3Ready:false,
+  _sj3Pending:null,
   async sj3load(status){
-    if(window.SJ3_DATA && window.SJ3_DATA.length===10) return true;
+    if(this._sj3Ready && window.SJ3_DATA && window.SJ3_DATA.length===10) return true;   // 13.83修：内存缓存命中
+    if(this._sj3Pending) return this._sj3Pending;   // 13.83修：请求合并
+    this._sj3Pending=(async()=>{
+    try{
     window.SJ3_DATA=[];
     var SRC=['https://hyyyk0203.github.io/story-tree/j/data/sj3/p','https://cdn.jsdelivr.net/gh/hyyyk0203/story-tree@main/j/data/sj3/p'];
     var ok=0, jobs=[];
@@ -37,7 +42,11 @@ MOD.chaiwen = {
     }
     for(var i=1;i<=10;i++) jobs.push(fp(i));
     await Promise.all(jobs);
+    this._sj3Ready = window.SJ3_DATA.length===10;
     return window.SJ3_DATA.length===10;
+    }catch(e){ this._sj3Ready=false; return false; }
+    finally{ this._sj3Pending=null; }
+    })();
   },
   sj3all(){
     var B=[]; (window.SJ3_DATA||[]).forEach(function(seg){ B=B.concat(seg); });
@@ -50,8 +59,10 @@ MOD.chaiwen = {
         + '<div style="display:flex;gap:10px;margin-bottom:14px"><div onclick="goCw()" style="cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--gold);letter-spacing:2px;background:var(--card)">← 拆文库书架</div><div onclick="backHome()" style="cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--dim);letter-spacing:2px;background:var(--card)">⌂ 主页</div></div>'
         + '<div id="sj3st" style="text-align:center;color:var(--gold);font-size:12px;padding:26px 0;letter-spacing:2px">数据加载 0/10</div>'
         + '<div id="sj3grid" style="display:none;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px"></div></div>';
+      var grid = L.querySelector('#sj3grid');
       var ok = await MOD.chaiwen.sj3load(L.querySelector('#sj3st'));
-      var grid = L.querySelector('#sj3grid'); grid.style.display='grid';
+      if(!L.isConnected) return;   // 13.83修：等待期间已退出=过期渲染
+      grid.style.display='grid';
       if(!ok){ grid.innerHTML='<div style="color:#a66;padding:20px">数据加载失败，请刷新重试</div>'; return; }
       L.querySelector('#sj3st').style.display='none';
       grid.innerHTML = MOD.chaiwen.sj3all().map(function(x){
@@ -76,6 +87,7 @@ MOD.chaiwen = {
     showSection('拆文<em>库</em>', '三件卡 v3 · '+no, async function(L, V){
       L.innerHTML='<div id="sj3st2" style="text-align:center;color:var(--gold);font-size:12px;padding:26px 0">数据加载 0/10</div>';
       var ok = await MOD.chaiwen.sj3load(L.querySelector('#sj3st2'));
+      if(!L.isConnected) return;   // 13.83修：等待期间已退出=过期渲染
       if(!ok){ L.innerHTML='<div style="color:#a66;padding:20px">数据加载失败，请刷新重试</div>'; return; }
       var x = MOD.chaiwen.sj3all().find(function(b){ return b.no===no; });
       if(!x){ L.innerHTML='<div style="color:#a66;padding:20px">未找到 '+no+'</div>'; return; }

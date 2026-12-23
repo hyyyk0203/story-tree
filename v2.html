@@ -335,7 +335,9 @@ async function route(){
       try{ await new Promise(r => setTimeout(r, 1500)); await loadMod(head); }  // 12-06 01:30修：一次竞速败≠判死——静等1.5s自动重试一轮再报
       catch(e2){ return; } } } }
    // 12-06 02:45用户拍板：删'模块加载失败'toast（能正常进=静默重试——删内层if后括号5→4）
-  if(MOD[head] && MOD[head].route) await MOD[head].route(parts.slice(1), IX);   // 12-03 09:41修闪根：await渲染完成——route返回时渲染已毕，回位scroll与渲染同帧paint（无先顶再闪跳）
+  const __h0=location.hash;   // 13.83修（GPT诊断bug1）：路由期间hash漂移检测
+  if(MOD[head] && MOD[head].route) await MOD[head].route(parts.slice(1), IX);
+  if(location.hash!==__h0) return;   // 13.83修：模块加载/渲染期间用户已退出（hash变更）=过期路由，禁止继续回写DOM   // 12-03 09:41修闪根：await渲染完成——route返回时渲染已毕，回位scroll与渲染同帧paint（无先顶再闪跳）
   if(window.__sc !== null && window.__sc !== undefined){ scrollTo(0, window.__sc); window.__sc = null; }   // 渲染完同帧回原位（用户报'返回先顶再闪'的真根=渲染完才延时跳）
 }
 function homeStamp(){ return (IX ? ['scan','lib','cards'].map(k => (IX[k] && IX[k].length) || 0).join('.') : '') + '|' + VER; }
@@ -441,8 +443,7 @@ async function boot(){
   // 12-17刷新提速（用户令：刷新卡空白要修）：IX缓存优先秒渲——校验后台化,不再阻塞首屏
   await loadIndexFast();
   route();                                       // 直渲当前hash页（12-03 09:12修：此前先渲主页再跳=每次刷新闪一下主页）
-  warmMods();                                    // 进站预热（12-03 01:46弱网实测0.1KB/s——模块提前后台竞速进内存）
-  warmData();                                    // wt数据同步后台预拉（12-06 02:45卡顿修）
+  // 13.83修：warmMods/warmData进站全量预热取消（GPT诊断bug2第一根因）——模块按需loadMod自行拉取
   try{ history.pushState({sn:1}, '', location.href); }catch(e){}   // 12-17返回哨兵（用户令：首页也要按两次返回才退出网站）
   refreshIx();                                   // 后台：ver协商+ix比对,变了重渲（不阻塞首屏）
   checkWtver();
