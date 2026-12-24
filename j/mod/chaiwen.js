@@ -218,7 +218,8 @@ MOD.chaiwen = {
       L.innerHTML='<div style="max-width:860px;margin:0 auto;padding:6px 2px 60px">'
         +'<div style="display:flex;gap:10px;margin-bottom:14px"><div onclick="goCwSJ6()" style="cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--gold);background:var(--card)">← 书架</div><div onclick="backHome()" style="cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--dim);background:var(--card)">⌂ 主页</div></div>'
         +'<div style="font-size:22px;font-weight:700;color:var(--paper);letter-spacing:2px;margin-bottom:14px">'+C.sj3esc(x.no)+'《'+C.sj3esc(x.t)+'》</div>'
-        +(x.model?sec('叙事模型 · 六环组合逻辑','<div style="font-size:13.5px;line-height:2;color:#e8d9b0">'+C.sj3esc(x.model)+'</div>'):'')
+      +(x.mm?sec('模型卡 · '+C.sj3esc(x.mm.main)+(x.mm.sub&&x.mm.sub!=='—'?' <span style="font-size:11px;color:var(--tx3)">副：'+C.sj3esc(x.mm.sub)+'</span>':''),        '<div style="font-size:13px;line-height:2;color:#e8d9b0;margin-bottom:8px"><b style="color:var(--gold)">判定依据：</b>'+C.sj3esc(x.mm.why)+'</div>'
+        +(x.model?'<div style="font-size:13.5px;line-height:2;color:var(--paper)"><b style="color:var(--gold)">六环组合逻辑：</b>'+C.sj3esc(x.model)+'</div>':'')):'')
         +sec('导语','<div style="font-size:13.5px;line-height:2.1;color:var(--paper)">'+C.sj3esc(x.dy).replace(/\n/g,'<br>')+'</div>')
         +body+'</div>';
       window.scrollTo(0,0);
