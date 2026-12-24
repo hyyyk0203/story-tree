@@ -107,25 +107,71 @@ MOD.chaiwen = {
       window.scrollTo(0,0);
     });
   },
+  sj6paint(x){
+    var CL={'切入':'#2f6fd0','困境':'#c62828','推杆':'#d97a1a','预期循环':'#7a4fc9','情绪策略':'#b89000','叙事权回收':'#2e7d46'};
+    var dy=x.dy||'';
+    var marks=[];
+    ['困境','切入','情绪策略','预期循环','推杆','叙事权回收'].forEach(function(rn){
+      var r=(x.rings&&x.rings[rn])||{};
+      (r.锚句||[]).forEach(function(q){
+        var i=dy.indexOf(q);
+        if(i>=0) marks.push({s:i,e:i+q.length,rn:rn});
+      });
+    });
+    marks.sort(function(a,b){return a.s-b.s||b.e-a.e});
+    var out='',pos=0;
+    marks.forEach(function(m){
+      if(m.s<pos) return;
+      out+=MOD.chaiwen.sj3esc(dy.slice(pos,m.s));
+      out+='<span class="sj6mk" data-rn="'+m.rn+'" style="border-radius:3px;padding:0 2px;cursor:pointer" onclick="MOD.chaiwen.sj6flash(this)">'+MOD.chaiwen.sj3esc(dy.slice(m.s,m.e))+'</span>';
+      pos=m.e;
+    });
+    out+=MOD.chaiwen.sj3esc(dy.slice(pos));
+    return out;
+  },
+  sj6view(btn){
+    var w=document.getElementById('sj6dywrap'),lg=document.getElementById('sj6legend');
+    var on=w.classList.toggle('v6on');
+    if(lg) lg.style.display=on?'flex':'none';
+    if(on){
+      w.querySelectorAll('.sj6mk').forEach(function(el){ el.style.background=({'切入':'#2f6fd0','困境':'#c62828','推杆':'#d97a1a','预期循环':'#7a4fc9','情绪策略':'#b89000','叙事权回收':'#2e7d46'})[el.getAttribute('data-rn')]; el.style.color='#fff'; });
+      btn.textContent='◐ 退出全览';
+    }else{
+      w.querySelectorAll('.sj6mk').forEach(function(el){ el.style.background=''; el.style.color=''; });
+      btn.textContent='◐ 六件套全览';
+    }
+  },
+  sj6flash(el){
+    document.querySelectorAll('.sj6mk.sj6hit').forEach(function(e){e.classList.remove('sj6hit');e.style.outline='';});
+    el.classList.add('sj6hit'); el.style.outline='2px solid #d4a94e';
+    el.scrollIntoView({behavior:'smooth',block:'center'});
+    setTimeout(function(){ el.style.outline=''; el.classList.remove('sj6hit'); },2200);
+  },
   sj6render(L,x){
     var C=MOD.chaiwen;
     function sec(title,inner){ return '<div style="border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 14px;background:var(--card)"><div style="font-size:12px;color:var(--gold);letter-spacing:3px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:8px">'+title+'</div>'+inner+'</div>'; }
+    function anchor(list){ return (list||[]).map(function(a){ return '<div style="font-size:13px;line-height:1.95;color:var(--paper);border-left:2px solid var(--gold);padding-left:10px;margin:0 0 6px">'+C.sj3esc(a)+'</div>'; }).join(''); }
+    function field(label,val){ return val?'<div style="margin:0 0 10px"><div style="font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:3px">'+label+'</div><div style="font-size:13.5px;line-height:1.9;color:var(--paper)">'+C.sj3esc(val)+'</div></div>':''; }
     var RINGS=['困境','切入','情绪策略','预期循环','推杆','叙事权回收'];
     var body='';
     RINGS.forEach(function(rn){
-      var rows=(x.loops&&x.loops[rn])||[]; if(!rows.length) return;
-      body+=sec(rn+'卡', rows.map(function(r){
-        var parts=String(r[1]).split('。原句：');
-        var q=parts[1]?'<div style="font-size:12px;color:#9fb4d0;font-style:italic;margin-top:4px">原句：'+C.sj3esc(parts[1].replace(/。$/,''))+'</div>':'';
-        return '<div style="margin-bottom:12px"><div style="font-size:12px;color:var(--gold);margin-bottom:3px">'+C.sj3esc(r[0])+'</div>'
-          +'<div style="font-size:13.5px;line-height:1.95;color:var(--paper)">'+C.sj3esc(parts[0])+'</div>'+q+'</div>';
-      }).join(''));
+      var r=(x.rings&&x.rings[rn]); if(!r) return;
+      body+=sec(rn+'卡',
+        (r.锚句&&r.锚句.length?'<div style="margin-bottom:12px"><div style="font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:5px">锚句</div>'+anchor(r.锚句)+'</div>':'')
+        +field('是什么 · 分类',r.是什么)+field('怎么做的',r.怎么做的)+field('怎么更好 · 技巧',r.怎么更好)
+        +(r.公式?'<div style="border-top:1px dashed var(--line);padding-top:10px"><div style="font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:3px">公式</div><div style="font-size:13px;color:#e8d9b0;letter-spacing:1px">'+C.sj3esc(r.公式)+'</div></div>':''));
     });
     L.innerHTML='<div style="max-width:860px;margin:0 auto;padding:6px 2px 60px">'
       +'<div style="display:flex;gap:10px;margin-bottom:14px"><div onclick="goCwSJ()" style="cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--gold);background:var(--card)">← 书架</div><div onclick="backHome()" style="cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--dim);background:var(--card)">⌂ 主页</div></div>'
-      +'<div style="font-size:22px;font-weight:700;color:var(--paper);letter-spacing:2px;margin-bottom:14px">'+C.sj3esc(x.no)+'《'+C.sj3esc(x.t)+'》</div>'
-      +(x.model?sec('叙事模型 · 六环组合逻辑','<div style="font-size:13.5px;line-height:2;color:#e8d9b0">'+C.sj3esc(x.model)+'</div>'):'')
-      +sec('导语','<div style="font-size:13.5px;line-height:2.1;color:var(--paper)">'+C.sj3esc(x.dy).replace(/\n/g,'<br>')+'</div>')
+      +'<div style="font-size:22px;font-weight:700;color:var(--paper);letter-spacing:2px;margin-bottom:4px">'+C.sj3esc(x.no)+'《'+C.sj3esc(x.t)+'》</div>'
+      +(x.mm?'<div style="font-size:12px;color:var(--tx3);margin-bottom:14px">'+C.sj3esc(x.mm.main)+(x.mm.sub&&x.mm.sub!=='—'?' · 副：'+C.sj3esc(x.mm.sub):'')+'</div>':'')
+      +(x.mm?sec('模型卡 · '+C.sj3esc(x.mm.main),'<div style="font-size:13px;line-height:2;color:#e8d9b0;margin-bottom:8px"><b style="color:var(--gold)">判定依据：</b>'+C.sj3esc(x.mm.why)+'</div>'+(x.model?'<div style="font-size:13.5px;line-height:2;color:var(--paper)"><b style="color:var(--gold)">六环组合逻辑：</b>'+C.sj3esc(x.model)+'</div>':'')):'')
+      +'<div style="display:flex;gap:10px;align-items:center;margin:0 0 10px"><div onclick="MOD.chaiwen.sj6view(this)" style="cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:7px 14px;font-size:12px;color:var(--gold);letter-spacing:2px;background:var(--card)">◐ 六件套全览</div>'
+      +'<div id="sj6legend" style="display:none;flex-wrap:wrap;gap:6px;font-size:11px">'
+      +['切入|#2f6fd0','困境|#c62828','推杆|#d97a1a','预期循环|#7a4fc9','情绪策略|#b89000','叙事权回收|#2e7d46'].map(function(a){var t=a.split('|');return '<span style="display:inline-flex;align-items:center;gap:4px;color:var(--dim)"><i style="width:10px;height:10px;border-radius:2px;background:'+t[1]+';display:inline-block"></i>'+t[0]+'</span>'}).join('')+'</div></div>'
+      +'<div id="sj6dywrap" style="border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 14px;background:#f5eeda;font-size:13.5px;line-height:2.1;color:#2a2418">'
+      +C.sj6paint(x)
+      +'</div>'
       +body+'</div>';
     window.scrollTo(0,0);
   },
