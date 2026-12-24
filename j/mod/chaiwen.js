@@ -3,12 +3,15 @@
    v6变更（12-15 10:10）：单元边界=主导权切换逐行重筛（离港61单元·用户带教标准：一轮出招接招=一单元/主导换人即切/骨架链全元素不漏）；新增叙事模型区（模型名入库+骨架式+锚句·骨架词8词v1.1）；底色条目去横线 */
 window.goCw=function(){ go('#/chaiwen'); };
 window.goCwSJ=function(){ go('#/chaiwen/sj3'); };
+window.goCwSJ6=function(){ go('#/chaiwen/sj6'); };
 MOD.chaiwen = {
   esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); },
 
   async route(parts){
     if(parts && parts[0]==='sj3') return this.sj3shelf();
     if(parts && parts[0] && parts[0].indexOf('sj3-')===0) return this.sj3book(parts[0]);
+    if(parts && parts[0]==='sj6') return this.sj6shelf();
+    if(parts && parts[0] && parts[0].indexOf('sj6-')===0) return this.sj6book(parts[0]);
     if(parts && parts[0]) return this.book(parts[0]);
     return this.shelf();
   },
@@ -113,6 +116,100 @@ MOD.chaiwen = {
     });
   },
 
+  _sj6Ready:false,
+  _sj6Pending:null,
+  async sj6load(status){
+    if(this._sj6Ready && window.SJ6_DATA && window.SJ6_DATA.length===10) return true;
+    if(this._sj6Pending) return this._sj6Pending;
+    this._sj6Pending=(async()=>{
+    try{
+    window.SJ6_DATA=[];
+    var SRC=['https://hyyyk0203.github.io/story-tree/j/data/sj6/p','https://cdn.jsdelivr.net/gh/hyyyk0203/story-tree@main/j/data/sj6/p'];
+    var ok=0, jobs=[];
+    function fp(i){
+      return (async function(){
+        for(var t=0;t<2;t++){
+          for(var s2=0;s2<SRC.length;s2++){
+            try{
+              var ctl=new AbortController(); var tm=setTimeout(function(){ctl.abort()},12000);
+              var r=await fetch(SRC[s2]+(i<10?'0'+i:i)+'.js?t='+Date.now(),{signal:ctl.signal,cache:'no-store'});
+              clearTimeout(tm); if(!r.ok) throw new Error('http'+r.status);
+              (new Function(await r.text()))();
+              if(window.SJ6_DATA.length>=i){ ok++; if(status) status.textContent='数据加载 '+ok+'/10'; return true; }
+            }catch(e){}
+          }
+          await new Promise(function(res){setTimeout(res,800*(t+1))});
+        }
+        return false;
+      })();
+    }
+    for(var i=1;i<=10;i++) jobs.push(fp(i));
+    await Promise.all(jobs);
+    this._sj6Ready = window.SJ6_DATA.length===10;
+    return window.SJ6_DATA.length===10;
+    }catch(e){ this._sj6Ready=false; return false; }
+    finally{ this._sj6Pending=null; }
+    })();
+  },
+  sj6all(){
+    var B=[]; (window.SJ6_DATA||[]).forEach(function(seg){ B=B.concat(seg); });
+    B.sort(function(a,b){ return a.no<b.no?-1:1; });
+    return B;
+  },
+  async sj6shelf(){
+    showSection('拆文<em>库</em>', '六环库 v1 · 100本 · 六环三级拆解', async function(L, V){
+      L.innerHTML = '<div style="padding:6px 2px 2px">'
+        + '<div style="display:flex;gap:10px;margin-bottom:14px"><div onclick="goCw()" style="cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--gold);letter-spacing:2px;background:var(--card)">← 拆文库书架</div><div onclick="backHome()" style="cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--dim);letter-spacing:2px;background:var(--card)">⌂ 主页</div></div>'
+        + '<div id="sj6st" style="text-align:center;color:var(--gold);font-size:12px;padding:26px 0;letter-spacing:2px">数据加载 0/10</div>'
+        + '<div id="sj6grid" style="display:none;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px"></div></div>';
+      V.style.display='none';
+      var ok = await MOD.chaiwen.sj6load(L.querySelector('#sj6st'));
+      if(!L.isConnected) return;
+      if(!ok){ var st=L.querySelector('#sj6st'); if(st){ st.textContent='数据加载失败，请刷新重试'; st.style.color='#a66'; } return; }
+      var C=MOD.chaiwen;
+      L.querySelector('#sj6st').style.display='none';
+      var g=L.querySelector('#sj6grid'); g.style.display='grid';
+      g.innerHTML = C.sj6all().map(function(x){
+        return '<div onclick="go(\'#/chaiwen/sj6-'+x.no+'\')" style="cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 10px">'
+          +'<div style="font-size:11px;color:var(--gold);letter-spacing:1px">'+C.sj3esc(x.no)+'</div>'
+          +'<div style="font-size:13.5px;color:var(--paper);margin-top:4px;line-height:1.5">'+C.sj3esc(x.t)+'</div>'
+          +'<div style="font-size:11px;color:var(--tx3);margin-top:6px">六环三级·'+(x.loops?(Object.keys(x.loops).length):0)+'环</div></div>';
+      }).join('');
+      window.scrollTo(0,0);
+    });
+  },
+  async sj6book(id){
+    var no=id.replace('sj6-','');
+    showSection('拆文<em>库</em>', '六环库 v1 · '+no, async function(L, V){
+      L.innerHTML='<div id="sj6st2" style="text-align:center;color:var(--gold);font-size:12px;padding:26px 0">数据加载 0/10</div>';
+      V.style.display='none';
+      var ok = await MOD.chaiwen.sj6load(L.querySelector('#sj6st2'));
+      if(!L.isConnected) return;
+      if(!ok){ L.innerHTML='<div style="color:#a66;padding:20px">数据加载失败，请刷新重试</div>'; return; }
+      var x = MOD.chaiwen.sj6all().find(function(b){ return b.no===no; });
+      if(!x){ L.innerHTML='<div style="color:#a66;padding:20px">未找到 '+no+'</div>'; return; }
+      var C=MOD.chaiwen;
+      function sec(title,inner){ return '<div style="border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 14px;background:var(--card)"><div style="font-size:12px;color:var(--gold);letter-spacing:3px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:8px">'+title+'</div>'+inner+'</div>'; }
+      var RINGS=['困境','切入','情绪策略','预期循环','推杆','叙事权回收'];
+      var body='';
+      RINGS.forEach(function(rn){
+        var rows=(x.loops&&x.loops[rn])||[]; if(!rows.length) return;
+        body+=sec(rn+'环', rows.map(function(r){
+          var parts=String(r[1]).split('。原句：');
+          var q=parts[1]?'<div style="font-size:12px;color:#9fb4d0;font-style:italic;margin-top:4px">原句：'+C.sj3esc(parts[1].replace(/。$/,''))+'</div>':'';
+          return '<div style="margin-bottom:12px"><div style="font-size:12px;color:var(--gold);margin-bottom:3px">'+C.sj3esc(r[0])+'</div>'
+            +'<div style="font-size:13.5px;line-height:1.95;color:var(--paper)">'+C.sj3esc(parts[0])+'</div>'+q+'</div>';
+        }).join(''));
+      });
+      L.innerHTML='<div style="max-width:860px;margin:0 auto;padding:6px 2px 60px">'
+        +'<div style="display:flex;gap:10px;margin-bottom:14px"><div onclick="goCwSJ6()" style="cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--gold);background:var(--card)">← 书架</div><div onclick="backHome()" style="cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--dim);background:var(--card)">⌂ 主页</div></div>'
+        +'<div style="font-size:22px;font-weight:700;color:var(--paper);letter-spacing:2px;margin-bottom:14px">'+C.sj3esc(x.no)+'《'+C.sj3esc(x.t)+'》</div>'
+        +(x.model?sec('叙事模型 · 六环组合逻辑','<div style="font-size:13.5px;line-height:2;color:#e8d9b0">'+C.sj3esc(x.model)+'</div>'):'')
+        +sec('导语','<div style="font-size:13.5px;line-height:2.1;color:var(--paper)">'+C.sj3esc(x.dy).replace(/\n/g,'<br>')+'</div>')
+        +body+'</div>';
+      window.scrollTo(0,0);
+    });
+  },
   shelf(){
     const D = window.CHAIWEN;
     showSection('拆文<em>库</em>', '叙事模型入库 · 底色四角色 · 热点画面', (L, V) => {
@@ -122,6 +219,10 @@ MOD.chaiwen = {
         + '<div style="position:absolute;right:16px;top:12px;font-size:12px;color:var(--tx3);letter-spacing:2px"></div>'
         + '<div style="font-size:18px;letter-spacing:3px;color:var(--paper)">三件卡 v3 · 100本<span style="font-size:11px;color:var(--gold2);margin-left:10px">困境·切入·叙事权回收</span></div>'
         + '<div style="font-size:12.5px;color:var(--dim);margin-top:9px;line-height:1.7">是什么 · 怎么办 · 怎么更好（技巧放大器）· 平级双视角 + 公式合成 · v3全量重标版</div>'
+        + '<div style="font-size:13px;color:var(--gold2);margin-top:11px">进入 →</div></div>'
+        + '<div style="cursor:pointer;border:1px solid var(--gold);border-radius:10px;background:var(--card);padding:14px 16px;margin-bottom:14px" onclick="goCwSJ6()">'
+        + '<div style="font-size:18px;letter-spacing:3px;color:var(--paper)">六环库 v1 · 100本<span style="font-size:11px;color:var(--gold2);margin-left:10px">困境·切入·情绪策略·预期循环·推杆·叙事权回收</span></div>'
+        + '<div style="font-size:12.5px;color:var(--dim);margin-top:9px;line-height:1.7">六环三级拆解（是什么·怎么做的·怎么更好）每环带原句证据 · 每本附叙事模型链</div>'
         + '<div style="font-size:13px;color:var(--gold2);margin-top:11px">进入 →</div></div>'
         + '<div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;line-height:2;color:var(--dim)">'
         + '拆法：<span style="color:var(--gold)">单元</span>=张力输入→释放落点 · 每单元：<span style="color:var(--gold)">原文全铺</span>→<span style="color:var(--gold)">底色</span>（高位=卡点前给伤害·低位=承受伤害·载体=助高位·支援者=助低位）→<span style="color:var(--gold)">热点画面</span></div>'
