@@ -871,7 +871,7 @@ body.resizing{user-select:none;cursor:col-resize}
   function fineSents(raw){
     const arr=sixSents(raw);
     const parts=[];
-    arr.forEach(s=>s.split(/(?<=[，；：,;:])/).forEach(p=>{const tr=p.trim();if(tr)parts.push(tr)}));
+    arr.forEach(s=>splitKeep(s,/([，；：,;:])/).forEach(p=>{const tr=p.trim();if(tr)parts.push(tr)}));
     const out=[];
     for(const p of parts){
       if(out.length&&/^[”’」』"']+$/.test(p)){out[out.length-1]+=p;continue}
@@ -879,9 +879,17 @@ body.resizing{user-select:none;cursor:col-resize}
     }
     return out;
   }
+  function splitKeep(s,re){
+    const segs=s.split(re),out=[];
+    for(let i=0;i<segs.length;i+=2){
+      const body=segs[i]+(segs[i+1]||'');
+      if(body)out.push(body);
+    }
+    return out;
+  }
   function sixSents(raw){
     const parts=[];
-    raw.split(/\n+/).forEach(l=>l.split(/(?<=[。！？…])/).forEach(p=>{const t=p.trim();if(t)parts.push(t);}));
+    raw.split(/\n+/).forEach(l=>splitKeep(l,/([。！？…])/).forEach(p=>{const t=p.trim();if(t)parts.push(t);}));
     const out=[];
     for(const p of parts){
       if(out.length&&/^[”’」』"']+$/.test(p)) out[out.length-1]+=p;
