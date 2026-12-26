@@ -363,7 +363,7 @@ body.resizing{user-select:none;cursor:col-resize}
     btn.setAttribute('aria-controls','notes');
     btn.setAttribute('aria-selected','false');
     btn.tabIndex=i===0?0:-1;
-    btn.addEventListener('click',()=>switchCard(i));
+    btn.addEventListener('click',()=>{const p=visIdx.indexOf(i);switchCard(p<0?0:p);});
     $('tabs').append(btn);
     return btn;
   });
@@ -379,7 +379,7 @@ body.resizing{user-select:none;cursor:col-resize}
     else if(e.key==='End') next=visIdx[visIdx.length-1]??tabs.length-1;
     else return;
     e.preventDefault();
-    switchCard(next);
+    switchCard(visIdx.indexOf(next)<0?0:visIdx.indexOf(next));
     tabs[next].focus({preventScroll:true});
   });
   const listFragment=document.createDocumentFragment();
