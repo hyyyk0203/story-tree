@@ -318,7 +318,7 @@ body.resizing{user-select:none;cursor:col-resize}
     if(CONTENTS[no]){ $('zoneCnt').hidden=false; if(pendingCnt&&books[selected]===book){cntMode=true;pendingCnt=false;} if(cntMode) applyRoundCards(zwZone==='导语'?-1:Math.max(zwCurStage,0)); return; }
     if(CONTENTS['_'+no]==='loading') return;
     CONTENTS['_'+no]='loading';
-    fetch('j/data/content/'+encodeURIComponent(no)+'.json').then(r=>r.ok?r.json():null).then(d=>{
+    fetch('j/data/content/'+encodeURIComponent(no)+'.json?v=2').then(r=>r.ok?r.json():null).then(d=>{
       if(!d||S(d.book_id)!==no) { CONTENTS['_'+no]='none'; pendingCnt=false; return; }
       CONTENTS[no]=d.format==='renku_v2'?Object.assign(d,{renku:true}):cntToSet(d); CONTENTS['_'+no]='ok';
       const cur=books[selected];
