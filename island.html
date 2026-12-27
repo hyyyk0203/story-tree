@@ -315,18 +315,32 @@ body.resizing{user-select:none;cursor:col-resize}
   }
   function loadCnt(book){
     const no=book.no;
-    if(CONTENTS[no]){ $('zoneCnt').hidden=false; if(cntMode) applyRoundCards(Math.max(zwCurStage,0)); return; }
+    if(CONTENTS[no]){ $('zoneCnt').hidden=false; if(pendingCnt&&books[selected]===book){cntMode=true;pendingCnt=false;} if(cntMode) applyRoundCards(zwZone==='导语'?-1:Math.max(zwCurStage,0)); return; }
     if(CONTENTS['_'+no]==='loading') return;
     CONTENTS['_'+no]='loading';
     fetch('j/data/content/'+encodeURIComponent(no)+'.json').then(r=>r.ok?r.json():null).then(d=>{
-      if(!d||S(d.book_id)!==no) { CONTENTS['_'+no]='none'; return; }
-      CONTENTS[no]=cntToSet(d); CONTENTS['_'+no]='ok';
+      if(!d||S(d.book_id)!==no) { CONTENTS['_'+no]='none'; pendingCnt=false; return; }
+      CONTENTS[no]=d.format==='renku_v2'?Object.assign(d,{renku:true}):cntToSet(d); CONTENTS['_'+no]='ok';
       const cur=books[selected];
-      if(cur===book&&book.loaded){ $('zoneCnt').hidden=false; if(cntMode) applyRoundCards(Math.max(zwCurStage,0)); }
-    }).catch(()=>{CONTENTS['_'+no]='none';});
+      if(cur===book&&book.loaded){ $('zoneCnt').hidden=false; if(pendingCnt){cntMode=true;pendingCnt=false;} if(cntMode) applyRoundCards(zwZone==='导语'?-1:Math.max(zwCurStage,0)); }
+    }).catch(()=>{CONTENTS['_'+no]='none';pendingCnt=false;});
   }
-  let cntMode=false;
+  let cntMode=false;let pendingCnt=false;
   const cntSet=book=>CONTENTS[book.no]||null;
+  function cntSetV2(book,i){
+    const d=CONTENTS[book.no];
+    if(!d||!d.renku) return null;
+    const six=['故事模型','经典剧情','通用工具','信息差','新鲜化','特有发现'];
+    const idx=Math.max(i,0);
+    const stname=S(book.zw&&book.zw.stages&&book.zw.stages[idx]?book.zw.stages[idx].name:'');
+    const src=i<0?(d.dy||null):(d.cards||[]).find(c=>S(c.name)===stname)||null;
+    const out={};
+    six.forEach(k=>{
+      const v=src?S(src[k]):'';
+      out[k+'卡']=[[(k==='特有发现'?'★':'')+(src?S(src.name):(i<0?'导语':'待研究')), v||'该卡研究待产出（GPT跑批中，稍后自动补齐）']];
+    });
+    return out;
+  }
   const numerals=['壹','贰','叁','肆','伍','陆','柒'];
   const shelf=$('shelf'),query=$('query'),paper=$('paper'),lead=$('lead'),notes=$('notes');
   const drawerMedia=matchMedia('(max-width:1100px)');
@@ -565,6 +579,7 @@ body.resizing{user-select:none;cursor:col-resize}
     a.addEventListener('click',e=>{
       if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0) return;
       e.preventDefault();
+      pendingCnt=true;
       go(i);
     });
     anchors.push(a);
@@ -1398,7 +1413,7 @@ body.resizing{user-select:none;cursor:col-resize}
     if(hint&&!(body&&zwOffsets.length===1)) cardFooter.append(make('div','',hint));
     paper.setAttribute('aria-label',card.caption+'原文'+(card.shared?'，'+card.shared:''));
     const lookup=buildLookup(source);
-    const cardSet=cntMode?(cntSet(book)||((body?((book.zw.roundCards[i]||{}).cards||(i===0?book.zw.cards:readCards(null))):book.cards))):((body?((book.zw.roundCards[i]||{}).cards||(i===0?book.zw.cards:readCards(null))):book.cards));
+    const cardSet=cntMode?(cntSetV2(book,i)||cntSet(book)||((body?((book.zw.roundCards[i]||{}).cards||(i===0?book.zw.cards:readCards(null))):book.cards))):((body?((book.zw.roundCards[i]||{}).cards||(i===0?book.zw.cards:readCards(null))):book.cards));
     curCardSet=cardSet;
     if(sixMode&&!cntMode) applySix();
     else lead.textContent=source;
@@ -1423,9 +1438,9 @@ body.resizing{user-select:none;cursor:col-resize}
     applyRoundCards(z==='导语'?-1:0);
   }
   $('zoneLead').onclick=()=>setZone('导语');
-  $('zoneBody').onclick=()=>{cntMode=false;setZone('正文');};
-  $('zoneLead').onclick=()=>{cntMode=false;setZone('导语');};
-  $('zoneCnt').onclick=()=>{cntMode=true;setZone('正文');};
+  $('zoneBody').onclick=()=>setZone('正文');
+  $('zoneLead').onclick=()=>setZone('导语');
+  $('zoneCnt').onclick=()=>{cntMode=!cntMode;applyRoundCards(zwZone==='导语'?-1:Math.max(zwCurStage,0));};
   // 纵向滚动只负责阅读，不再通过 scroll 推断 zone 或重建分析卡。
   function buildStageOffsets(zw){
     const raw=zw.dy,base=0;
