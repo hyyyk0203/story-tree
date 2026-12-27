@@ -314,7 +314,7 @@ body.resizing{user-select:none;cursor:col-resize}
   }
   function loadCnt(book){
     const no=book.no;
-    if(CONTENTS[no]){ if(pendingCnt&&books[selected]===book){cntMode=true;pendingCnt=false;} if(cntMode) applyRoundCards(zwZone==='导语'?-1:Math.max(zwCurStage,0)); return; }
+    if(CONTENTS[no]){ let t=0;const tc=()=>{if(pendingCnt&&books[selected]===book){cntMode=true;pendingCnt=false;}if(cntMode)applyRoundCards(zwZone==='导语'?-1:Math.max(zwCurStage,0));else if(pendingCnt&&++t<40)setTimeout(tc,300);};tc();return; }
     if(CONTENTS['_'+no]==='loading') return;
     CONTENTS['_'+no]='loading';
     fetch('j/data/content/'+encodeURIComponent(no)+'.json?v=2').then(r=>r.ok?r.json():null).then(d=>{
