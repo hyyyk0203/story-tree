@@ -489,6 +489,7 @@ body.resizing{user-select:none;cursor:col-resize}
     hideIslandStatus();
     if(index===selected&&book.loaded){
       touchIslandCache(book);
+      if(pendingCnt){cntMode=true;pendingCnt=false;applyRoundCards(zwZone==='导语'?-1:Math.max(zwCurStage,0));}
       if(reveal) revealEntry();
       return;
     }
