@@ -320,8 +320,7 @@ body.resizing{user-select:none;cursor:col-resize}
     fetch('j/data/content/'+encodeURIComponent(no)+'.json?v=2').then(r=>r.ok?r.json():null).then(d=>{
       if(!d||S(d.book_id)!==no) { CONTENTS['_'+no]='none'; pendingCnt=false; return; }
       CONTENTS[no]=d.format==='renku_v2'?Object.assign(d,{renku:true}):cntToSet(d); CONTENTS['_'+no]='ok';
-      const cur=books[selected];
-      if(cur===book&&book.loaded){ if(pendingCnt){cntMode=true;pendingCnt=false;} if(cntMode) applyRoundCards(zwZone==='导语'?-1:Math.max(zwCurStage,0)); }
+      let tries=0;const tryCnt=()=>{const cur=books[selected];if(cur===book&&book.loaded){if(pendingCnt){cntMode=true;pendingCnt=false;}if(cntMode)applyRoundCards(zwZone==='导语'?-1:Math.max(zwCurStage,0));}else if(++tries<40)setTimeout(tryCnt,300);};tryCnt();
     }).catch(()=>{CONTENTS['_'+no]='none';pendingCnt=false;});
   }
   let cntMode=false;let pendingCnt=false;
@@ -1400,7 +1399,7 @@ body.resizing{user-select:none;cursor:col-resize}
     $('zoneLead').setAttribute('aria-pressed',String(!body));
     $('zoneBody').setAttribute('aria-pressed',String(body));
     $('originalHeading').textContent=body?(zwOffsets.length>1?'正文原文 · '+(i+1)+' / '+zwOffsets.length:'正文原文'):'导语原文';
-    $('originalHeading').hidden=body;$('wordCount').hidden=body;
+    $('originalHeading').style.display=body?'none':'';$('wordCount').style.display=body?'none':'';
     $('originalHeading').title=card.caption+(card.shared?' · '+card.shared:'');
     $('wordCount').textContent=Array.from(source.replace(/\s/g,'')).length+' 字';
     cardFooter.hidden=false;
