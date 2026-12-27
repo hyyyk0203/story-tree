@@ -1400,6 +1400,7 @@ body.resizing{user-select:none;cursor:col-resize}
     $('zoneLead').setAttribute('aria-pressed',String(!body));
     $('zoneBody').setAttribute('aria-pressed',String(body));
     $('originalHeading').textContent=body?(zwOffsets.length>1?'正文原文 · '+(i+1)+' / '+zwOffsets.length:'正文原文'):'导语原文';
+    $('originalHeading').hidden=body;$('wordCount').hidden=body;
     $('originalHeading').title=card.caption+(card.shared?' · '+card.shared:'');
     $('wordCount').textContent=Array.from(source.replace(/\s/g,'')).length+' 字';
     cardFooter.hidden=false;
