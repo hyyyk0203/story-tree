@@ -293,7 +293,7 @@ async function warmData(){                      // 12-06 02:45卡顿修：wt五�
   // 13.4大扫除：wt五数据已随循环库下线，预热清空（历史：12-06 02:45卡顿修引入）
 }
 async function warmMods(){                      // 12-03 01:46修：TA实测0.1KB/s网络下script单源加载超时断——三源竞速后台预热进内存
-  for(const n of ['scan','cards','lib','books12','chaiwen']){    // 13.16改版：repo/sys/ciyuan三馆下线（12-13用户令），预热同步收窄
+  for(const n of ['scan','cards','lib','books12','chaiwen','kan']){    // 13.16改版：repo/sys/ciyuan三馆下线（12-13用户令），预热同步收窄
     fetch('https://hyyyk0203.github.io/story-tree/j/mod/' + n + '.js', {cache:'no-store'}).then(r=>r.arrayBuffer()).then((b) => { MODTXT[n] = new TextDecoder().decode(b); }).catch(() => {});   // 12-03 16:18修：模块预热改主源直拉（gcore对@main分支缓存清不掉——竞速旧版赢=新旧来回闪的根）
   }
 }
@@ -364,7 +364,7 @@ function buildHome(){                          // 12-17七卷书封改版：canv
     ['例文库','ARCHIVE','按入库时间归档 · 书名搜索 · 全文在线可读', n('lib') ? n('lib') + ' 本' : '等待入藏', 'lib', 2, '#4c271e'],
     ['典籍书库','CLASSICS','学习讲故事的经典书籍 · txt/PDF在线读 · EPUB建设位', '书架已立·待首批藏书', 'books12', 3, '#f5e4bf'],
     ['导语分析','OPENINGS','全书卡 · 一本导语＝一张卡 · 账/图/笔三层 · 流量池', '六库在线', '~quanshu.html', 4, '#f5dfb1'],
-    ['体系刊物','JOURNAL','叙事账本体系 · 科研论文规格 · 刊架', '01创刊号/02导语/03流量池/04心跳模型', 'cards', 1, '#173c36'],
+    ['体系刊物','JOURNAL','体系丛书12册在线读 · 方针/工具/模型三层全量 · markdown精排', '12册全量', 'kan', 5, '#173c36'],
 
   ];
   const no = (i) => '0' + (i + 1);
