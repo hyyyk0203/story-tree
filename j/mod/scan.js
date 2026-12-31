@@ -922,9 +922,15 @@ body.light .sck-root {
         paintError();
       });
 
+      function stripTitleNums(html) {
+        // 2027-01-01 作者令：导语标题行首的序号前缀（"1. 《书名》"）属无意义编号——渲染层剔除，只留完整导语标题。enc数据字节永不重写。
+        return String(html).replace(/(<div class="bt serif">)\s*\d+\s*[\.、．]\s*/g, '$1');
+      }
+
       function paint(bodyHtml) {
         if (!alive) return;
         if (bodyHtml == null || bodyHtml === '') { paintError(); return; }
+        bodyHtml = stripTitleNums(bodyHtml);
         mount.innerHTML = '<article class="sck-content">' + bodyHtml + '</article>'
           + '<div class="sck-end"><a class="sck-back" href="#/scan">← 合卷</a>'
           + (prevIndex >= 0 ? '<a class="sck-prev" href="#/scan/' + prevIndex + '">前一期　' + escapeHtml(scans[prevIndex].date || '') + ' →</a>' : '')

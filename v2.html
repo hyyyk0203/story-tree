@@ -205,6 +205,11 @@ body.light #rackwrap{--k:#252722;--d:#6c6e65;--l:#d8d4c9;--r:#b84b36;--s:#382c19
 @media(max-width:1050px){.cap{font-size:12px}}
 @media(max-width:800px){#rack{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 23px}}
 @media(prefers-reduced-motion:reduce){.book{animation:none!important}.cv{transition:none!important}}
+/* ============ 更新浮窗（右下角·自动消失——2027-01-01夜令：网站更新体验，接替12-17常驻横幅令） ============ */
+#story-update-toast{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));top:auto;left:auto;z-index:99999;box-sizing:border-box;width:max-content;max-width:min(360px,calc(100vw - 36px));padding:12px 18px;background:rgba(21,19,15,.94);color:#e8dcc2;border:1px solid rgba(201,169,97,.45);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:14px;font-weight:400;line-height:1.6;text-align:left;white-space:pre-line;overflow-wrap:anywhere;pointer-events:none;user-select:none;opacity:0;transform:translateY(10px);transition:opacity .22s ease,transform .22s ease}
+#story-update-toast.is-visible{opacity:1;transform:translateY(0)}
+@media (max-width:600px){#story-update-toast{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px);padding:10px 14px;font-size:13px;border-radius:10px}}
+@media (prefers-reduced-motion: reduce){#story-update-toast{transition:none;transform:none}}
 </style></head><body>
 <div id="gate"><div class="g1">藏</div><div class="g2">写作研习所 · 口令</div>
   <input id="pw" type="password" autocomplete="current-password">
@@ -250,6 +255,29 @@ function showUpdbar(m){                       // 12-17用户令:更新提示是�
   try{ sessionStorage.setItem('updbar:' + m, '1'); }catch(e){}
 }
 function hideUpdbar(){ $('#updbar').style.display = 'none'; }
+const showUpdateToast = (() => {             // 2027-01-01夜令：更新提示改右下角自动消失浮窗（单实例·消息合并·3.2s淡出·不挡正文）——常驻横幅令(12-17)由本令接替
+  let hideTimer = null, removeTimer = null;
+  const messages = new Set();
+  return function(message){
+    if(!message || !document.body) return;
+    let el = document.getElementById('story-update-toast');
+    if(!el){                                  // 首次调用自动创建浮窗DOM（挂body下防路由重渲清除）
+      el = document.createElement('div');
+      el.id = 'story-update-toast';
+      el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.setAttribute('aria-atomic', 'true');
+      document.body.appendChild(el);
+    }
+    clearTimeout(hideTimer); clearTimeout(removeTimer);
+    messages.add(String(message));            // 短时到达的消息合并去重（网站+数据同更=一个浮窗两行）
+    el.textContent = Array.from(messages).join('\n');
+    if(!el.classList.contains('is-visible')){ void el.offsetWidth; el.classList.add('is-visible'); }
+    hideTimer = setTimeout(() => {             // 从最后一次通知起重新计时3.2s
+      el.classList.remove('is-visible');
+      messages.clear();
+      removeTimer = setTimeout(() => el.remove(), 250);
+    }, 3200);
+  };
+})();
 const toast = (m) => { const t = $('#toast'); t.textContent = m; t.style.display = 'block';
   clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 2200); };
 
@@ -509,7 +537,7 @@ async function checkWtver(){                    // 12-07 21:57用户令：更新
     const v = (new TextDecoder().decode(b).match(/(\d+\.\d+)/) || [''])[0];
     if(!v) return;
     const seen = localStorage.getItem('wtverSeen');
-    if(v !== seen && !window._wtToasted){ window._wtToasted = 1; toast('网站已更新 · V' + v); showUpdbar('网站已更新 · V' + v + ' · 本次:排头压缩/返回修复/刷新提速'); }   // 首访记基准版·之后每次升版必提示（横幅常驻防错过——12-17用户令）
+    if(seen !== null && v !== seen && !window._wtToasted){ window._wtToasted = 1; showUpdateToast('✓ 网站已更新 · V' + v); }   // 首访记基准版·升版必提示（右下角浮窗3.2s·2027-01-01夜令接替12-17横幅令·首访不弹）
     localStorage.setItem('wtverSeen', v);
   }catch(e){}
 }
@@ -530,7 +558,7 @@ async function checkVer(){                       // 12-03 ver戳：后台协商�
       const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(b,0,12)}, KEY, b.slice(12));
       IX = JSON.parse(new TextDecoder().decode(pt)); window._dver = IX.dver || '20';
       buildHome(); if(location.hash !== '#/home' && location.hash !== '') route();
-      toast('数据已更新'); showUpdbar('扫榜数据已更新 · 最新一晚已入藏,刷新可见');
+      showUpdateToast('✓ 数据已更新');          // 2027-01-01夜令：右下角浮窗（buildHome+route已自动生效·无需用户手动刷新）
     }
   }catch(e){}
 }
