@@ -106,6 +106,9 @@ body.light .lbk-root{
 .lbk-root .lbk-subnav{margin-top:40px}
 .lbk-root .lbk-nav-return{margin-bottom:20px}
 .lbk-root .lbk-mobile{display:none;color:var(--lbk-dim);font:13px/21px var(--lbk-sans)}
+.lbk-root .lbk-headrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 18px}
+.lbk-root .lbk-headsub{color:var(--lbk-dim);font:13px/21px var(--lbk-sans)}
+.lbk-root .lbk-headrow .lbk-mobile{margin-bottom:0}
 .lbk-root .lbk-kicker{margin:0 0 12px;font:12px/20px var(--lbk-mono);letter-spacing:1.5px;color:var(--lbk-dim)}
 .lbk-root .lbk-search{
   display:flex;align-items:center;gap:16px;width:100%;margin:0;
@@ -911,7 +914,6 @@ body.light .lbk-root{
       p.classList.add('lbk-paragraph');
       p.id = 'lbk-p-' + i;
     });
-    if (paragraphs.length && paragraphs[0].tagName === 'P') paragraphs[0].classList.add('lbk-lead');
     return {article, paragraphs};
   }
 
@@ -1006,6 +1008,11 @@ body.light .lbk-root{
     if (next) end.appendChild(link('', '下一篇　' + next.t + ' →', '#/lib/' + (gi + 1)));
     main.appendChild(end);
 
+    // 01-01用户令：例文定位挪到副题行右端（原独占一大格）
+    const headrow = el('div', 'lbk-headrow');
+    headrow.append(el('span', 'lbk-headsub', subtitle));
+    headrow.appendChild(view.mobile);
+    view.layout.insertBefore(headrow, view.layout.firstChild);
     nav.append(
       el('div', 'lbk-label', '例文定位'),
       link('lbk-toc lbk-nav-return', '←　返回书目', '#/lib')
@@ -1153,9 +1160,8 @@ body.light .lbk-root{
       }
       if (token !== generation || window.location.hash !== routeHash) return;
       const book = d ? {t: d.title, k: d.kchars, b: d.body} : null;
-      const title = TITLE + ' · ' + escapeHTML(String(b.t || '').slice(0, 12));
-      const subtitle = '在线全文 · 约' + escapeHTML(b.k == null || b.k === '' ? '?' : b.k) + '千字';
-      showSection(title, subtitle, (L, V) => {
+      const title = TITLE + ' · ' + escapeHTML(String(b.t || ''));
+      showSection(title, '', (L, V) => {
         if (token !== generation) return;
         L.style.display = 'none';
         V.style.display = 'block';
